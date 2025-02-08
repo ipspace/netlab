@@ -343,9 +343,12 @@ def warning(*,
     _WARNING_CACHE.append(text)                   # ...but remember it just in case...
 
   module = get_calling_module(module)
+  if 'category' not in kwargs:
+    kwargs['category'] = Warning
+
   if flag is None:
-    error(text,category=Warning,module=module,**kwargs)
-    return
+    error(text,module=module,**kwargs)
+    return True
 
   if flag.startswith('defaults.'):
     pass
@@ -358,7 +361,7 @@ def warning(*,
   topology = global_vars.get_topology()
   flag_value = topology[flag] if topology is not None else True
   if flag_value is False:
-    return
+    return False
 
   if flag_value == 'error':
     kwargs['category'] = ErrorAbort
