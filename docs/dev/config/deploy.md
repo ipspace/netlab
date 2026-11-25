@@ -302,6 +302,8 @@ netlab_config_wrapper: |
 * Scripts with `:ns` suffix are executed with **sudo ip netns exec _namespace_ sh _script_**
 * Other scripts are treated like configuration files and are not executed.
 
+The **docker exec** and **docker cp** commands for the `:sh` and `:cp_sh` scripts are built by the `exec_command` and `copy_command` provider hooks, so a provider that runs the containers in another way can replace them.
+
 The Linux scripts are executed before **netlab initial** executes the Ansible playbook.
 
 ```{tip}
