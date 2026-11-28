@@ -111,7 +111,8 @@ def find_vagrant_box(args: argparse.Namespace) -> None:
       more_hints = 'You might have to specify the box you want to remove with the --box argument' \
         if args.custom_box else '',
       category=log.MissingValue,
-      module='')
+      module='',
+      doc_url='netlab/libvirt/#netlab-libvirt-remove')
 
   box_info = box_libvirt[0].split('(')[1]
   box_version = box_info.split(', ')[1].replace(')','')
@@ -234,13 +235,17 @@ def run(cli_args: typing.List[str], topology: Box) -> None:
     abort('You can specify a device or a box name but not both')
   if args.device:
     if args.device not in settings.devices:
-      error_and_exit(f'Invalid device {args.device}',more_hints=use_show)
+      error_and_exit(
+        f'Invalid device {args.device}',
+        more_hints=use_show,
+        doc_url='netlab/libvirt/#netlab-libvirt-remove')
     lv_data = topology.defaults.devices[args.device].libvirt
     args.box = lv_data.image or lv_data.create_image
     if not args.box:
       error_and_exit(
         f'netlab defaults do not specify the libvirt Vagrant box name for {args.device}',
-        more_hints=use_show)
+        more_hints=use_show,
+        doc_url='netlab/libvirt/#netlab-libvirt-remove')
     if lv_data.create_image and args.box != lv_data.create_image:
       args.custom_box = lv_data.create_image
 
@@ -249,6 +254,9 @@ def run(cli_args: typing.List[str], topology: Box) -> None:
     purge_volume(args)
   else:
     if not args.box:
-      error_and_exit('You have to specify a device or a Vagrant box',more_hints=use_show)
+      error_and_exit(
+        'You have to specify a device or a Vagrant box',
+        more_hints=use_show,
+        doc_url='netlab/libvirt/#netlab-libvirt-remove')
     find_vagrant_box(args)
     remove_box(args)

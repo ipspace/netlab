@@ -80,7 +80,8 @@ def validate_docker_image(node: Box,topology: Box,image_cache: dict) -> None:
       f'Container {node.box} used by node {node.name} is not installed',
       category=log.IncorrectValue,
       module='clab',
-      more_hints=hints)
+      more_hints=hints,
+      doc_url='labs/clab/#clab-images')
 
 def create_clab_batches(topology: Box) -> None:
   """

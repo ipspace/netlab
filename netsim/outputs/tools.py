@@ -19,7 +19,7 @@ def render_tool_config(tool: str, fmt: str, topology: Box) -> str:
     if output_module:
       return output_module.write(topology,fmt)
     else:
-      log.error(f'Cannot load tool-specific module tools.{tool}')
+      log.error(f'Cannot load tool-specific module tools.{tool}',doc_url='extools/#extools-list')
       return ""
 
 def create_tool_config(tool: str, topology: Box) -> None:
@@ -74,7 +74,9 @@ class ToolConfigs(_TopologyOutput):
       return
 
     if hasattr(self,'filenames'):
-      log.error('Tools output module does not accept extra parameters')
+      log.error(
+        'Tools output module does not accept extra parameters',
+        doc_url='netlab/create/#netlab-create-output-formats')
 
     check_writeable('tools')
     topo_copy = outputs_common.create_adjusted_topology(topology, ignore=['name'])

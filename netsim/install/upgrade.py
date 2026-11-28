@@ -23,18 +23,21 @@ def pre_check(topology: Box) -> bool:
   except metadata.PackageNotFoundError:
     error_and_exit(
       'netlab is not installed as a Python package, cannot upgrade it',
-      more_hints='Are you running netlab from a git repository? Use "git pull" to upgrade it')
+      more_hints='Are you running netlab from a git repository? Use "git pull" to upgrade it',
+      doc_url='netlab/install/#netlab-install-upgrade')
 
   direct_url = json.loads(dist.read_text('direct_url.json') or '{}')
   if direct_url.get('dir_info',{}).get('editable',False):
     error_and_exit(
       'netlab is installed in development (editable) mode, refusing to replace it with a PyPI release',
-      more_hints=f'Use "git pull" in {direct_url.get("url","").removeprefix("file://")} to upgrade it')
+      more_hints=f'Use "git pull" in {direct_url.get("url","").removeprefix("file://")} to upgrade it',
+      doc_url='netlab/install/#netlab-install-upgrade')
 
   if Path(__file__).resolve().parents[1] != Path(str(dist.locate_file('netsim'))).resolve():
     error_and_exit(                               # Running netlab code is not the installed package
       f'netlab is running from {Path(__file__).resolve().parents[1].parent}, not from the networklab package',
-      more_hints='Are you running netlab from a git repository? Use "git pull" to upgrade it')
+      more_hints='Are you running netlab from a git repository? Use "git pull" to upgrade it',
+      doc_url='netlab/install/#netlab-install-upgrade')
 
   os.environ['PYTHON'] = sys.executable           # Use the Python interpreter running netlab
   args = topology.defaults.netlab.args

@@ -272,7 +272,8 @@ def bgp_graph(topology: Box, settings: Box, g_type: str) -> typing.Optional[Box]
     log.error(
       'Cannot build a BGP graph from a topology that does not use BGP',
       category=log.IncorrectType,
-      module='graph')
+      module='graph',
+      doc_url='netlab/graph/#netlab-graph-type')
     return None
 
   if not settings.bgp.all:
@@ -345,7 +346,8 @@ def isis_graph(topology: Box, settings: Box, g_type: str) -> typing.Optional[Box
     log.error(
       'Cannot build an IS-IS graph from a topology that does not use IS-IS',
       category=log.IncorrectType,
-      module='graph')
+      module='graph',
+      doc_url='netlab/graph/#netlab-graph-type')
     return None
 
   if not settings.isis.all:
@@ -370,7 +372,8 @@ def parse_topology_params(settings: Box, format: typing.Optional[list]) -> None:
         f'Invalid topology graph formatting parameter {kw}',
         category=log.IncorrectValue,
         module='graph',
-        skip_header=True)
+        skip_header=True,
+        doc_url='outputs/graph/#outputs-graph-topo-parameters')
 
   if log.VERBOSE:
     log.info('topology graph parameters',more_data=settings.topology.to_yaml().split('\n'))
@@ -393,7 +396,8 @@ def parse_bgp_params(settings: Box, format: typing.Optional[list]) -> None:
         f'Invalid BGP graph formatting parameter {kw}',
         category=log.IncorrectValue,
         module='graph',
-        skip_header=True)
+        skip_header=True,
+        doc_url='outputs/graph/#outputs-graph-bgp-parameters')
 
   if log.VERBOSE:
     log.info('BGP graph parameters',more_data=settings.bgp.to_yaml().split('\n'))
@@ -456,9 +460,15 @@ def adjust_graph_topology(topology: Box, inc_list: list, exc_list: list) -> None
       log.info(f'Links removed from graph: {",".join(link_exclude)}')
 
   if inc_set and not node_include and not link_include:
-    log.warning(text='No nodes or links were included based on the --include parameter(s)',module='graph')
+    log.warning(
+      text='No nodes or links were included based on the --include parameter(s)',
+      module='graph',
+      doc_url='netlab/graph/#netlab-graph-subset')
   if exc_set and not node_exclude and not link_exclude:
-    log.warning(text='No nodes or links were excluded based on the --exclude parameter(s)',module='graph')
+    log.warning(
+      text='No nodes or links were excluded based on the --exclude parameter(s)',
+      module='graph',
+      doc_url='netlab/graph/#netlab-graph-subset')
 
   topology.nodes = { n:v for n,v in nodes.items() if v._include or not node_include }
   topology.links = [ l for l in links if l._include or not link_include ]

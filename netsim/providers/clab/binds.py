@@ -62,7 +62,8 @@ def add_templates_to_binds(node: Box) -> None:
         f'Cannot map {t_item.source} into {t_item.target} on node {node.name}',
         more_data = [f'The output path is already mapped to {bind_rev[t_item.target]}'],
         category=log.IncorrectValue,
-        module='clab')
+        module='clab',
+        doc_url='labs/clab/#lab-clab-binds')
       continue
 
     b_item = {'target': t_item.target}
@@ -91,4 +92,5 @@ def check_node_binds(node: Box) -> None:
     log.error(
       f'File {bind_item.source} mapped to {bind_item.target} on node {node.name} does not exist',
       category=log.IncorrectValue,
-      module='clab')
+      module='clab',
+      doc_url='labs/clab/#lab-clab-binds')

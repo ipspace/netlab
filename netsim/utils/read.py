@@ -340,7 +340,8 @@ def include_environment_defaults(topology: Box) -> None:
         f'Cannot set defaults.{k} from environment variable {k_env}',
         more_data=str(ex),
         category=log.IncorrectValue,
-        module='defaults')
+        module='defaults',
+        doc_url='defaults/#defaults-env')
 
 #
 # Load the topology and defaults
@@ -423,7 +424,9 @@ def add_cli_args(topo: Box, args: typing.Union[argparse.Namespace,Box]) -> None:
   if args.settings:
     for s in args.settings:
       if not "=" in s:
-        log.error("Invalid CLI setting %s, should be in format key=value" % s)
+        log.error(
+          "Invalid CLI setting %s, should be in format key=value" % s,
+          doc_url='netlab/create/#netlab-create-set')
       (k,v) = s.split("=")
       v = transform_cli_value(v)
       try:
@@ -434,12 +437,14 @@ def add_cli_args(topo: Box, args: typing.Union[argparse.Namespace,Box]) -> None:
             f'Cannot set {k}',
             log.IncorrectValue,
             'cli',
-            more_hints='nodes element must be a dictionary if you want to set values via CLI arguments')
+            more_hints='nodes element must be a dictionary if you want to set values via CLI arguments',
+            doc_url='netlab/create/#netlab-create-set')
         elif 'links.' in k:
           log.error(
             f'Cannot set link value {k} through CLI arguments',
             log.IncorrectValue,
-            'cli')
+            'cli',
+            doc_url='netlab/create/#netlab-create-set')
         else:
           log.fatal(f"Cannot set topology value {k}",more_data=str(ex))
       except Exception as ex:

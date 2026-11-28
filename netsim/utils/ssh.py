@@ -21,4 +21,5 @@ def check_sshpass(reason: str) -> None:
   error_and_exit(
     'sshpass command is not installed',
     more_hints=[reason],
-    category=log.MissingDependency)
+    category=log.MissingDependency,
+    doc_url='install/linux/#linux-commands-mandatory')

@@ -15,7 +15,8 @@ def check_clab_device_kind(node: Box, topology: Box) -> None:
   
   if not 'kind' in node.get('clab',{}):
     log.error(
-      f'Unknown device {node.name} using containerlab provider must have clab.kind defined',log.MissingValue)
+      f'Unknown device {node.name} using containerlab provider must have clab.kind defined',log.MissingValue,
+      doc_url='labs/clab/#clab-other-parameters')
 
 class Unknown(_Quirks):
 

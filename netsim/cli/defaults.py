@@ -198,7 +198,9 @@ def get_sources(args: argparse.Namespace, write: bool = False) -> dict:
   selection = cleanup_sources(selection,write)
 
   if not selection:
-    error_and_exit(f'None of the specified default sources ({",".join(s_list)}) exists on your system')
+    error_and_exit(
+      f'None of the specified default sources ({",".join(s_list)}) exists on your system',
+      doc_url='defaults/#defaults-locations')
 
   return selection
 
@@ -224,7 +226,10 @@ def get_re_pattern(txt: str, regex: bool = False) -> re.Pattern:
         txt = "\\A" + txt.replace('.','[.]') + "(\\.|\\Z)"  # ... nope, it's a prefix, make a regex out of it
     reobj = re.compile(txt)                                 # ... and compile the regex
   except Exception as ex:
-    error_and_exit(f'Cannot parse {"regex" if regex else "glob pattern"} {txt}',more_hints=str(ex))
+    error_and_exit(
+      f'Cannot parse {"regex" if regex else "glob pattern"} {txt}',
+      more_hints=str(ex),
+      doc_url='netlab/defaults/#netlab-defaults-show')
   
   return reobj
 
@@ -265,7 +270,10 @@ def default_show(args: argparse.Namespace) -> None:
     print_def_list(def_expanded,args)
   else:
     d_src_txt = '' if d_sources == D_SOURCES else f' in {",".join(d_sources)} defaults'
-    error_and_exit(f'{args.setting}{" regular expression" if args.regex else ""} not found{d_src_txt}',module='-')
+    error_and_exit(
+      f'{args.setting}{" regular expression" if args.regex else ""} not found{d_src_txt}',
+      module='-',
+      doc_url='netlab/defaults/#netlab-defaults-show')
 
 """
 Read comments from a defaults file. Return two lists of comment lines, one at the top of the file,
@@ -333,12 +341,15 @@ def default_set(args: argparse.Namespace) -> None:
 
   s_params = args.setting.split('=')
   if len(s_params) != 2:
-    error_and_exit('To set a default paramenter, use path=value syntax')
+    error_and_exit('To set a default parameter, use path=value syntax',doc_url='netlab/defaults/#netlab-defaults-set')
   s_path = s_params[0].strip()
   try:
     s_value = yaml.load(s_params[1].strip(),Loader=yaml.SafeLoader)
   except Exception as ex:
-    error_and_exit(f'Cannot parse the specified value {s_params[1]}',more_hints=str(ex))
+    error_and_exit(
+      f'Cannot parse the specified value {s_params[1]}',
+      more_data=str(ex),
+      doc_url='netlab/defaults/#netlab-defaults-set')
 
   w_sources = get_sources(args,write=True)
   w_best_src = list(w_sources)[-1]
@@ -350,7 +361,8 @@ def default_set(args: argparse.Namespace) -> None:
       error_and_exit(
         f'Cannot change a default setting \'{s_path}\' that has more-specific values in {",".join(ms_set)} defaults',
         more_hints=[
-          f'Use "netlab defaults {s_path}" to display the more-specific values'])
+          f'Use "netlab defaults {s_path}" to display the more-specific values'],
+        doc_url='netlab/defaults/#netlab-defaults-set')
   if s_path in all_data:
     if not args.yes:
       print(f'The default setting {s_path} is already set in {",".join(all_data[s_path])} defaults')
@@ -364,18 +376,26 @@ Delete specified settings
 '''
 def default_delete(args: argparse.Namespace) -> None:
   if not source_specified(args):
-    error_and_exit('You have to specify the datastore from which you want to delete the settings')
+    error_and_exit(
+      'You have to specify the datastore from which you want to delete the settings',
+      doc_url='netlab/defaults/#netlab-defaults-delete')
 
   d_sources = get_sources(args)
   if len(d_sources) > 1:
-    error_and_exit('You can specify only a single datastore for the delete operation')
+    error_and_exit(
+      'You can specify only a single datastore for the delete operation',
+      doc_url='netlab/defaults/#netlab-defaults-delete')
   if 'netlab' in d_sources:
-    error_and_exit('You can delete settings from the built-in defaults')
+    error_and_exit(
+      'You cannot delete settings from the built-in defaults',
+      doc_url='netlab/defaults/#netlab-defaults-delete')
 
   reobj = get_re_pattern(args.setting,args.regex)
   def_expanded = build_defaults_sources(reobj,d_sources)
   if not def_expanded:
-    error_and_exit(f'No settings match the specified pattern {args.setting}')
+    error_and_exit(
+      f'No settings match the specified pattern {args.setting}',
+      doc_url='netlab/defaults/#netlab-defaults-delete')
 
   ds_name = list(d_sources)[0]
   print(f"The following settings will be deleted from the {ds_name} defaults:\n")
@@ -403,7 +423,9 @@ def run(cli_args: typing.List[str]) -> None:
   args = defaults_parse(cli_args)
   log.set_logging_flags(args)
   if args.setting.startswith('default'):
-    error_and_exit("Remove the 'defaults' prefix, we know you're changing the defaults")
+    error_and_exit(
+      "Remove the 'defaults' prefix, we know you're changing the defaults",
+      doc_url='netlab/defaults/#netlab-defaults')
   find_project_defaults()
   if args.delete:
     default_delete(args)

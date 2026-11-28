@@ -24,7 +24,11 @@ class ProviderConfiguration(_TopologyOutput):
     check_writeable('provider configuration')
     filename = self.select_output_file(missing_OK=True)
     if self.format:
-      log.error(f'Specified output format(s) {self.format} ignored',log.IncorrectValue,'provider')
+      log.error(
+        f'Specified output format(s) {self.format} ignored',
+        log.IncorrectValue,
+        'provider',
+        doc_url='netlab/create/#netlab-create-output-formats')
 
     # Creates a "ghost clean" topology after transformation
     # (AKA, remove unmanaged devices)

@@ -39,7 +39,8 @@ def check_netmiko(n_data: Box) -> bool:
       f'Cannot load netmiko library to configure {n_data.name}: {NETMIKO_LOAD_ERROR}',
       more_hints='use "pip3 install netmiko" or equivalent to install it',
       category=log.FatalError,
-      module='netmiko')
+      module='netmiko',
+      doc_url='netlab/install/#netlab-install')
     NETMIKO_LOAD_ERROR = ''
 
   return False

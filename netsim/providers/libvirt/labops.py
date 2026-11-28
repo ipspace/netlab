@@ -107,7 +107,8 @@ def create_vagrant_network(topology: typing.Optional[Box] = None) -> None:
 
   if isinstance(v_status,str) and ('state,running' in v_status):
     log.warning(
-      text=f'Vagrant virtual machines are already running, skipping the management network setup')
+      text=f'Vagrant virtual machines are already running, skipping the management network setup',
+      doc_url='labs/libvirt/#libvirt-mgmt')
     return
 
   mgmt_net = topology.addressing.mgmt._network if topology is not None else ''
@@ -185,7 +186,8 @@ def check_uplink_name(link: Box) -> None:
       more_hints=[
         'Change the uplink interface name with libvirt.uplink link parameter',
         'Use "ip link show" command to display valid interface names'],
-      module='libvirt')
+      module='libvirt',
+      doc_url='labs/libvirt/#libvirt-network-external')
 
 def pad_node_interfaces(node: Box, topology: Box) -> None:
   """

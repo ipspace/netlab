@@ -268,7 +268,11 @@ class AnsibleInventory(_TopologyOutput):
       if len(self.filenames) > 1:
         configfile = self.filenames[1]
       if len(self.filenames) > 2:
-        log.error('Extra output filename(s) ignored: %s' % str(self.filenames[2:]),log.IncorrectValue,'ansible')
+        log.error(
+          'Extra output filename(s) ignored: %s' % str(self.filenames[2:]),
+          log.IncorrectValue,
+          'ansible',
+          doc_url='netlab/create/#netlab-create-output-formats')
 
     if self.format:
       hostvars = self.format[0]

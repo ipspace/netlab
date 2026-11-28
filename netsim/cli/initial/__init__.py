@@ -26,7 +26,8 @@ def run_initial(cli_args: typing.List[str]) -> None:
     if rest:
       error_and_exit(
         'Extra Ansible arguments cannot be used with the --output option',
-        more_data=[' '.join(rest)])
+        more_data=[' '.join(rest)],
+        doc_url='netlab/initial/#netlab-initial')
     configs.run(topology,args,cwd)
     return
   elif args.ready:

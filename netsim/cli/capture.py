@@ -43,14 +43,17 @@ def run(cli_args: typing.List[str]) -> None:
       module='capture',
       skip_header=True,
       exit_on_error=True,
-      more_hints=[ 'Use "netlab status" to display the node names in the current lab topology' ])
+      more_hints=[ 'Use "netlab status" to display the node names in the current lab topology' ],
+      doc_url='netlab/capture/#netlab-capture')
   
   ndata = topology.nodes[args.node]
   if ndata.get('unmanaged',False):
-    error_and_exit(f'Node {args.node} is an unmanaged node and cannot be used in the capture command')
+    error_and_exit(
+      f'Node {args.node} is an unmanaged node and cannot be used in the capture command',
+      doc_url='example/external/#external-unmanaged-caveats')
   intf_hint = [ f'Use "netlab report --node {args.node} addressing" to display valid interface names and their descriptions' ]
   if not args.intf:
-    error_and_exit('Missing interface name',more_hints=intf_hint)
+    error_and_exit('Missing interface name',more_hints=intf_hint,doc_url='netlab/capture/#netlab-capture')
 
   # Try to find the capture interface based on the device interface name
   intf_list = [ intf for intf in ndata.interfaces if intf.ifname == args.intf ]
@@ -63,7 +66,8 @@ def run(cli_args: typing.List[str]) -> None:
   if not intf_list:
     error_and_exit(
       f'Invalid interface name {args.intf} for node {args.node} (device {ndata.device})',
-      more_hints=intf_hint)
+      more_hints=intf_hint,
+      doc_url='netlab/capture/#netlab-capture')
 
   intf = intf_list[0]                             # Now get the interface data of the first (and hopefully only) match
   if intf.get('clab.name',None):                  # ... and if we have clab interface name (vrnetlab container)
@@ -79,7 +83,8 @@ def run(cli_args: typing.List[str]) -> None:
       module='capture',
       category=log.FatalError,
       exit_on_error=True,
-      skip_header=True)
+      skip_header=True,
+      doc_url='netlab/capture/#netlab-capture')
 
   if not [ flag for flag in rest if flag.startswith('-') ]:
     rest = strings.string_to_list(topology.defaults.netlab.capture.command_args) + rest

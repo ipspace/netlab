@@ -94,7 +94,8 @@ def http_fetch_content(url: str, args: typing.Union[argparse.Namespace,Box]) -> 
       f'Cannot download the lab topology from {url}',
       module='http',
       category=log.FatalError,
-      more_hints=f'Unsupported URL protocol {scheme}; allowed protocols: {",".join(download_proto)}')
+      more_hints=f'Unsupported URL protocol {scheme}; allowed protocols: {",".join(download_proto)}',
+      doc_url='netlab/create/#netlab-create-url')
   try:
     c = requests.get(url,timeout=download_settings.get('timeout',20))
     Path(fname).write_text(c.text)
@@ -105,13 +106,15 @@ def http_fetch_content(url: str, args: typing.Union[argparse.Namespace,Box]) -> 
         f'The content downloaded from {url} is not valid YAML',
         module='http',
         category=log.FatalError,
-        more_hints=[ str(ex), f'The content has been saved in {fname} where you can inspect it' ])
+        more_hints=[ str(ex), f'The content has been saved in {fname} where you can inspect it' ],
+        doc_url='netlab/create/#netlab-create-url')
   except Exception as ex:
     error_and_exit(
       f'Cannot download the lab topology from {url}',
       module='http',
       category=log.FatalError,
-      more_data=f'{str(ex)}')
+      more_data=f'{str(ex)}',
+      doc_url='netlab/create/#netlab-create-url')
 
   if args.quiet:
     return fname
@@ -165,16 +168,19 @@ def run(cli_args: typing.List[str],
     args.devices = None
 
   if args.output and args.devices:
-    error_and_exit('--output and --devices flags are mutually exclusive')
+    error_and_exit('--output and --devices flags are mutually exclusive',doc_url='netlab/create/#netlab-create')
 
   if '://' in args.topology:
     args.topology = http_fetch_content(args.topology,args)
 
   tpath = Path(args.topology)
   if not tpath.exists():
-    log.fatal(f'Topology file {args.topology} does not exist',module='create')
+    log.fatal(f'Topology file {args.topology} does not exist',module='create',doc_url='netlab/create/#netlab-create')
   if not tpath.is_file():
-    log.fatal(f'The specified lab topology ({args.topology}) is not a file',module='create')
+    log.fatal(
+      f'The specified lab topology ({args.topology}) is not a file',
+      module='create',
+      doc_url='netlab/create/#netlab-create')
 
   topology = load_topology(args)
   augment.main.transform(topology)
@@ -208,7 +214,11 @@ def run(cli_args: typing.List[str],
       output_module.write(topology)
       log.exit_on_error()
     else:
-      log.error('Unknown output format %s' % output_format,log.IncorrectValue,'create')
+      log.error(
+        'Unknown output format %s' % output_format,
+        log.IncorrectValue,
+        'create',
+        doc_url='netlab/create/#netlab-create-output-formats')
 
   cli_plugin_hooks(topology,'create','post_output')
 

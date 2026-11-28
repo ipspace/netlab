@@ -65,7 +65,7 @@ def run(cli_args: typing.List[str]) -> None:
   set_dry_run(args)
 
   if args.reload and args.no_config:
-    log.fatal('Cannot combine --reload-config and --no-config')
+    log.fatal('Cannot combine --reload-config and --no-config',doc_url='netlab/node/#netlab-node')
 
   topology = load_snapshot(args,ghosts=False)
   node_list = _nodeset.from_args(args,topology)
@@ -73,7 +73,11 @@ def run(cli_args: typing.List[str]) -> None:
   for node in node_list:
     status = execute_node('control_node',node=topology.nodes[node],topology=topology,action=args.action)
     if status is None:
-      log.error(f'The virtualization provider of node {node} does not support "netlab node"',module='node',skip_header=True)
+      log.error(
+        f'The virtualization provider of node {node} does not support "netlab node"',
+        module='node',
+        skip_header=True,
+        doc_url='netlab/node/#netlab-node')
     elif not status:
       log.error(f'Failed to {args.action} node {node}',module='node',skip_header=True)
 

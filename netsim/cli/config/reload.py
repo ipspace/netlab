@@ -29,14 +29,18 @@ def check_reload_args(args: argparse.Namespace) -> Path:
   Check the 'netlab config --reload' arguments and return the path to the saved configurations
   """
   if args.dry_check:
-    error_and_exit('You cannot use --check parameter with --reload')
+    error_and_exit('You cannot use --check parameter with --reload',doc_url='netlab/config/#netlab-config-reload')
 
   cfg_path = Path(args.template).resolve().absolute()
   if not cfg_path.is_dir():                           # Sanity check: are we reloading from a directory?
-    error_and_exit('The argument specified with the --reload option must be a directory')
+    error_and_exit(
+      'The argument specified with the --reload option must be a directory',
+      doc_url='netlab/config/#netlab-config-reload')
   
   if args.extra_vars:
-    error_and_exit('You cannot specify extra vars while reloading configuration')
+    error_and_exit(
+      'You cannot specify extra vars while reloading configuration',
+      doc_url='netlab/config/#netlab-config-reload')
 
   return cfg_path
 
@@ -55,9 +59,12 @@ def skip_no_reload_nodes(topology: Box,nodeset: list) -> list:
       nodeset = [ n for n in nodeset if n not in no_reload ]
       log.warning(
         text=f"Cannot reload device configurations for device(s) {','.join(sorted(dev_list))}",
-        module="reload")
+        module="reload",
+        doc_url='netlab/config/#netlab-config-reload')
       if not nodeset:
-        error_and_exit('Found no nodes that could have their configurations reloaded, exiting')
+        error_and_exit(
+          'Found no nodes that could have their configurations reloaded, exiting',
+          doc_url='netlab/config/#netlab-config-reload')
     else:                                             # No devices affected, set a flag indicating there's
       topology.groups.netlab_no_reload.members = []   # ... no problem (yeah, I know it's a dirty hack)
 
@@ -76,10 +83,11 @@ def skip_nodes_without_configs(cfg_path: Path,nodeset: list) -> list:
     log.warning(                                      # Warn the user and adjust the nodeset
       text='Skipping nodes with no saved configurations',
       more_data=[ ",".join(no_config) ],
-      module='reload')
+      module='reload',
+      doc_url='netlab/config/#netlab-config-reload')
     nodeset = [ n for n in nodeset if n not in no_config ]
     if not nodeset:                                   # Any nodes left to work on?
-      error_and_exit('Found no nodes with saved configuration, exiting')
+      error_and_exit('Found no nodes with saved configuration, exiting',doc_url='netlab/config/#netlab-config-reload')
 
   return nodeset
 
@@ -301,7 +309,7 @@ def run_reload_playbook(topology: Box,nodeset: list,cfg_path: Path,rest: list) -
   ans_vars = ansible.ansible_extra_vars(topology,reload=True)
   rest_args = rest + get_ansible_args(ans_vars,nodeset,str(cfg_path.name))
   if not ansible.playbook('reload-config.ansible',rest_args,abort_on_error=False):
-    error_and_exit('Cannot reload initial device configurations')
+    error_and_exit('Cannot reload initial device configurations',doc_url='netlab/config/#netlab-config-reload')
 
 def reload_node_configs(topology: Box,nodeset: list,args: argparse.Namespace, rest: list) -> None:
   """

@@ -58,6 +58,7 @@ You can also use [vrnetlab](https://github.com/srl-labs/vrnetlab) to build VM-in
 
 ## Containerlab Networking
 
+(clab-bridges)=
 ### LAN Bridges
 
 The **[netlab up](../netlab/up.md)** command automatically creates additional standard Linux bridges for multi-access network topologies.
@@ -125,11 +126,17 @@ In multi-provider topologies, set the **uplink** parameter only for the primary 
 * **\_network**: The Docker network name (default: `netlab_mgmt`)
 * **\_bridge**: The name of the underlying Linux bridge (default: unspecified, created by Docker)
 
+(clab-mgmt-ip)=
 ### Container Management IP Addresses
 
 *netlab* assigns an IPv4 (and optionally IPv6) address to the management interface of each container regardless of whether the container supports SSH access. That IPv4/IPv6 address is used by *containerlab* to configure the first container interface.
 
 You can change a device management interface's IPv4/IPv6 address with the **mgmt.ipv4**/**mgmt.ipv6** node parameter *as long as the specified IPv4/IPv6 address is within the subnet specified in the **addressing.mgmt** pool*. However, it is recommended to use the **addressing.mgmt** pool **ipv4**/**ipv6**/**start** parameters to adjust the address range used for management IP addresses and rely on *netlab* to assign management IP addresses to containers based on [device node ID](node-augment).
+
+```{warning}
+* Every container must have an IPv4 or IPv6 management address.
+* A management IPv4/IPv6 address must be within the corresponding **addressing.mgmt** prefix, and you cannot use an IPv4/IPv6 management address if the **addressing.mgmt** pool does not have an IPv4/IPv6 prefix.
+```
 
 (clab-network-mode)=
 You can also set the **clab.network-mode** node parameter to *none* to disconnect a container from the management network. Use this setting in very large topologies (more than 1000 devices) to disconnect devices that don't run an SSH server from the management Linux bridge as a workaround for the *no more than 1024 interfaces per Linux bridge* limitation of the Linux kernel.
@@ -269,6 +276,7 @@ Finally, if you have trouble starting very large topologies because of CPU usage
 
 ## Advanced Topics
 
+(clab-podman)=
 ### Podman Support
 
 Containerlab supports [**docker** and **podman** containers](https://containerlab.dev/cmd/deploy/#runtime). You can specify the **podman** runtime with the **providers.clab.runtime** [topology default](topo-defaults), for example:

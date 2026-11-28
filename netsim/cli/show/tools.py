@@ -25,7 +25,9 @@ def show(settings: Box, args: argparse.Namespace) -> None:
   heading = ['tool','description','runtime','enabled']
 
   if args.tool and args.tool not in settings.tools:
-    log.fatal(f'Unknown tool {args.tool}, use "netlab show tools" to list valid tools')
+    log.fatal(
+      f'Unknown tool {args.tool}, use "netlab show tools" to list valid tools',
+      doc_url='netlab/show/#netlab-show-tools')
 
   rows = []
   result = data.get_empty_box()

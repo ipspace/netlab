@@ -21,7 +21,9 @@ def parse() -> argparse.ArgumentParser:
 
 def show(settings: Box, args: argparse.Namespace) -> None:
   if args.provider and args.provider not in settings.providers:
-    error_and_exit(f'Invalid provider {args.provider}. Use "netlab show providers" to display valid providers')
+    error_and_exit(
+      f'Invalid provider {args.provider}. Use "netlab show providers" to display valid providers',
+      doc_url='netlab/show/#netlab-show-images')
 
   heading = ['device']
   if args.provider:

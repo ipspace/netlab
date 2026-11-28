@@ -25,6 +25,8 @@ URL_RE = re.compile(r"""(?:\bf)?(['"])([a-z][\w.{}/-]*/#[\w.{}-]+)\1""")
 EXPANSIONS: typing.Dict[str, typing.List[str]] = {
   'proto': [ 'ospf', 'isis', 'bgp', 'ripv2', 'eigrp' ],
   'f_name': [ 'gre', 'wireguard' ],
+  'provider': [ 'clab', 'libvirt' ],
+  'args.command': [ 'enable', 'disable', 'show', 'set' ],
 }
 
 # URL-specific expansion values (for URLs used in code that is called for a subset of
@@ -45,7 +47,7 @@ def find_urls() -> typing.List[typing.Tuple[str, int, str]]:
 def expand_url(url: str) -> typing.Tuple[typing.List[str], typing.Optional[str]]:
   """Expand f-string variables in a URL, return the list of URLs or an error message"""
   urls = [ url ]
-  for var in set(re.findall(r'\{(\w+)\}', url)):
+  for var in set(re.findall(r'\{([\w.]+)\}', url)):
     values = URL_EXPANSIONS.get(url, {}).get(var) or EXPANSIONS.get(var)
     if not values:
       return [], f'no expansion values for variable {{{var}}}, add them to EXPANSIONS in {Path(__file__).name}'

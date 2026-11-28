@@ -39,10 +39,13 @@ def collectable(nodeset: list, topology: Box) -> typing.Tuple[list,list]:
     log.warning(
       text='Cannot collect information from device(s) '+','.join(sorted(d_miss)),
       module='collect',
-      more_data='Node(s): '+','.join(n_miss))
+      more_data='Node(s): '+','.join(n_miss),
+      doc_url='netlab/collect/#netlab-collect')
 
   if not n_list:
-    error_and_exit('Cannot collect information from any of the specified node(s), exiting')
+    error_and_exit(
+      'Cannot collect information from any of the specified node(s), exiting',
+      doc_url='netlab/collect/#netlab-collect')
 
   return (n_list,n_miss)
 

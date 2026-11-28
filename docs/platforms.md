@@ -137,10 +137,12 @@ _netlab_ can use a variety of device configuration deployment mechanisms:
 | **sh** | Uses **docker exec** command to execute shell scripts *mapped* into containers[^CMSH] |
 | **cp_sh** | Copies shell scripts into containers (using **docker cp**) and executes them with **docker exec** |
 | **ns** | Uses **ip netns exec** to execute shell scripts on the host within the container namespace[^CMNS] |
-| **netmiko** | Uses the *netmiko* library to send configuration commands over an SSH session, or to copy configuration scripts to Linux-based virtual machines (for example, FRR) and execute them. Use **netlab install netmiko** to install it. |
+| **netmiko** | Uses the *netmiko* library to send configuration commands over an SSH session, or to copy configuration scripts to Linux-based virtual machines (for example, FRR) and execute them. Use **netlab install netmiko** to install it[^CMNM]. |
 | **startup** | Configuration files are merged into a partial startup configuration that is passed to the *containerlab* `startup-config` parameter. This experimental method works only for containers and [won't report device configuration errors](https://blog.ipspace.net/2026/02/netlab-startup-config-caveats/). |
 
 [^CMSH]: This method can be used in most native containers, but not in [containers running virtual machines](clab-vrnetlab).
+
+[^CMNM]: Some devices (for example, Extreme VOSS) cannot be used without the *netmiko* library; _netlab_ uses it to check whether their SSH server is ready and to configure them.
 
 [^CMNS]: Used to configure networking parameters for containers that do not have the **ip** command
 

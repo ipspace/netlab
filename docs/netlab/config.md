@@ -51,6 +51,7 @@ When executed with the `-i` option, **‌netlab config** expects the configurati
 * With the `--dry-run` parameter, you can display the commands that would be executed to configure the devices without executing them.
 * Finally, the `--check` parameter uses Ansible's `--check` mode to display changes that would be made to the devices. This parameter uses Ansible for all device configurations (internal configuration methods cannot compare existing and target device configurations).
 
+(netlab-config-extra-vars)=
 ## Extra Variables
 
 You can use the `-e` parameter to specify an extra variable value in the `name=value` format (the `-e` parameter can be used multiple times). _netlab_ recognizes only the `name=value` format, not the JSON or filename formats recognized by Ansible.
@@ -80,6 +81,11 @@ After saving the above template into `bgp_default.j2`, you can use `netlab confi
 After that, it uses *netmiko* to copy the saved configurations to the devices and replace their running configurations on [supported devices](dev-config-netmiko-reload) (Arista EOS, Cisco IOS/IOS XE, FRRouting virtual machines) when the *netmiko* library is installed.
 
 On all other devices, it treats the saved device configurations as custom templates, allowing you to use Jinja2 expressions in saved device configurations. Most devices use the same process as the regular **netlab config** command (including the non-Ansible [configuration methods](platform-config-mode)); devices that need a special reload procedure use the internal `reload-config.ansible` Ansible playbook.
+
+```{warning}
+* When you use the `--reload` parameter, the **template** argument must be a directory containing the saved device configurations (for example, the directory created with the **[netlab collect](netlab-collect)** command).
+* You cannot use the `--check` parameter or specify [extra variables](netlab-config-extra-vars) with the `--reload` parameter.
+```
 
 ## Debugging Device Configurations
 

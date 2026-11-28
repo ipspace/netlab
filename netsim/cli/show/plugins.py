@@ -200,7 +200,9 @@ Display a single plugin as a two-column (property/value) table
 '''
 def show_single_plugin(plugins: dict, args: argparse.Namespace) -> None:
   if args.p_name not in plugins:
-    log.fatal(f'Unknown plugin {args.p_name}, use "netlab show plugins" to list available plugins')
+    log.fatal(
+      f'Unknown plugin {args.p_name}, use "netlab show plugins" to list available plugins',
+      doc_url='netlab/show/#netlab-show-plugins')
 
   p_info = plugins[args.p_name]
   if args.format == 'yaml':

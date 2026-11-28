@@ -19,7 +19,8 @@ def check_bgp_gr_restart_time(node: Box) -> None:
     log.error(
       f'FortiOS does not support bgp.gr.restart_time value 0{vrf_info} on node {node.name}',
       log.IncorrectValue,
-      'fortios')
+      'fortios',
+      doc_url='caveats/#caveats-fortios')
 
 
 def check_ospf_gr(node: Box) -> None:
@@ -40,20 +41,23 @@ def check_ospf_gr(node: Box) -> None:
         f'FortiOS cannot enable the OSPF graceful-restart helper role without restart '
         f'(set ospf.gr.restart) on node {node.name}{vrf_info}',
         log.IncorrectValue,
-        'fortios')
+        'fortios',
+        doc_url='caveats/#caveats-fortios')
     elif restart_on and helper_off:
       log.error(
         f'FortiOS cannot enable OSPF graceful-restart restart while ospf.gr.helper is disabled '
         f'on node {node.name}{vrf_info}',
         log.IncorrectValue,
-        'fortios')
+        'fortios',
+        doc_url='caveats/#caveats-fortios')
 
     helper_data = gr.get('helper',{})
     if isinstance(helper_data,dict) and 'grace_period' in helper_data:
       log.warning(
         text=f'FortiOS cannot limit OSPF graceful-restart helper grace period on node {node.name}{vrf_info}',
         flag='gr_helper_grace',
-        module='ospf')
+        module='ospf',
+        doc_url='caveats/#caveats-fortios')
 
 
 class FortiOS(_Quirks):

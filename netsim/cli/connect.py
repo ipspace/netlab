@@ -267,7 +267,8 @@ def create_command_list(host: Box, args: argparse.Namespace, rest: list) -> list
   if rest and args.show:
     log.fatal(
       'Cannot run a command and a show command at the same time',
-      more_hints='Make --show the first argument after the node name')
+      more_hints='Make --show the first argument after the node name',
+      doc_url='netlab/connect/#netlab-connect-show')
 
   if args.show:
     show_cmd = create_show_command(host,args.show)
@@ -303,7 +304,10 @@ def connect_to_node(
       print(f"Using SSH to connect to a device configured with {connection} connection")
     return ssh_connect(host_data,args,rest,log_level)
   else:
-    log.fatal(f'Unknown connection method {connection} for host {node}',module='connect')
+    log.fatal(
+      f'Unknown connection method {connection} for host {node}',
+      module='connect',
+      doc_url='netlab/connect/#netlab-connect')
 
 def connect_to_tool(
       tool: str,
@@ -321,7 +325,10 @@ def connect_to_tool(
   if cmds is None:
     msg = external_commands.get_tool_message(tool,topology)
     if not msg:
-      log.fatal(f'Cannot connect to {tool}: the tool has no "connect" command',module='connect')
+      log.fatal(
+        f'Cannot connect to {tool}: the tool has no "connect" command',
+        module='connect',
+        doc_url='dev/extools/#dev-extools-commands')
     else:
       print(msg)
     return None
@@ -365,12 +372,14 @@ def run(cli_args: typing.List[str]) -> None:
   try:
     if host in topology.nodes:
       if topology.nodes[host].get('unmanaged',False):
-        error_and_exit(f'"netlab connect" command cannot be used to connect to unmanaged node {args.host}')
+        error_and_exit(
+          f'"netlab connect" command cannot be used to connect to unmanaged node {args.host}',
+          doc_url='example/external/#external-unmanaged-caveats')
       connect_to_node(node=host,args=args,rest=rest,topology=topology,log_level=log_level)
     elif host in topology.tools:
       connect_to_tool(host,rest,topology,log_level)
     else:
-      log.fatal(f'Unknown host or external tool {host}')
+      log.fatal(f'Unknown host or external tool {host}',doc_url='netlab/connect/#netlab-connect')
   except KeyboardInterrupt:
     print("")
     log.fatal('User interrupted the session')

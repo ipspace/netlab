@@ -46,7 +46,8 @@ def setup_ssh_ready_parameters(nodeset: list, topology: Box) -> None:
         f'Cannot check the SSH server on node {n_data.name} (device {n_data.device})',
         more_hints=['The node does not have a management IPv4 or IPv6 address'],
         category=log.MissingValue,
-        module='initial')
+        module='initial',
+        doc_url='netlab/initial/#netlab-initial-ready')
       return None
     ssh_dest = a_devices.get_node_group_var(n_data,'ansible_user',defaults) + "@" + str(ssh_host)
     ssh_exec.append(ssh_dest)
@@ -81,7 +82,8 @@ def setup_ssh_ready_parameters(nodeset: list, topology: Box) -> None:
           f'Node {n_name}/device {n_data.device} needs Netmiko to check its SSH server',
           category=log.MissingDependency,
           module='initial',
-          more_hints='use "netlab install netmiko" to install Netmiko and Paramiko libraries')
+          more_hints='use "netlab install netmiko" to install Netmiko and Paramiko libraries',
+          doc_url='platforms/#platform-config-mode')
     elif features.get('netmiko.device_type',None):
       params = netmiko.prepare_params(n_data,topology,quiet=True)
       if params:                                            # Use netmiko only if we know it works

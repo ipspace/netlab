@@ -44,7 +44,7 @@ def run(cli_args: typing.List[str]) -> None:
   set_dry_run(args)
 
   if not rest:
-    log.fatal("No command to execute on node(s) was specified. Aborting.")
+    log.fatal("No command to execute on node(s) was specified. Aborting.",doc_url='netlab/exec/#netlab-exec')
 
   rest = quote_list(rest)    
   topology = load_snapshot(args)

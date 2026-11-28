@@ -102,4 +102,4 @@ class ARUBACX(_Quirks):
               intf.lag.mlag._vsx_role = my_role
 
   def check_config_sw(self, node: Box, topology: Box) -> None:
-    need_ansible_collection(node,'arubanetworks.aoscx')
+    need_ansible_collection(node,'arubanetworks.aoscx',doc_url='caveats/#caveats-aruba')

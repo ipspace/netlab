@@ -230,15 +230,18 @@ def show(settings: Box, args: argparse.Namespace) -> None:
   #
   if args.feature:
     if not args.module:
-      log.fatal('The --feature flag can be used only with the --module flag')
+      log.fatal('The --feature flag can be used only with the --module flag',doc_url='netlab/show/#netlab-show-modules')
     flat_features = get_module_flat_features(settings[args.module].features)
     if not args.module:
-      error_and_exit('The --feature parameter is only valid with the --module parameter')
+      error_and_exit(
+        'The --feature parameter is only valid with the --module parameter',
+        doc_url='netlab/show/#netlab-show-modules')
     if args.feature not in flat_features:
       f_list = [ f"* {k}: {flat_features[k]['name']}" for k in sorted(flat_features.keys())]
       error_and_exit(
         f'Module {args.module} does not have feature {args.feature}',
-        more_hints=[f'Valid {args.module} features are:\n']+f_list)
+        more_hints=[f'Valid {args.module} features are:\n']+f_list,
+        doc_url='netlab/show/#netlab-show-modules')
 
     # Remove all other features from the module feature list to display just the selected feature
     #

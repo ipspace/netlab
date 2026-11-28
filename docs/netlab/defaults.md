@@ -49,6 +49,7 @@ options:
 * Do not use `--yaml` with `--delete`. Empty parent dictionaries of the deleted settings would not be removed, resulting in potentially incorrect data structures.
 ```
 
+(netlab-defaults-show)=
 ## Displaying the Default Settings
 
 You can display a subset of defaults (specify the **setting** parameter) or all defaults, either from all default sources, or from the source defined with the CLI flags `--directory` through `--package`. You can also inspect how various default sources change the default values with the `--source` flag.
@@ -124,6 +125,7 @@ devices.dellos10.features.evpn.irb = True
 ...
 ```
 
+(netlab-defaults-set)=
 ## Changing Default Values
 
 Use **netlab defaults parameter=value** to change a default value. With no additional parameters, **netlab defaults** finds the most specific default datastore (from directory to user) and stores the modified parameter in that datastore.
@@ -158,11 +160,17 @@ bgp.warnings.igp_list = ['ospf', 'eigrp', 'isis', 'ripv2'] (netlab)
 bgp.warnings.igp_list = ['ospf', 'isis'] (user)
 ```
 
+```{warning}
+* The value you specify is parsed as a YAML value; use quotes around values containing special characters.
+* You cannot change a dictionary setting (for example, **devices.eos.clab**) that has more-specific values in any default datastore. Change the more-specific settings instead.
+```
+
+(netlab-defaults-delete)=
 ## Deleting Default Settings
 
 **netlab defaults --delete** allows you to delete one or more default parameters from all default files but the built-in system defaults. The command expects two arguments:
 
-* The default file you want to change (`--directory` through `--system`)
+* The default file you want to change (`--directory` through `--system`). You can delete settings from a single default file at a time.
 * A pattern specifying one or more default settings to delete.
 
 For example, use **netlab defaults --delete --project device** to delete the default device setting from the project defaults:

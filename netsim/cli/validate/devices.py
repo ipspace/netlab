@@ -28,7 +28,8 @@ def get_parsed_result(v_entry: Box, n_name: str, topology: Box, verbosity: int) 
       f'Test {v_entry.name}: have no idea what show command to execute on node {n_name} / device {node.device}',
       category=log.MissingValue,
       module='validation',
-      indent=indent)
+      indent=indent,
+      doc_url='topology/validate/#validate-tests')
     return err_value
 
   if verbosity >= 3:                                        # Extra-verbose: print command to execute
@@ -80,7 +81,8 @@ def get_result_string(
       f'Test {v_entry.name}: have no idea what command to execute on node {n_name} / device {node.device}',
       category=log.MissingValue,
       module='validation',
-      indent=indent)
+      indent=indent,
+      doc_url='topology/validate/#validate-tests')
     return False
 
   # Set up arguments for the 'netlab connect' command and execute it

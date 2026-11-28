@@ -328,7 +328,8 @@ def show_lab(args: argparse.Namespace,lab_states: Box) -> None:
     print()
     log.warning(
       text="Lab is not in 'started' state, inspect details with 'netlab status --log'",
-      module='-')
+      module='-',
+      doc_url='netlab/status/#netlab-status-log')
 
 def show_lab_log(args: argparse.Namespace, lab_states: Box) -> None:
   iid = get_instance(args,lab_states)
@@ -400,10 +401,12 @@ def check_conflicting_options(args: argparse.Namespace) -> None:
   var_args = vars(args)
   kw_list = [ '--'+kw for kw in ('all','reset','cleanup') if kw in var_args and var_args[kw] ]
   if len(kw_list) > 1:
-    log.fatal(f"You can use only one of the {', '.join(kw_list)} options")
+    log.fatal(f"You can use only one of the {', '.join(kw_list)} options",doc_url='netlab/status/#netlab-status-usage')
   no_json = [ '--'+kw for kw in ('reset','cleanup') if kw in var_args and var_args[kw] ]
   if no_json and var_args.get('format','text') != 'text':
-    log.fatal(f"Cannot use {no_json[0]} option with JSON or YAML output format")
+    log.fatal(
+      f"Cannot use {no_json[0]} option with JSON or YAML output format",
+      doc_url='netlab/status/#netlab-status-usage')
 
 def no_labs_message(fmt: str) -> typing.NoReturn:
   txt = 'No netlab-managed labs'

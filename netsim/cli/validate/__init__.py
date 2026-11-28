@@ -114,7 +114,8 @@ def run_validation(args: argparse.Namespace) -> None:
   elif topology.get('_input.modified'):
     log.warning(
       text=f'Topology source file(s) have changed since the lab has started',
-      module='-')
+      module='-',
+      doc_url='netlab/validate/#netlab-validate-dev')
     source.update_validation_tests(topology,topology.input[0])
 
   if 'validate' not in topology:
@@ -122,7 +123,7 @@ def run_validation(args: argparse.Namespace) -> None:
       RESULTS['reason'] = 'No validation tests defined for the current lab'
       sys.exit(2)
     else:
-      log.fatal('No validation tests defined for the current lab, exiting')
+      log.fatal('No validation tests defined for the current lab, exiting',doc_url='topology/validate/#validate-tests')
 
   parse.filter_by_tests(args,topology)
   parse.filter_by_nodes(args,topology)

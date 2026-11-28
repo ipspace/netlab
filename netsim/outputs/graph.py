@@ -259,4 +259,8 @@ class Graph(_TopologyOutput):
         print(f"graph file {graphfile} in {output_format} format")
     else:
       formats = ', '.join(graph_dispatch.keys())
-      log.error('Unknown graph format, use one of %s' % formats,log.IncorrectValue,'graph')
+      log.error(
+        'Unknown graph format, use one of %s' % formats,
+        log.IncorrectValue,
+        'graph',
+        doc_url='outputs/graph/#outputs-graphviz')

@@ -66,7 +66,11 @@ class DeviceInventory(_TopologyOutput):
     if hasattr(self,'filenames'):
       hostfile = self.filenames[0]
       if len(self.filenames) > 1:
-        log.error('Extra output filename(s) ignored: %s' % str(self.filenames[1:]),log.IncorrectValue,'devices')
+        log.error(
+          'Extra output filename(s) ignored: %s' % str(self.filenames[1:]),
+          log.IncorrectValue,
+          'devices',
+          doc_url='netlab/create/#netlab-create-output-formats')
 
     if self.format:
       output_format = self.format[0]

@@ -15,7 +15,9 @@ get_result: Execute a command on SuzieQ container, return parsed results
 '''
 def get_result(v_entry: Box, n_name: typing.Optional[str], topology: Box, verbosity: int) -> Box:
   if not 'suzieq' in topology.tools:
-    log.fatal('SuzieQ tools is not used in this topology, cannot continue the validation process')
+    log.fatal(
+      'SuzieQ tools is not used in this topology, cannot continue the validation process',
+      doc_url='topology/validate/#validate-suzieq')
 
   v_cmd = v_entry.suzieq.show                               # Command to execute
   if n_name:
