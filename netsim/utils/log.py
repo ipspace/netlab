@@ -404,6 +404,7 @@ def deprecate(*,
   """
   from . import versioning  # Imported here to avoid circular import
 
+  kwargs.pop('once',None)
   v_removed = versioning.get_version_specifier(version)
   if v_removed is not None and versioning.get_netlab_version() in v_removed:
     kwargs.pop('flag',None)
