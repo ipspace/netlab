@@ -86,7 +86,10 @@ def create_network_template(topology: Box) -> str:
     with open(net_template_xml) as xfile:
       xml = xfile.read()
   except Exception as ex:
-    log.fatal('Cannot open/read XML definition of vagrant-libvirt network',more_data=str(ex))
+    log.fatal(
+      'Cannot open/read XML definition of vagrant-libvirt network',
+      more_data=str(ex),
+      doc_url='labs/libvirt/#libvirt-mgmt')
 
   if mgmt._network:
     xml = xml.replace(LIBVIRT_MANAGEMENT_NETWORK_NAME,mgmt._network)

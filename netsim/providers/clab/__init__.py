@@ -36,7 +36,8 @@ class Containerlab(_Provider):
     if node.name in topology.defaults.providers.clab.reserved_names:
       log.error(
         f'Node name {node.name} cannot be used with clab provider',
-        category=log.IncorrectValue)
+        category=log.IncorrectValue,
+        doc_url='labs/clab/#clab-prefix')
       return
 
     node.hostname = self.get_node_name(node.name,topology)
@@ -245,6 +246,7 @@ class Containerlab(_Provider):
         text=f'Failed to deploy tc policy on {node.name} (container {c_name}) interface {c_intf}',
         module='clab',
         skip_header=True,
-        category=log.ErrorAbort)
+        category=log.ErrorAbort,
+        doc_url='links/#links-netem')
     elif status:
       log.info(text=f'Traffic control on {node.name} {intf.ifname}:{status}')

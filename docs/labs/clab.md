@@ -427,6 +427,10 @@ netlab up topo.yml -s defaults.providers.clab.lab_prefix=""
 ```
 
 ```{warning}
+*containerlab* uses `host`, `macvlan`, and `ipvlan` as special node names. You cannot use them as node names with the *clab* provider.
+```
+
+```{warning}
 Do not change the containerlab lab prefix if you're using the **multilab** plugin to run multiple labs on the same
 server.
 ```
@@ -472,6 +476,7 @@ Implementation details:
 * The *wait-for stage* parameter used in the **wait-for** list is `healthy` for containers with defined healthchecks (mostly virtual machines running in containers) and `configure` (the post-deploy scripts are done) for other containers.
 
 ```{warning}
+* The **‌clab.start_after** list can contain only nodes started as containers; you cannot use it to wait for virtual machines in a [multi-provider lab](labs-multi-provider).
 * **‌start_after** and **‌stages** are advanced parameters that _netlab_ does not check for dependency cycles. *‌containerlab* detects them, though, and will refuse to start the lab if one is detected.
 ```
 
