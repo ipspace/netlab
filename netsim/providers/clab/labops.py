@@ -86,9 +86,15 @@ def destroy_ovs_bridge( brname: str ) -> bool:
 
 '''
 get_loaded_kernel_modules: Get the list of loaded kernel modules from '/proc/modules'
+
+Returns an empty list if '/proc/modules' cannot be read (for example, when the kernel
+has no loadable module support), so the caller tries to load all the modules it needs
 '''
 def get_loaded_kernel_modules() -> list:
-  mod_list = pathlib.Path('/proc/modules').read_text().split('\n')
+  try:
+    mod_list = pathlib.Path('/proc/modules').read_text().split('\n')
+  except OSError:
+    return []
   return [ line.split(' ')[0] for line in mod_list ]
 
 '''
