@@ -3,7 +3,7 @@
 
 **netlab status** command displays the running lab instances and the provider-specific workloads (*[libvirt](../labs/libvirt.md)* virtual machines or *[containerlab](../labs/clab.md)* containers).
 
-This command uses the *netlab* status file (default: `~/.netlab/status.yml`) to get the state of running lab instances and [provider-specific status commands](netlab-status-provider) to get the workload state. The status file is updated by **netlab up** and **netlab down** commands.
+This command uses the *netlab* status file (default: `~/.netlab/status.yaml`) to get the state of running lab instances and [provider-specific status commands](netlab-status-provider) to get the workload state. The status file is updated by **netlab up** and **netlab down** commands.
 
 (netlab-status-usage)=
 ## Usage
@@ -178,11 +178,10 @@ INFO[0001] Removing containerlab host entries from /etc/hosts file
 │ CLEANUP configuration files                                                      │
 └──────────────────────────────────────────────────────────────────────────────────┘
 ... removing clab.yml
-... removing directory tree clab_files
+... removing directory tree node_files
 ... removing ansible.cfg
 ... removing hosts.yml
 ... removing directory tree group_vars
 ... removing directory tree host_vars
-... removing netlab.snapshot.yml
 ... removing netlab.snapshot.pickle
 ```

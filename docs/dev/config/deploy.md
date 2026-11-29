@@ -215,7 +215,7 @@ The keys of the **daemon_config** dictionary can (but don't have to) match _netl
 
 The daemon configuration templates are usually stored in the `netsim/daemons/_daemon_` directory, but could be anywhere in the template search path. These templates can also include other templates in the template search path.
 
-The **daemon_config** templates are copied into the **clab.config_templates** node parameter, which is then used to create **clab.binds** mapping between files within the `clab_files` directory structure and container files. The templates are rendered (within the `clab_files` structure) during the **netlab create**/**netlab up** process and are thus available to processes running inside the containers when the containers start.
+The **daemon_config** templates are copied into the **clab.config_templates** node parameter, which is then used to create **clab.binds** mapping between files within the `node_files` directory structure and container files. The templates are rendered (within the `node_files` structure) during the **netlab create**/**netlab up** process and are thus available to processes running inside the containers when the containers start.
 
 (dev-config-script)=
 ## Linux Configuration Scripts
@@ -261,7 +261,7 @@ clab:
 
 ### Rendering Linux Container Configuration Scripts
 
-The **clab.node_config** dictionary is copied into the **clab.config_templates** dictionary (**daemon_config** dictionary takes precedence). The templates specified in the **node_config** dictionary are thus rendered into `clab_files` during the **netlab up**/**netlab create** process (using the standard template search process) and mapped into the container file system through **clab.binds**.
+The **clab.node_config** dictionary is copied into the **clab.config_templates** dictionary (**daemon_config** dictionary takes precedence). The templates specified in the **node_config** dictionary are thus rendered into `node_files` during the **netlab up**/**netlab create** process (using the standard template search process) and mapped into the container file system through **clab.binds**.
 
 Some devices (for example, FRRouting) use a mixture of **bash** scripts and device configurations. Some others (for example, cEOS containers) use traditional device configurations that can be deployed through Linux scripts. In both cases, the device configurations converted to Linux scripts require an *[interpreter directive](https://en.wikipedia.org/wiki/Shebang_(Unix))* as the first line of the script.
 
