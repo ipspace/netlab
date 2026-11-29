@@ -20,8 +20,7 @@ def use_ovs_bridge( topology: Box ) -> bool:
   return topology.defaults.providers.clab.bridge_type == "ovs-bridge"
 
 def create_linux_bridge( brname: str ) -> bool:
-  if external_commands.run_command(
-       ['brctl','show',brname],check_result=True,ignore_errors=True) and not is_dry_run():
+  if linuxbridge.bridge_exists(brname) and not is_dry_run():
     log.print_verbose(f'Linux bridge {brname} already exists, skipping')
     return True
 

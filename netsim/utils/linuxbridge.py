@@ -1,3 +1,5 @@
+import os
+
 from ..cli import external_commands
 from . import log
 
@@ -16,3 +18,11 @@ def configure_bridge_forwarding(brname: str) -> bool:
     return False
   log.print_verbose( f"Enable LLDP forwarding on Linux bridge '{brname}': {status}" )
   return True
+
+"""
+bridge_exists - Checks whether a Linux bridge with the given name exists
+
+The kernel creates the 'bridge' sysfs directory only for bridge interfaces
+"""
+def bridge_exists(brname: str) -> bool:
+  return os.path.isdir(f'/sys/class/net/{brname}/bridge')
