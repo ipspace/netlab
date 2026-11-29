@@ -351,7 +351,7 @@ def evaluate_named_prefix(topology: Box, pname: str) -> Box:
       pool_pfx[af] = str(pool_pfx[af])
   if log.debug_active('addr'):                     # pragma: no cover (debugging printout)
     print(f'named prefix {pname} pool allocation {pool_pfx}')
-  topology.prefix[pname] = topology.prefix[pname] + pool_pfx
+  topology.prefix[pname] = pool_pfx + topology.prefix[pname]   # Named prefix attributes override pool defaults
   topology.prefix[pname].pop('pool')
   return topology.prefix[pname]
 
