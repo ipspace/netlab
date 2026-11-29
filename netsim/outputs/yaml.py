@@ -1,6 +1,7 @@
 #
 # Create YAML or JSON output
 #
+import json
 import typing
 
 from box import Box, BoxList
@@ -57,9 +58,12 @@ class YAML(_TopologyOutput):
         break
 
     is_structured = isinstance(cleantopo,Box) or isinstance(cleantopo,BoxList)
+    if not is_structured and isinstance(cleantopo,(dict,list,set)):   # Expressions can return plain Python containers
+      cleantopo = transform_sets(cleantopo)
+      is_structured = True
     if not is_structured:
       r_fmt = 'str'
-      r_txt = f"{str(cleantopo)}\n"
+      r_txt = json.dumps(cleantopo,default=str) if modname == 'JSON' else f"{str(cleantopo)}\n"
     elif modname == 'YAML':
       r_fmt = 'yaml'
       r_txt = strings.get_yaml_string(cleantopo)
