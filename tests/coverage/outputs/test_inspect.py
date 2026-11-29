@@ -17,7 +17,7 @@ from netsim.data import get_box
     ('nodes.r1', {'device': 'frr', 'enabled': True, 'value': None}),
   ],
 )
-def test_xform_inspect_json_output(
+def test_inspect_json_output(
   expression: str,
   expected: object,
   monkeypatch: pytest.MonkeyPatch,
