@@ -147,7 +147,7 @@ As they are still connected to the management network, they can always reach the
 
 In advanced scenarios connecting your virtual lab with the outside world, you might want to add external devices to your lab topology without managing or provisioning them[^UDC].
 
-[^UDC]: Assuming you connected one or more Linux bridges in your lab with the outside world.
+[^UDC]: Assuming you connected one or more Linux bridges in your lab to the outside world.
 
 For example, if you want to have a BGP session with an external router:
 
@@ -178,6 +178,18 @@ links:
 ```{tip}
 You still have to specify the device type (either in the node or as the [default device type](default-device-type)) for unmanaged nodes. _netlab_ uses the device type to determine which features a node supports. If you want to use an unsupported unmanaged device, set **‌device** to **‌none**.
 ```
+
+(external-unmanaged-caveats)=
+### Unmanaged Devices Caveats
+
+_netlab_ uses unmanaged devices in the topology transformation (for example, to assign IP addresses or build BGP sessions) but does not start, configure, or interact with them:
+
+* Unmanaged devices are not included in the virtualization provider configuration files (`Vagrantfile` or `clab.yml`); _netlab_ does not start them. Links between unmanaged devices are removed from the virtualization provider configuration.
+* _netlab_ does not create configurations for unmanaged devices and does not include them in the Ansible inventory.
+* **[netlab initial](netlab-initial)**, **[netlab config](netlab-config)**, and **[netlab collect](netlab-collect)** skip unmanaged devices.
+* You cannot use **[netlab connect](netlab-connect)** or **[netlab capture](netlab-capture)** with unmanaged devices.
+* **[netlab node](netlab-node)**, **[netlab graph](netlab-graph)**, and **[netlab report](netlab-report)** ignore unmanaged devices.
+* **[netlab status](netlab-status)** displays *unmanaged* as the image and the provider of unmanaged devices.
 
 ## Managing Physical Devices
 

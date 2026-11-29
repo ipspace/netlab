@@ -54,7 +54,9 @@ def show_single_provider(settings: Box, args: argparse.Namespace) -> None:
   pdata = settings.providers[pname]
   
   if not pdata:
-    log.fatal(f'Unknwon provider {pname}, use "netlab show providers" to list valid providers')
+    log.fatal(
+      f'Unknwon provider {pname}, use "netlab show providers" to list valid providers',
+      doc_url='netlab/show/#netlab-show-providers')
 
   print(f"Status of {pname} ({pdata.description}):")
   print("")

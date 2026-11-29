@@ -115,14 +115,20 @@ def run_netlab_command(cmd: str, args: argparse.Namespace) -> typing.Any:
 def run(cli_args: typing.List[str]) -> None:
   settings = _read.read_yaml('package:topology-defaults.yml')
   if not cli_args:
-    log.fatal("Specify the virtualization environment to test or use -h to get help","test")
+    log.fatal(
+      "Specify the virtualization environment to test or use -h to get help",
+      "test",
+      doc_url='netlab/test/#netlab-test')
 
   if not settings:
     log.fatal("Cannot read the global defaults","test")
 
   args = test_parse(cli_args,settings)
   if os.path.exists(args.workdir):
-    log.fatal("Directory %s already exists, aborting" % args.workdir,"test")
+    log.fatal(
+      "Directory %s already exists, aborting" % args.workdir,
+      "test",
+      doc_url='netlab/test/#netlab-test-procedure')
 
   if args.verbose:
     log.set_logging_flags(args)

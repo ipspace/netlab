@@ -24,12 +24,15 @@ from . import (
 def tc_select_intf(args: argparse.Namespace, topology: Box, all: bool = False, need_intf: bool = False) -> list:
   intf_list = []
   ifname = args.intf if 'intf' in args else None
+  doc_url = f'netlab/tc/#netlab-tc-{args.command}'
   if not ifname and need_intf:
-    error_and_exit('You must specify a node and an interface')
+    error_and_exit('You must specify a node and an interface',doc_url=doc_url)
   if ifname and not args.node:
-    error_and_exit('If you want to specify an interface, you must also specify a node')
+    error_and_exit('If you want to specify an interface, you must also specify a node',doc_url=doc_url)
   if args.node and args.node not in topology.nodes:
-    error_and_exit(f'Unknown node {args.node}, use "netlab status" to display node names')
+    error_and_exit(
+      f'Unknown node {args.node}, use "netlab status" to display node names',
+      doc_url=doc_url)
   node_list = [ topology.nodes[args.node] ] if args.node else list(topology.nodes.values())
 
   for node in node_list:
@@ -41,9 +44,12 @@ def tc_select_intf(args: argparse.Namespace, topology: Box, all: bool = False, n
     if ifname:
       error_and_exit(
         f'Cannot find the specified interface {ifname} on node {args.node}',
-        more_hints=f'Use "netlab report --node {args.node} addressing" to display valid interface names and their descriptions')
+        more_hints=f'Use "netlab report --node {args.node} addressing" to display valid interface names and their descriptions',
+        doc_url=doc_url)
     else:
-      error_and_exit(f'No interfaces {"on node "+args.node if args.node else ""} have tc parameters in lab topology')
+      error_and_exit(
+        f'No interfaces {"on node "+args.node if args.node else ""} have tc parameters in lab topology',
+        doc_url=doc_url)
 
   return intf_list
 

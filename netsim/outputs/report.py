@@ -42,7 +42,8 @@ def render_from_file(fmt: str, topo: Box) -> str:
       text=f'Cannot find "{fmt}.j2" in any of the report directories',
       category=log.IncorrectValue,
       module='report',
-      hint='source')
+      hint='source',
+      doc_url='netlab/report/#netlab-report-custom')
     return ""
   except Exception as ex:
     log.error(

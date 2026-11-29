@@ -30,12 +30,13 @@ You can execute these tests:
 | libvirt | Vagrant and libvirt using Linux virtual machines |
 | podman | Podman and containerlab using FRR podman containers |
 
+(netlab-test-procedure)=
 ## Testing Procedure
 
 **netlab test** command:
 
 * Checks whether the selected virtualization provider is installed;
-* Creates a working directory and copies the sample lab topology containing three routers and a few links into that directory;
+* Creates a working directory (default: `test`, change it with the `-w` option; the command fails if the directory already exists) and copies the sample lab topology containing three routers and a few links into that directory;
 * Executes **netlab up** to create configuration files, start the lab, and configure network devices.
 * Destroys the lab with **netlab down**
 * Cleans up the working directory

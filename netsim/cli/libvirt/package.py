@@ -179,7 +179,7 @@ def abort_on_failure(cmd: str) -> None:
 def check_disk_type(fname: str) -> None:
   fext = fname.rsplit('.')[-1]
   if fext not in ('qcow2','img','vmdk','ova','zip','iso'):
-    log.fatal(f'Unknown disk image type {fext}')
+    log.fatal(f'Unknown disk image type {fext}',doc_url='netlab/libvirt/#netlab-libvirt-package')
 
 def lp_create_vm_disk(args: argparse.Namespace, workdir: str) -> None:
   name = args.disk.name
@@ -196,7 +196,10 @@ def lp_create_vm_disk(args: argparse.Namespace, workdir: str) -> None:
     abort_on_failure(f'tar xvf {shlex.quote(name)}')
     vmdk = _files.get_globbed_files('.','*.vmdk')
     if not vmdk:
-      log.fatal('The OVA archive did not contain a VMDK disk, aborting','libvirt')
+      log.fatal(
+        'The OVA archive did not contain a VMDK disk, aborting',
+        'libvirt',
+        doc_url='netlab/libvirt/#netlab-libvirt-package')
     name = vmdk[0]
 
   if name.endswith('.vmdk'):
@@ -386,7 +389,7 @@ def lp_install_box(args: argparse.Namespace,settings: Box) -> None:
   devdata = settings.devices[args.device]
   dev_boxname = devdata.libvirt.create_image or devdata.libvirt.image
   if not dev_boxname:
-    log.fatal(f"Libvirt box name is not set for device {args.device}")
+    log.fatal(f"Libvirt box name is not set for device {args.device}",doc_url='netlab/libvirt/#netlab-libvirt-package')
 
   print(f"""
 Your Vagrant box is ready to be imported. We just need a few bits of information

@@ -61,7 +61,8 @@ def check_ovs_installation() -> None:
         'This error was caused by defaults.providers.clab.bridge_type being set to ovs-bridge',
         'Use "sudo apt install openvswitch-switch" on Ubuntu or an equivalent command to install Open vSwitch'],
       category=log.FatalError,
-      module='clab')
+      module='clab',
+      doc_url='labs/clab/#clab-bridges')
     log.exit_on_error()
 
   _OVS_OK = True
@@ -157,7 +158,7 @@ def set_clab_runtime(topology: Box) -> None:
     return
 
   if runtime == 'podman' and os.geteuid() != 0:
-    log.fatal('You must run netlab as the root user when using podman')
+    log.fatal('You must run netlab as the root user when using podman',doc_url='labs/clab/#clab-podman')
 
   if os.environ.get('CLAB_RUNTIME',None) == str(runtime):
     return

@@ -54,6 +54,7 @@ The **config** parameter can be a string (the template to deploy) or a dictionar
 * A test entry with just the **wait** parameter is valid and can be used to delay the test procedure.
 * Test entries with **show** parameter must have **valid** expression.
 * Test entries with **valid** expression must have **show**,  **exec**, **suzieq**, or **ansible** parameter.
+* When you specify the **show**, **exec**, or **ansible** parameter as a dictionary, it must contain a command for the device type (or its parent device) of every node on which the test is executed.
 
 ```{tip}
 A test entry with only **‌wait** and **‌stop_on_error** parameters is a *‌failure barrier*. It succeeds (without waiting) if all the prior test entries have passed and exits the validation process if at least one of the prior tests has failed.
@@ -315,6 +316,7 @@ def valid_bgp_neighbor(
 * The **show_XXX** and **exec_XXX** functions should return the string to execute on the tested node.
 * The **valid_XXX** function should return *False* if the validation failed, and *True* or a string value if the validation succeeded. The string value returned by the **valid_XXX** function is used as the *validation succeeded* message by the `netlab validate` command.
 
+(validate-plugin-errors)=
 ### Error Handling
 
 The Python expression specified in the **plugin** argument might generate an execution error -- for example, the OSPF neighbor might not have the `ospf.router_id` parameter. Further errors might be generated or raised when a plugin function is executed.

@@ -1,7 +1,7 @@
 (netlab-create)=
 # Create Lab Configuration Files
 
-The **netlab create** command reads network topology description in YAML format, performs data transformation from high-level data model to devices-and-links data model, and creates virtualization- and automation configuration files needed to set up your lab.
+The **netlab create** command reads a network topology description in YAML format, performs data transformation from the high-level data model to the devices-and-links data model, and creates virtualization and automation configuration files needed to set up your lab.
 
 ![netlab create functional diagram](create.png)
 
@@ -11,6 +11,22 @@ The **netlab create** command reads network topology description in YAML format,
 
 * Network topology in YAML format (default: `topology.yml`, but see also [](../dev/versioning.md))
 * [Default settings](topo-defaults) that can be specified in [project-, user- or system default files](defaults-locations)
+
+(netlab-create-url)=
+### Lab Topology from a URL
+
+You can specify the lab topology with a URL (for example, `netlab create https://example.com/topology.yml`). **netlab create** (and **netlab up**) then:
+
+* Downloads the contents from the specified URL. When the URL points to a GitHub file, _netlab_ appends `?raw=true` to it to download the raw file contents.
+* Saves the downloaded contents into `downloaded.yml` in the current directory and uses that file as the lab topology.
+* Asks you whether to continue if the current directory is not empty.
+
+```{warning}
+* The downloaded content must be a valid YAML document; if it's not, you can inspect it in the `downloaded.yml` file.
+* The lab topology downloaded from a URL must be self-contained. Any external files it needs must be embedded in the lab topology with the **[‌files](plugin-files)** plugin.
+* _netlab_ downloads lab topologies using HTTP or HTTPS. To use other URL schemes, change the **defaults.netlab.create.download.methods** [system default](topo-defaults).
+* The download fails if the server does not respond within the **defaults.netlab.create.download.timeout** (default: 10 seconds).
+```
 
 ## Data Model Transformation
 
@@ -22,11 +38,11 @@ You can influence the data model transformation with optional [configuration mod
 
 **netlab create** uses transformed node- and link-level data structures to create:
 
-* Pickled transformed topology data in the **netlab.snapshot.pickle** file. This file is used by many other **netlab** commands to get the information about the currently running lab topology.
+* Pickled transformed topology data in the **netlab.snapshot.pickle** file. This file is used by many other **netlab** commands to get information about the currently running lab topology.
 * Device configuration files
 * **Vagrantfile** supporting *[libvirt](lab-libvirt)* environment
 * **clab.yml** file used by *containerlab*.
-* Ansible inventory[^1], either as a single-file data structure, or as a minimal inventory file with data stored primarily in **host_vars** and **group_vars**
+* Ansible inventory[^1], either as a single-file data structure or as a minimal inventory file with data stored primarily in **host_vars** and **group_vars**
 * Graph descriptions in *[graphviz](outputs-graphviz)* or *[D2](outputs-d2)* format
 * YAML or JSON representation of transformed lab topology or parts of the transformed data model
 * Configuration files for [external tools](tools-intro)
@@ -85,13 +101,7 @@ For more details on the topology file format, please read the [lab topology over
 
 **Usage tips:**
 
-* You can specify the lab topology with a URL. The contents from the specified URL will be downloaded, saved into `downloaded.yml`, and used as the lab topology.
-
-```{tip}
-* The lab topology downloaded from a URL must be self-contained. Any external files it needs must be embedded in the lab topology with the **[‌files](plugin-files)** plugin.
-* netlab downloads topologies using HTTP or HTTPS. To use other URL schemes, change the `defaults.netlab.create.download.methods` [system default](topo-defaults).
-```
-
+* You can specify the lab topology with a URL ([more details](netlab-create-url)).
 * The **netlab create** command supports comprehensive [debugging options](dev-debug). Use the [`--debug` CLI argument](dev-debug-flag) to troubleshoot topology transformation, addressing, module processing, and more.
 
 (netlab-create-output-formats)=

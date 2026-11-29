@@ -124,14 +124,17 @@ def build_image(
 ) -> None:
   df_dict = get_dockerfiles()
   if not image in df_dict:
-    log.fatal(f'Unknown daemon/image {image}, use "netlab clab build -l" to list available images')
+    log.fatal(
+      f'Unknown daemon/image {image}, use "netlab clab build -l" to list available images',
+      doc_url='netlab/clab/#netlab-clab-build')
 
   df_path = df_dict[image]
   device = os.path.basename(os.path.dirname(df_path))
   if sw_version and 'sw_version' not in defaults.daemons[device].clab:
     log.fatal(
       f'--version cannot be used with {image} (defaults.daemons.{device}.clab.sw_version is not defined)',
-      module='build')
+      module='build',
+      doc_url='netlab/clab/#netlab-clab-build')
 
   resolved_sw_version = sw_version if sw_version else (
     defaults.daemons[device].clab.get('sw_version',None) if image != device else None)
@@ -208,4 +211,4 @@ def clab_build(args: argparse.Namespace, settings: Box) -> None:
     build_image(args.image,args.tag,settings,args.sw_version)
     return
 
-  log.fatal('Specify image to build or "--list". Use "--help" to get help')
+  log.fatal('Specify image to build or "--list". Use "--help" to get help',doc_url='netlab/clab/#netlab-clab-build')

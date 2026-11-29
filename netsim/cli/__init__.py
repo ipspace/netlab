@@ -264,7 +264,8 @@ def change_lab_instance(instance: typing.Union[int,str], quiet: bool = False) ->
   if not instance in lab_states:
     error_and_exit(
       f'Unknown instance {instance}',
-      more_hints=[ "Use 'netlab status --all' to display running instances" ])
+      more_hints=[ "Use 'netlab status --all' to display running instances" ],
+      doc_url='netlab/status/#netlab-status')
 
   target_dir = lab_states[instance].dir
   try:
@@ -297,7 +298,8 @@ def load_snapshot(
       f"The topology snapshot file {snapshot} does not exist",
       more_hints=[
           "Looks like no lab was started from this directory",
-          "Use 'netlab status --all' to display labs running on this system"])
+          "Use 'netlab status --all' to display labs running on this system"],
+      doc_url='netlab/status/#netlab-status')
 
   if '.pickle' in snapshot:
     topology = _read.load_pickled_data(snapshot)
@@ -551,7 +553,8 @@ def lab_commands(script: str) -> None:
       error_and_exit(
         f'Unknown command {cmd}',
         module='netlab',
-        more_hints=[ "Use 'netlab help' to get the list of valid commands" ])
+        more_hints=[ "Use 'netlab help' to get the list of valid commands" ],
+        doc_url='netlab/cli/#netlab-cli')
     else:
       loading_error(ex,modname)
   except Exception as ex:

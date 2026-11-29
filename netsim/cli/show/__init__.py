@@ -94,7 +94,7 @@ def parse_show_args(cli_args: typing.List[str]) -> argparse.Namespace:
 
   action = cli_args.pop(0)
   if not action in show_dispatch:
-    log.fatal("Unknown request, use 'netlab show' to display valid options")
+    log.fatal("Unknown request, use 'netlab show' to display valid options",doc_url='netlab/show/#netlab-show')
 
   if 'parse' in show_dispatch[action]:
     parser = show_dispatch[action]['parse']()

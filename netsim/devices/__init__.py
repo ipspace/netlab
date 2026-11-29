@@ -126,7 +126,8 @@ def need_ansible_collection(
       node: Box,
       cname: str,
       version: typing.Optional[str] = None,
-      install: str = '') -> bool:
+      install: str = '',
+      doc_url: str = 'caveats/#platform-caveats') -> bool:
   global COLLECTION_WARNING
 
   cdata = get_ansible_collection(cname)
@@ -150,7 +151,8 @@ def need_ansible_collection(
         f'We need Ansible collection {cname}{v_txt} to configure {node.device} devices',
         category=log.MissingDependency,
         more_hints = [ f'Use "{install}" to install it' ],
-        module='devices')
+        module='devices',
+        doc_url=doc_url)
   COLLECTION_WARNING[node.device] = True
   return False
 

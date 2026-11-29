@@ -80,11 +80,14 @@ class _TopologyOutput(Callback):
     if hasattr(self,'filenames'):
       outfile = self.filenames[0]
       if len(self.filenames) > 1:
-        log.fatal(f'Extra output parameters ignored: {self.filenames[1:]}',module=modname)
+        log.fatal(
+          f'Extra output parameters ignored: {self.filenames[1:]}',
+          module=modname,
+          doc_url='netlab/create/#netlab-create-output-formats')
 
     if not outfile or outfile is None:
       if not missing_OK:
-        log.fatal('No output file specified',module=modname)
+        log.fatal('No output file specified',module=modname,doc_url='netlab/create/#netlab-create-output-formats')
       return None
 
     if defname and outfile == defname and writeable:

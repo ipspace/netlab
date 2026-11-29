@@ -79,7 +79,8 @@ def filter_by_tests(args: argparse.Namespace, topology: Box) -> None:
       log.error(
         f'Invalid test name or regex expression {t}, use "netlab validate --list" to list test names',
         category=log.IncorrectValue,
-        module='validation')
+        module='validation',
+        doc_url='netlab/validate/#netlab-validate')
     tests_to_execute.update(find_test)
 
   if log.pending_errors():
@@ -102,7 +103,8 @@ def filter_by_nodes(args: argparse.Namespace, topology: Box) -> None:
       log.error(
         f'Invalid node name {n}, use "netlab inspect nodes" to list nodes in your lab',
         category=log.IncorrectValue,
-        module='validation')
+        module='validation',
+        doc_url='netlab/validate/#netlab-validate')
 
   if log.pending_errors():
     return
@@ -112,7 +114,8 @@ def filter_by_nodes(args: argparse.Namespace, topology: Box) -> None:
     log.error(
       f'No tests are executed on any of the specified nodes',
       category=log.IncorrectValue,
-      module='validation')
+      module='validation',
+      doc_url='netlab/validate/#netlab-validate')
     return
 
   for v_entry in topology.validate:

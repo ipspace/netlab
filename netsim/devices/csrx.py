@@ -14,7 +14,8 @@ def csrx_port_num(node: Box) -> None:
     log.error(
       f'cSRX supports a maximum of 16 interfaces. Node {node.name} has {if_count} interfaces.',
       category=log.IncorrectValue,
-      module=node.device)
+      module=node.device,
+      doc_url='caveats/#caveats-csrx')
 
 class CSRX(_Quirks):
 

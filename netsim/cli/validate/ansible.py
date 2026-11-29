@@ -37,7 +37,8 @@ def get_result(v_entry: Box, n_name: typing.Optional[str], topology: Box, verbos
   if not v_cmd:
     log.error(
       f'Test {v_entry.name}: no ansible show command for {n_name}/{node.device}',
-      category=log.MissingValue, module='validation')
+      category=log.MissingValue, module='validation',
+      doc_url='topology/validate/#validate-tests')
     return err_value
   command = ' '.join(v_cmd)
 
@@ -45,7 +46,8 @@ def get_result(v_entry: Box, n_name: typing.Optional[str], topology: Box, verbos
   if not a_module:
     log.error(
       f'Device {node.device} has no netlab_validate.ansible_module; cannot use the ansible validation action',
-      category=log.MissingValue, module='validation')
+      category=log.MissingValue, module='validation',
+      doc_url='topology/validate/#validate-tests')
     return err_value
 
   # Build the module arguments. Networking "<os>_command" modules take the show

@@ -42,7 +42,8 @@ def load_plugin(device: str) -> typing.Any:
       f'Cannot find validation plugin for device {device}',
       category=log.MissingDependency,
       module='validate',
-      indent=indent)
+      indent=indent,
+      doc_url='topology/validate/#validate-plugin')
     PLUGIN_ERROR[err_key] = True
 
   return None
@@ -95,7 +96,8 @@ def find_plugin_action(v_entry: Box, node: Box) -> typing.Optional[str]:
       f"Validation plugin for device {node.device} has no action for test '{func_name}'",
       category=log.MissingDependency,
       module='validate',
-      indent=indent)
+      indent=indent,
+      doc_url='topology/validate/#validate-plugin')
   return None
 
 class PluginEvalError(Exception):     # Exception class used to raise plugin evaluation exceptions

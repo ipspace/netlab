@@ -44,7 +44,8 @@ def requires_plugin(node: Box, plugin: str, topology: Box) -> None:
       f'Device {node.device} (node {node.name}) requires "{plugin}" plugin to work properly',
       more_hints=f'Add "{plugin}" to the topology "plugin" list',
       category=log.MissingDependency,
-      module=node.device)
+      module=node.device,
+      doc_url='plugins/#topo-plugins-use')
 
 def check_daemon_dataplane_config(node: Box, topology: Box) -> None:
   """

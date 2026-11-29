@@ -80,6 +80,7 @@ sources:
 * Tool parameters are available as _toolname_._parametername_. For example, to access SuzieQ parameter X, use `{{ suzieq.X }}`.
 * Jinja2 templates are executed within *netlab* environment where all variables are Python Boxes. **default** filter does not work; the default value of every undefined variable is an empty dictionary. Use **or** (example: `nd.ansible_ssh_port or '22'`) instead of **default** filter. 
 
+(dev-extools-commands)=
 ## Tool Management Commands
 
 The commands that have to be executed to start, stop, or connect to the tool are defined in runtime-specific dictionary that can have the following keys:

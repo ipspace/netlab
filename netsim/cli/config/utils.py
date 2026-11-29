@@ -129,7 +129,9 @@ def parse_extra_vars(ev_list: typing.Optional[list]) -> dict:
 
   for v_item in ev_list:
     if '=' not in v_item:
-      error_and_exit('Extra variables have to be specified in name=value format')
+      error_and_exit(
+        'Extra variables have to be specified in name=value format',
+        doc_url='netlab/config/#netlab-config-extra-vars')
     (n,v)  = v_item.split('=',maxsplit=1)
     try:
       value = eval(v)

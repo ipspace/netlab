@@ -156,7 +156,7 @@ machine, or 'netlab down' to shut down the other lab running in this directory.
 If you are sure that no other lab is running in this directory, remove the
 netlab.lock file manually and retry.
 ''')
-  log.fatal('Cannot start another lab in the same directory')
+  log.fatal('Cannot start another lab in the same directory',doc_url='netlab/up/#netlab-up-conflict')
 
 """
 check_lab_instance -- print an error message if the lab instance is already running in a different directory
@@ -351,7 +351,7 @@ def run_up(cli_args: typing.List[str]) -> None:
   up_args_parser = up_parse_args(False)                       # Try to parse the up-specific arguments
   (args,rest) = up_args_parser.parse_known_args(cli_args)
   if args.reload and args.no_config:
-    log.fatal('Cannot combine --reload-config and --no-config')
+    log.fatal('Cannot combine --reload-config and --no-config',doc_url='netlab/up/#netlab-up-reload')
 
   set_dry_run(args)
   if not args.snapshot and not is_dry_run():

@@ -47,7 +47,9 @@ def show(settings: Box, args: argparse.Namespace) -> None:
                                                   # ... with the system defaults
   show = get_attribute_subset(settings, args)
   if show is None:
-    log.fatal(f'There are no system/user defaults within the {args.match} subtree')
+    log.fatal(
+      f'There are no system/user defaults within the {args.match} subtree',
+      doc_url='netlab/show/#netlab-show-defaults')
 
   if args.format in ['text','table']:
     print(f"""

@@ -5,6 +5,7 @@
 
 This command uses the *netlab* status file (default: `~/.netlab/status.yml`) to get the state of running lab instances and [provider-specific status commands](netlab-status-provider) to get the workload state. The status file is updated by **netlab up** and **netlab down** commands.
 
+(netlab-status-usage)=
 ## Usage
 
 ```
@@ -33,6 +34,11 @@ options:
 * **netlab status --log** displays the detailed status log (including state changes and executed commands) of the current or selected lab instance(s)
 * **netlab status --cleanup** shuts down selected lab instance(s). It changes the current directory to the lab directory saved in the status file and executes **netlab down --cleanup** in that directory
 * **netlab status --reset** deletes the status file. Use this command only if the status file becomes corrupted.
+
+```{warning}
+* You can use only one of the `--all`, `--cleanup`, and `--reset` options.
+* You cannot use the `--cleanup` or `--reset` option with the JSON or YAML output format.
+```
 
 ```{tip}
 You can use the `--format json` or `--format yaml` option to display the lab status in an automation-friendly format
@@ -95,9 +101,10 @@ Lab default in /home/user
 * With Linux Kernel Samepage Merging (KSM) enabled, the reported memory utilization overstates the real usage. 
 ```
 
+(netlab-status-log)=
 ## Display Lab Instance Log
 
-The **netlab status --log** command displays a detailed lab instance log, including state changes and executed commands:
+The **netlab status --log** command displays a detailed lab instance log, including state changes and executed commands. Use it to find out why a lab is not in the *started* state (for example, which command failed during the **netlab up** process):
 
 ```
 $ netlab status --log

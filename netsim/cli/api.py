@@ -492,7 +492,7 @@ def run_api(cli_args: List[str]) -> None:
   auth_user = args.auth_user.strip() or None
   auth_password = args.auth_password.strip() or None
   if (auth_user is None) != (auth_password is None):
-    log.fatal("Basic auth requires both user and password")
+    log.fatal("Basic auth requires both user and password",doc_url='netlab/api/#netlab-api')
   global AUTH_USER, AUTH_PASSWORD
   AUTH_USER = auth_user
   AUTH_PASSWORD = auth_password
@@ -500,7 +500,7 @@ def run_api(cli_args: List[str]) -> None:
   tls_cert = args.tls_cert.strip() or None
   tls_key = args.tls_key.strip() or None
   if (tls_cert is None) != (tls_key is None):
-    log.fatal("TLS requires both --tls-cert and --tls-key")
+    log.fatal("TLS requires both --tls-cert and --tls-key",doc_url='netlab/api/#netlab-api')
   server = ThreadingHTTPServer((args.bind, args.port), NetlabHandler)
   if tls_cert and tls_key:
     context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)

@@ -306,4 +306,4 @@ class SRLINUX(_Quirks):
       check_srv6_quirks(node)
 
   def check_config_sw(self, node: Box, topology: Box) -> None:
-    need_ansible_collection(node,'nokia.srlinux',version='0.5.0')
+    need_ansible_collection(node,'nokia.srlinux',version='0.5.0',doc_url='caveats/#caveats-srlinux')

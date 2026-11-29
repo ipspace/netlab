@@ -62,7 +62,7 @@ def get_modlist(settings: Box, args: argparse.Namespace) -> list:
     if settings[args.module].supported_on:
       return [ args.module ]
     else:
-      log.fatal(f'Unknown module: {args.module}')
+      log.fatal(f'Unknown module: {args.module}',doc_url='netlab/show/#netlab-show-modules')
     
   return sorted([ m for m in settings.keys() if 'supported_on' in settings[m]])
 

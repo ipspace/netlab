@@ -99,7 +99,8 @@ class Libvirt(_Provider):
             f'Device {node.device} used by node {node.name} does not define the default libvirt VM {kw}',
             category=log.MissingValue,
             module='libvirt',
-            more_hints=f'Set defaults.devices.{node.device}.libvirt.node.{kw} or nodes.{node.name}.libvirt.{kw}')
+            more_hints=f'Set defaults.devices.{node.device}.libvirt.node.{kw} or nodes.{node.name}.libvirt.{kw}',
+            doc_url='labs/libvirt/#libvirt-vm-settings')
 
     # libvirt does not support provider-specific netlab_config_mode parameter (it can work with 'netmiko),
     # but we have to make it work with "none" device to pass CI/CD integration tests.
@@ -120,13 +121,15 @@ class Libvirt(_Provider):
           "Use 'netlab defaults --user --regex config_mode' to find user default settings that might need fixing",
           "Set the netlab_config_mode to 'netmiko' to deploy configuration scripts with netmiko"],
         module='libvirt',
-        once=True)
+        once=True,
+        doc_url='platforms/#platform-config-mode')
       node.netlab_config_mode = ncm = 'netmiko'
 
     if ncm not in topology.defaults.providers.libvirt.config_mode and node.device != 'none':
       log.error(
         f'netlab_config_mode {ncm} does not work with libvirt provider',
-        category=log.IncorrectAttr)
+        category=log.IncorrectAttr,
+        doc_url='platforms/#platform-config-mode')
       return
 
     add_default_config_mode(node,topology)
@@ -288,7 +291,8 @@ class Libvirt(_Provider):
         f"This box is not available on Vagrant Cloud and has to be installed locally.",
         f"If you have the Vagrant box available in a private repository, use the",
         f"'vagrant box add <url>' command to add it, or use this recipe to build it:",
-        dp_data.build ])
+        dp_data.build ],
+      doc_url='labs/libvirt/#libvirt-vagrant-boxes')
 
   def get_linux_intf(
         self,

@@ -69,19 +69,12 @@ options:
 ```
 
 ```{tip}
-You can specify the lab topology with a URL. The contents from the specified URL will be downloaded, saved into `downloaded.yml`, and used as the lab topology.
-
-The lab topology downloaded from a URL must be self-contained. Any external files it needs must be embedded in the lab topology with the **[‌files](plugin-files)** plugin.
+* You can specify the lab topology with a URL. The contents from the specified URL will be downloaded, saved into `downloaded.yml`, and used as the lab topology ([more details](netlab-create-url)).
+* The **netlab up** command supports comprehensive debugging implemented within the **[‌netlab create](netlab-create)** command. See **[‌netlab create](netlab-create)** documentation for more details.
+* Do not use the `--fast-config` option with custom configuration templates that must be executed in a specific order. See **‌[netlab initial](netlab-initial-custom)** documentation for more details.
 ```
 
-```{tip}
-The **netlab up** command supports comprehensive debugging implemented within the **[‌netlab create](netlab-create)** command. See **[‌netlab create](netlab-create)** documentation for more details.
-```
-
-```{warning}
-Do not use the `--fast-config` option with custom configuration templates that must be executed in a specific order. See **‌[netlab initial](netlab-initial-custom)** documentation for more details.
-```
-
+(netlab-up-conflict)=
 ## Conflict Resolution
 
 **netlab up** command checks the netlab status file (default: `~/.netlab/status.yml`) to verify that the current lab instance (default: `default`) is not running in another directory. You cannot start two copies of the same lab instance (even if they use different directories) due to potential management MAC/IP address overlap. If you want to run multiple lab instances on the same server, use the **‌[multilab](../plugins/multilab.md)** plugin.

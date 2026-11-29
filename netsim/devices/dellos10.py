@@ -137,4 +137,4 @@ class OS10(_Quirks):
       _common.check_tagged_vlan_1(node)
 
   def check_config_sw(self, node: Box, topology: Box) -> None:
-    need_ansible_collection(node,'dellemc.os10')
+    need_ansible_collection(node,'dellemc.os10',doc_url='caveats/#caveats-os10')

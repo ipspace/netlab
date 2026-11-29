@@ -98,12 +98,19 @@ You can also specify/overwrite the graph title with the `--title` argument.
 * You can use [_netlab_ environment variables](defaults-env) to change the graph appearance ([graphviz](outputs-graph-appearance), [d2](outputs-d2-graph-appearance))
 ```
 
+(netlab-graph-image)=
 ## Generating Image Files
 
 If you specify an image file name (for example, `graph.png`) as the output file, **netlab graph** tries to execute Graphviz (dot) or D2 after generating the graph description file to create the desired image file.
 
 **netlab graph** recognizes `gif`, `png`, `pdf`, `svg`, `jpg`, and `jpeg` as valid image file types. You can modify the **netlab.graph.types** [system default](topo-defaults) to extend that list (assuming Graphviz/D2 recognizes the desired file types).
 
+```{warning}
+* **netlab graph** uses the command specified in the **defaults.outputs.graph.command** (Graphviz) or **defaults.outputs.d2.command** (D2) system default to create the image file. It cannot create the image file if that setting is missing.
+* The Graphviz (`dot`) or D2 (`d2`) program must be installed on your system. On Ubuntu, you can use the **[netlab install graph](netlab-install)** command to install them.
+```
+
+(netlab-graph-subset)=
 ## Creating Graphs from a Subset of Nodes or Links
 
 The `--include` and `--exclude` parameters can be used to create a graph from a subset of nodes or links. This is how you can use these parameters:

@@ -165,7 +165,8 @@ class _Provider(Callback):
     log.warning(
       text=f'tc is not supported (node {node.name}, link {intf.name})',
       module=n_provider,
-      flag=f'{n_provider}.tc')
+      flag=f'{n_provider}.tc',
+      doc_url='links/#links-netem')
 
   """
   Generic provider pre-transform processing: Mark multi-provider links
@@ -229,7 +230,8 @@ def select_primary_provider(topology: Box) -> None:
       log.warning(
         text=f'Topology provider changed from {p_default} to {p_used}. Nodes are not affected',
         flag='providers.change',
-        module='providers')
+        module='providers',
+        doc_url='netlab/up/#netlab-up-provider')
       topology.provider = p_used
       topology.defaults.provider = p_used
       return
@@ -253,7 +255,8 @@ def select_primary_provider(topology: Box) -> None:
   log.warning(
     text=f'Topology provider changed from {p_default} to {p_top}. Nodes are not affected',
     flag='providers.change',
-    module='providers')
+    module='providers',
+    doc_url='netlab/up/#netlab-up-provider')
 
 """
 Get a pointer to provider module. Cached in topology._Providers
@@ -360,12 +363,14 @@ def validate_mgmt_ip(
 
   valid_af = ['ipv4'] if v4only else ['ipv4','ipv6']
   n_mgmt = node.mgmt
+  doc_url = f'labs/{provider}/#{provider}-mgmt-ip'
   node_af = [ n_af for n_af in n_mgmt.keys() if n_af in valid_af ]
   if not node_af and required:
     log.error(
       f'Node {node.name} must have {" or ".join(valid_af)} management address',
       category=log.MissingValue,
-      module=provider)
+      module=provider,
+      doc_url=doc_url)
 
   if not mgmt:
     return
@@ -379,12 +384,14 @@ def validate_mgmt_ip(
       log.error(
         f'Node {node.name} has an {af} management address, but the mgmt pool does not have an {af} prefix',
         category=log.IncorrectValue,
-        module=provider)
+        module=provider,
+        doc_url=doc_url)
     elif not m_addr.network.subnet_of(pfx):
       log.error(
         f'Management {af} address of node {node.name} ({n_mgmt[af]}) is not part of the management subnet',
         category=log.IncorrectValue,
-        module=provider)
+        module=provider,
+        doc_url=doc_url)
 
 """
 Execute tc commands
@@ -410,7 +417,7 @@ def tc_extract_netem_parameters(qdisc: str) -> str:
     return ''
 
   if 'root refcnt' not in qdisc:
-    log.error(f'Cannot parse netem qdisc parameters: {qdisc}')
+    log.error(f'Cannot parse netem qdisc parameters: {qdisc}',doc_url='links/#links-netem')
     return ''
 
   params = qdisc.split('root refcnt')[1].strip(' \n')

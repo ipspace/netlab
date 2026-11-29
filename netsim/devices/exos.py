@@ -82,4 +82,4 @@ class EXOS(_Quirks):
       check_vrrp_address_families(node)
 
   def check_config_sw(self, node: Box, topology: Box) -> None:
-    need_ansible_collection(node,'community.network',version='5.1.0')
+    need_ansible_collection(node,'community.network',version='5.1.0',doc_url='caveats/#caveats-exos')

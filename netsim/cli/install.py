@@ -114,7 +114,9 @@ def check_crazy_pip3(args: argparse.Namespace) -> None:
           "You could abort the installation process, create a virtual environment and retry.",
           "OTOH, if you're using netlab on a dedicated server or VM, you probably don't care"])
       if not strings.confirm('Do you want to install Python libraries without a virtual environment',blank_line=True):
-        log.fatal('Aborting. Create and activate a virtual environment and retry.')
+        log.fatal(
+          'Aborting. Create and activate a virtual environment and retry.',
+          doc_url='netlab/install/#netlab-install-python')
 
     os.environ['FLAG_PIP'] = os.environ['FLAG_PIP'] + ' --break-system-packages'
 
@@ -128,7 +130,9 @@ def check_crazy_pip3(args: argparse.Namespace) -> None:
         "netlab install command with the --user option. However, if you're installing",
         "netlab on a dedicated server or VM, you probably don't care."])
     if not strings.confirm('Do you want to install Python libraries into system directories',blank_line=True):
-      log.fatal("Aborting. Restart 'netlab install' with the --user option")
+      log.fatal(
+        "Aborting. Restart 'netlab install' with the --user option",
+        doc_url='netlab/install/#netlab-install-python')
 
   if args.user:
     os.environ['SUDO'] = ""
@@ -146,7 +150,8 @@ def set_quiet_flags(args: argparse.Namespace) -> None:
   if args.verbose and args.quiet:
     error_and_exit(
       'Cannot specify --quiet and --verbose at the same time',
-      more_hints='Take a break and make up your mind')
+      more_hints='Take a break and make up your mind',
+      doc_url='netlab/install/#netlab-install')
 
   if args.verbose:
     os.environ['FLAG_APT'] = '-V'
@@ -178,7 +183,8 @@ def set_sudo_flag() -> None:
 
   log.warning(
     text="sudo command is not available and you're not root. The installation will most likely fail",
-    module='install')
+    module='install',
+    doc_url='netlab/install/#netlab-install')
 
   if strings.confirm('Do you want to continue',blank_line=True):
     return
@@ -202,7 +208,8 @@ def select_distro(script: str, setup: Box, args: argparse.Namespace) -> None:
   if distro is None:
     error_and_exit(
       f"We don't have {script} installation script for your Linux distribution ({setup.distro.ID})",
-      more_hints=f'This script is only available for {",".join(s_data.distro)}')
+      more_hints=f'This script is only available for {",".join(s_data.distro)}',
+      doc_url='netlab/install/#netlab-install')
   else:
     os.environ['DISTRIBUTION'] = distro
     if args.verbose:
@@ -223,7 +230,8 @@ def check_script(script: str, setup: Box, args: argparse.Namespace) -> None:
       error_and_exit(
         'This script uses apt-get command that is not available on your system',
         more_hints='Most netlab installation scripts work on Ubuntu and Debian)',
-        category=log.IncorrectType)
+        category=log.IncorrectType,
+        doc_url='netlab/install/#netlab-install')
     os.environ['FLAG_APT'] = os.environ.get('FLAG_APT','') + " -o DPkg::Lock::Timeout=30"
 
   if 'pip' not in s_data.uses:
@@ -233,7 +241,8 @@ def check_script(script: str, setup: Box, args: argparse.Namespace) -> None:
     error_and_exit(
       'This script uses pip3 command that is not available on your system',
       more_hints="Install pip3 (for example, with 'sudo apt-get install python-pip3')",
-      category=log.IncorrectType)
+      category=log.IncorrectType,
+      doc_url='netlab/install/#netlab-install-python')
 
   if os.environ.get('VIRTUAL_ENV',None):
     log.info(
@@ -323,7 +332,8 @@ def run(cli_args: typing.List[str]) -> None:
     if script not in setup.scripts:
       error_and_exit(
         f'Unknown installation script {script}',
-        more_hints='Run "netlab install" to display the available installation scripts')
+        more_hints='Run "netlab install" to display the available installation scripts',
+        doc_url='netlab/install/#netlab-install')
 
   set_quiet_flags(args)
   set_dry_run(args)
@@ -335,7 +345,7 @@ def run(cli_args: typing.List[str]) -> None:
       continue
     script_path = f'{install_path}/{script}.sh'
     if not os.path.exists(script_path):
-      log.fatal(f'Installation script {script} does not exist')
+      log.fatal(f'Installation script {script} does not exist',doc_url='netlab/install/#netlab-install')
 
     log.section_header('Install',s_data.description)
     if not script_hook(script,'pre_check',topology):

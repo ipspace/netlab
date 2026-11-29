@@ -39,13 +39,17 @@ def get_attribute_subset(settings: Box, args: argparse.Namespace) -> Box:
     if args.module in show and 'attributes' in show[args.module]:
       show = show[args.module]
     else:
-      log.fatal(f"Unknown module {args.module} -- use netlab show modules to display known modules")
+      log.fatal(
+        f"Unknown module {args.module} -- use netlab show modules to display known modules",
+        doc_url='netlab/show/#netlab-show-attributes')
 
   if not args.match:
     return data.get_box({ k:v for k,v in show.attributes.items() if isinstance(v,dict) })  # Remove non-attribute parts
   
   if not args.match in show.attributes:
-    log.fatal(f"Unknown attribute type {args.match} -- use less-specific show command to display valid attribute types")
+    log.fatal(
+      f"Unknown attribute type {args.match} -- use less-specific show command to display valid attribute types",
+      doc_url='netlab/show/#netlab-show-attributes')
 
   if args.match == 'interface':      # Add propagatable global link attributes to interface attributes
     link_propagate =  { 

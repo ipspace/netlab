@@ -31,7 +31,7 @@ def deploy_custom_config(topology: Box,nodeset: list,args: argparse.Namespace, r
   if '/' in cfg_name:                             # Custom config specified as a path to directory
     cfg_path = Path(cfg_name).absolute().resolve()
     if not cfg_path.exists():                     # Does the specified path exist?
-      error_and_exit(f'The path {cfg_name} does not exist')
+      error_and_exit(f'The path {cfg_name} does not exist',doc_url='netlab/config/#netlab-config')
 
     topology.defaults.paths.custom.dirs = [ str(cfg_path.parent) ]
     cfg_name = str(cfg_path.name)

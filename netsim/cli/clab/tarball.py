@@ -59,11 +59,13 @@ def find_config_file(n: str, cfglist: typing.List[str]) -> typing.Optional[str]:
 def clab_config_adjust(infile: str, outfile: str, configs: str) -> None:
   clab = _read.read_yaml(infile)
   if not clab:
-    log.fatal("Cannot read clab.yml configuration file, aborting")
+    log.fatal("Cannot read clab.yml configuration file, aborting",doc_url='netlab/clab/#netlab-clab-tarball')
 
   clab_yml = strings.get_yaml_string(clab)
   if not ('topology' in clab and 'nodes' in clab.topology):
-    log.fatal(f'Containerlab configuration file {infile} is weird: cannot find topology.nodes dictionary')
+    log.fatal(
+      f'Containerlab configuration file {infile} is weird: cannot find topology.nodes dictionary',
+      doc_url='netlab/clab/#netlab-clab-tarball')
 
   try:
     cfglist = os.listdir(configs)
@@ -79,13 +81,17 @@ def clab_config_adjust(infile: str, outfile: str, configs: str) -> None:
 
   final_clab_yml = strings.get_yaml_string(clab) 
   if final_clab_yml == clab_yml:
-    log.fatal(f'No relevant configuration files were found in {configs} directory, aborting')
+    log.fatal(
+      f'No relevant configuration files were found in {configs} directory, aborting',
+      doc_url='netlab/clab/#netlab-clab-tarball')
 
   _files.create_file_from_text(outfile,final_clab_yml)
 
 def clab_tarball(args: argparse.Namespace, settings: Box) -> None:
   if not os.path.exists('clab.yml'):
-    log.fatal('Containerlab configuration file clab.yml not found, aborting...')
+    log.fatal(
+      'Containerlab configuration file clab.yml not found, aborting...',
+      doc_url='netlab/clab/#netlab-clab-tarball')
 
   external_commands.print_step(1,"Collecting device configurations")
   os.environ["ANSIBLE_STDOUT_CALLBACK"] = "dense"

@@ -38,4 +38,4 @@ class OCNOS(_Quirks):
   def check_config_sw(self, node: Box, topology: Box) -> None:
     if devices.get_node_group_var(node,'netlab_config_mode',topology.defaults) == 'netmiko':
       return                                        # netmiko does not need the Ansible collection
-    need_ansible_collection(node,'ipinfusion.ocnos')
+    need_ansible_collection(node,'ipinfusion.ocnos',doc_url='caveats/#caveats-ocnos')

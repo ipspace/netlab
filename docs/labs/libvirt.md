@@ -237,6 +237,12 @@ The only way to assign a management IPv4 address to a network device started as 
 
 You can change the IPv4 address of a device's management interface with the **mgmt.ipv4** node parameters to have fixed management IPv4 addresses for your virtual machines (for example, to be accessed from an external management tool or to match an existing deployment). However, it is recommended to use the auto-generated IPs, which are guaranteed not to overlap.
 
+```{warning}
+* Every virtual machine must have a management IPv4 address.
+* The management IPv4 address must be within the **addressing.mgmt.ipv4** prefix.
+* You cannot use an IPv6 management address if the **addressing.mgmt** pool does not have an IPv6 prefix.
+```
+
 (libvirt-port-forwarding)=
 ### Port Forwarding
 

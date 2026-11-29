@@ -85,7 +85,8 @@ def create_graph(o_type: str, o_name: str, args: argparse.Namespace, topology: B
   if 'command' not in g_settings:                 # Do we know what command to execute?
     log.warning(
       text=f"Don't know how to create a {args.engine} graph, you'll have to do it yourself",
-      module='graph')
+      module='graph',
+      doc_url='netlab/graph/#netlab-graph-image')
     return
   cmd = g_settings.command                        # Get the command (template) to execute
   c_exec = cmd.split(' ')[0]                      # Get the program name
@@ -93,7 +94,8 @@ def create_graph(o_type: str, o_name: str, args: argparse.Namespace, topology: B
     log.warning(
       text=f"Cannot find the {c_exec} command. You will have to install additional software",
       more_hints="You could use 'netlab install graph' on Ubuntu to install graphviz and D2",
-      module='graph')                             # Looks like we can't find the program we need
+      module='graph',                             # Looks like we can't find the program we need
+      doc_url='netlab/graph/#netlab-graph-image')
     return
 
   o_stem = Path(o_name).with_suffix('')
@@ -114,7 +116,8 @@ def run(cli_args: typing.List[str]) -> None:
     if ',' in inc_exc_para:
       log.error(
         f'Use multiple --include or --exclude parameters, not commas in parameter values',
-        more_data = [ inc_exc_para ])
+        more_data = [ inc_exc_para ],
+        doc_url='netlab/graph/#netlab-graph-subset')
 
   log.exit_on_error()
 
