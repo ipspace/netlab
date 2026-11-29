@@ -10,7 +10,6 @@ import platform
 import shutil
 import sysconfig
 import typing
-from pathlib import Path
 
 from box import Box
 
@@ -69,24 +68,20 @@ def install_parse(args: typing.List[str], setup: Box) -> argparse.Namespace:
 def read_config_setup() -> Box:
   """
   Read the installation configuration file and add information
-  from /etc/os-release file (if it exists)
+  from /etc/os-release or /usr/lib/os-release file (if it exists)
   """
   cf_name = 'package:install/install.yml'
   setup = read.read_yaml(filename=cf_name)
   if setup is None or not setup:
     log.fatal(f'Cannot read the installation configuration file {cf_name}')
-  
-  os_release = Path('/etc/os-release')
-  if not os_release.exists():
-    log.info(f"The {os_release} file does not exist. I have no idea what operating system you're using")
+
+  try:
+    # Use the standard library parser: os-release files may contain blank lines,
+    # comments, and quoted/escaped values (see os-release(5))
+    setup.distro = platform.freedesktop_os_release()
+  except OSError:
+    log.info("Cannot read /etc/os-release or /usr/lib/os-release. I have no idea what operating system you're using")
     setup.distro.ID = "unknown"
-  else:
-    try:
-      # Use the standard library parser: os-release files may contain blank lines,
-      # comments, and quoted/escaped values (see os-release(5))
-      setup.distro = platform.freedesktop_os_release()
-    except Exception as ex:
-      error_and_exit(f'Cannot read {str(os_release)}: {str(ex)}')
   return setup
 
 def adjust_setup(setup: Box, topology: Box, args: argparse.Namespace) -> None:
