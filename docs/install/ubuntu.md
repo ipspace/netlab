@@ -38,7 +38,7 @@ While you can list several installation scripts in the **netlab install** comman
 
 Follow this procedure[^TB24] if you don't want to install system-wide Python packages on your Ubuntu system:
 
-[^TB24]: Tested on Ubuntu 24.04 running as `bento/24-04` Vagrant box
+[^TB24]: Tested on Ubuntu 24.04 (running as `bento/ubuntu-24.04` Vagrant box) and Ubuntu 26.04
 
 * Make sure your user is part of the **sudo** group, and that **sudo** works without a password (that's the setup you usually get after installing Ubuntu).
 * Update APT repositories and install **pip3** and Python virtual environment package:

@@ -1,3 +1,4 @@
+(netlab-tutorials)=
 # Tutorials
 
 We published dozens of tutorials describing various _netlab_ features. Choose one of these to get started:

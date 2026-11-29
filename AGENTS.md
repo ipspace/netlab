@@ -2,6 +2,8 @@
 
 This file contains build commands, code style guidelines, and development practices for agentic coding agents working in this netlab repository.
 
+If you're installing netlab for a user (not contributing to it), follow the installation guide in `docs/install.md` (https://netlab.tools/install/) and the Ubuntu procedure in `docs/install/ubuntu.md`. https://netlab.tools/llms.txt lists the Markdown sources of all documentation pages.
+
 ## Build/Lint/Test Commands
 
 ### Core Development Commands

@@ -1,3 +1,4 @@
+(release-notes)=
 Release Notes
 =============
 
