@@ -61,7 +61,11 @@ def parse_nodeset(ns: str, topology: Box) -> list:
 
     if is_glob(n_element):
       if not add_glob(n_element,n_names,n_list):
-        log.error(f'Wildcard node specification {n_element} does not match any nodes',module='-',skip_header=True)
+        log.error(
+          f'Wildcard node specification {n_element} does not match any nodes',
+          module='-',
+          skip_header=True,
+          doc_url='netlab/inspect/#netlab-inspect-node')
     elif n_element in topology.groups:
       node_list = groups.group_members(topology,n_element)
       n_list = n_list + [ n for n in node_list if n not in n_list ]
@@ -74,9 +78,17 @@ def parse_nodeset(ns: str, topology: Box) -> list:
       if d_list:
         n_list = n_list + [ n_name for n_name in d_list if n_name not in n_list ]
       else:
-        log.error(f'The current lab topology has no {n_element} devices',module='-',skip_header=True)
+        log.error(
+          f'The current lab topology has no {n_element} devices',
+          module='-',
+          skip_header=True,
+          doc_url='netlab/inspect/#netlab-inspect-node')
     else:
-      log.error(f'{n_element} is not a glob or a valid node, group, or device name',module='-',skip_header=True)
+      log.error(
+        f'{n_element} is not a glob or a valid node, group, or device name',
+        module='-',
+        skip_header=True,
+        doc_url='netlab/inspect/#netlab-inspect-node')
 
   if log.get_error_count():
     sys.exit(2)
@@ -112,8 +124,12 @@ def from_args(args: argparse.Namespace, topology : Box, skip_unprovisioned: bool
     nodeset = cli_nodeset
   if not nodeset:
     if not cli_nodeset:
-      error_and_exit('The specified nodeset is empty, there are no nodes to configure')
+      error_and_exit(
+        'The specified nodeset is empty, there are no nodes to configure',
+        doc_url='netlab/inspect/#netlab-inspect-node')
     else:
-      error_and_exit('The specified nodeset contains only unprovisioned nodes')
+      error_and_exit(
+        'The specified nodeset contains only unprovisioned nodes',
+        doc_url='netlab/inspect/#netlab-inspect-node')
 
   return nodeset
