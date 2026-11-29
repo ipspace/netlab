@@ -390,6 +390,31 @@ def warning(*,
   if c_hint:                                                              # ... and add the caller hint (if any)
     _HINTS_CACHE.append(c_hint)                                           # ... to the displayed hints
 
+def deprecate(*,
+      text: str,
+      version: str,
+      **kwargs: typing.Any) -> None:
+  """
+  Warn the user that a functionality is deprecated. The 'text' argument describes the
+  deprecated functionality, the 'version' argument specifies the netlab release in which
+  it will be removed. The other arguments are passed to the 'warning' function.
+
+  Generate an error (ignoring the 'flag' argument) if the current netlab release is not older
+  than the removal release -- the deprecated functionality should have been removed by now.
+  """
+  from . import versioning  # Imported here to avoid circular import
+
+  v_removed = versioning.get_version_specifier(version)
+  if v_removed is not None and versioning.get_netlab_version() in v_removed:
+    kwargs.pop('flag',None)
+    error(f'{text} stopped working in netlab release {version}',**kwargs)
+    return
+
+  warning(
+    text=f'{text} is deprecated and will be removed in netlab release {version}',
+    once=True,
+    **kwargs)
+
 """
 Print informational message. The arguments are similar to the ones used in 'error' function
 """
