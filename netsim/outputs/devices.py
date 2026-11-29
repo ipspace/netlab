@@ -56,9 +56,16 @@ def write_devices(data: Box, fname: str, fmt: typing.Optional[str]) -> None:
 
 class DeviceInventory(_TopologyOutput):
 
-  DESCRIPTION :str = 'Create simple device inventory as a YAML file'
+  DESCRIPTION :str = 'Create simple device inventory as a YAML file (deprecated)'
 
   def write(self, topology: Box) -> None:
+    log.deprecate(
+      text="The 'devices' output module",
+      version='27.03',
+      module='devices',
+      flag='outputs.devices',
+      more_hints="Use the 'yaml' output module or the 'netlab inspect' command to get node data",
+      doc_url='outputs/devices/#outputs-devices')
     check_writeable('netlab-devices.yml')
     hostfile = self.settings.hostfile or 'netlab-devices.yml'
     output_format = None
