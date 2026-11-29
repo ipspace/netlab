@@ -13,7 +13,7 @@ Whichever option you choose, I'm assuming you have it up and running and are fac
 
 ## Preparing the Network Device Container Images
 
-We'll use the FRRouting container from a public repository. It will be downloaded during the lab startup process. You can use the same approach for Cumulus VX, Nokia SR Linux, or VyOS.
+We'll use the FRRouting container from a public repository. It will be downloaded during lab startup. You can use the same approach for Nokia SR Linux or VyOS.
 
 If you want to use the Arista cEOS container
 
@@ -59,8 +59,8 @@ Netlab supports [numerous other network devices](platform-devices), but unfortun
 
 The easiest way to start the lab is to execute **[netlab up](netlab-up)** command which:
 
-* Creates or `clab.yml` (*containerlab* configuration file), and Ansible inventory files;
-* Starts the devices with **containerlab deploy** command
+* Creates `clab.yml` (*containerlab* configuration file), device configuration files, and Ansible inventory files;
+* Starts the devices with the **containerlab deploy** command
 * Configures the devices with **netlab initial** command.
 
 ### Creating Configuration Files
@@ -68,7 +68,7 @@ The easiest way to start the lab is to execute **[netlab up](netlab-up)** comman
 **netlab up** executes **[netlab create](netlab-create)** to create:
 
 * *containerlab* configuration file
-* Device configuration files mapped into FRRouting containers
+* Device configuration snippets in the `node_files` directory
 * `hosts.yml` (Ansible inventory file)
 * `host_vars` directory (Ansible host variables)
 * `group_vars` directory (Ansible group variables)
@@ -80,52 +80,75 @@ Its printout looks similar to this one:
 ┌──────────────────────────────────────────────────────────────────────────────────┐
 │ CREATING configuration files                                                     │
 └──────────────────────────────────────────────────────────────────────────────────┘
-[CREATED] provider configuration file: clab.yml
-[MAPPED]  clab_files/r1/hosts to r1:/etc/hosts (from templates/provider/clab/frr/hosts.j2)
-[MAPPED]  clab_files/r2/hosts to r2:/etc/hosts (from templates/provider/clab/frr/hosts.j2)
-[CREATED] transformed topology dump in YAML format in netlab.snapshot.yml
-[GROUPS]  group_vars for all
-[GROUPS]  group_vars for modules
-[GROUPS]  group_vars for frr
-[HOSTS]   host_vars for r1
-[HOSTS]   host_vars for r2
-[CREATED] minimized Ansible inventory hosts.yml
-[CREATED] Ansible configuration file: ansible.cfg
+[CONFIG]  r1: initial,ospf,hosts
+[CONFIG]  r2: initial,ospf,hosts (shared)
+Created provider configuration file: clab.yml
+Created pickled transformed topology data into netlab.snapshot.pickle
+Created group_vars for all
+Created group_vars for modules
+Created group_vars for frr
+Created host_vars for r1, r2
+Created minimized Ansible inventory hosts.yml
+Created Ansible configuration file: ansible.cfg
 ```
 
 ### Start the Virtual Devices
 
-After creating the configuration files, **netlab up** creates the virtual networking infrastructure (if needed) and starts the lab with **vagrant up** or **sudo containerlab deploy -t clab.yml**.
-
-You can expect to see a printout similar to the one below if you're using containerlab:
+After creating the configuration files, **netlab up** creates the virtual networking infrastructure (if needed) and starts the lab with the **containerlab deploy** command:
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────┐
 │ STARTING clab nodes                                                              │
 └──────────────────────────────────────────────────────────────────────────────────┘
-provider clab: executing sudo -E containerlab deploy -t clab.yml
-INFO[0000] Containerlab v0.54.2 started
-INFO[0000] Parsing & checking topology file: clab.yml
-INFO[0000] Creating docker network: Name="netlab_mgmt", IPv4Subnet="192.168.121.0/24", IPv6Subnet="", MTU=1500
-INFO[0000] Creating lab directory: /home/pipi/net101/tools/X/clab-X
-INFO[0000] Creating container: "r2"
-INFO[0000] Creating container: "r1"
-INFO[0000] Created link: r1:eth1 <--> X_1:r1_eth1
-INFO[0000] Created link: r1:eth2 <--> r2:eth2
-INFO[0000] Created link: r2:eth1 <--> X_2:r2_eth1
-INFO[0000] Adding containerlab host entries to /etc/hosts file
-INFO[0000] Adding ssh config for containerlab nodes
-+---+-----------+--------------+------------------------------+-------+---------+--------------------+--------------+
-| # |   Name    | Container ID |            Image             | Kind  |  State  |    IPv4 Address    | IPv6 Address |
-+---+-----------+--------------+------------------------------+-------+---------+--------------------+--------------+
-| 1 | clab-X-r1 | b9835b4ef5d2 | quay.io/frrouting/frr:10.0.1 | linux | running | 192.168.121.101/24 | N/A          |
-| 2 | clab-X-r2 | 25962c45a991 | quay.io/frrouting/frr:10.0.1 | linux | running | 192.168.121.102/24 | N/A          |
-+---+-----------+--------------+------------------------------+-------+---------+--------------------+--------------+
+[INFO]    Setting containerlab runtime to docker
+provider clab: executing containerlab deploy --reconfigure -t clab.yml
+06:29:16 INFO Containerlab started version=0.83.0
+06:29:16 INFO Parsing & checking topology file=clab.yml
+06:29:16 INFO Removing directory path=/home/pipi/net101/tools/X/clab-X
+06:29:16 INFO Creating docker network name=netlab_mgmt IPv4 subnet=192.168.121.0/24 IPv6 subnet=fd00:df:1ab::/64 MTU=0
+06:29:16 INFO Creating lab directory path=/home/pipi/net101/tools/X/clab-X
+06:29:16 INFO Creating container name=r2
+06:29:16 INFO Creating container name=r1
+06:29:16 INFO Created link: r1:eth2 ▪┄┄▪ r2:eth2
+06:29:17 INFO Executed command node=r2 command="sleep 1" stdout=""
+06:29:17 INFO Executed command node=r1 command="sleep 1" stdout=""
+06:29:17 INFO Adding host entries path=/etc/hosts
+06:29:17 INFO Adding SSH config for nodes path=/etc/ssh/ssh_config.d/clab-X.conf
+╭───────────┬──────────────────────────────┬─────────┬─────────────────╮
+│    Name   │          Kind/Image          │  State  │  IPv4/6 Address │
+├───────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-X-r1 │ frr                          │ running │ 192.168.121.101 │
+│           │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::2  │
+├───────────┼──────────────────────────────┼─────────┼─────────────────┤
+│ clab-X-r2 │ frr                          │ running │ 192.168.121.102 │
+│           │ quay.io/frrouting/frr:10.7.1 │         │ fd00:df:1ab::3  │
+╰───────────┴──────────────────────────────┴─────────┴─────────────────╯
 ```
+
+*containerlab* creates the management network, the lab containers, and the links between them, and displays a table of lab containers with their management IP addresses.
 
 ### Deploy Device Configurations
 
-To configure the lab devices, **netlab up** runs **[netlab initial](netlab-initial)** command, which usually runs an Ansible playbook. Its printouts are overly verbose, so we'll skip them.
+To configure the lab devices, **netlab up** runs **[netlab initial](netlab-initial)** command, which uses a [device-specific configuration deployment process](platform-config-mode). This is the printout you'd get when using FRRouting containers:
+
+```
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ DEPLOYING initial device configurations                                          │
+└──────────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ CONFIG Deploying device configurations                                           │
+└──────────────────────────────────────────────────────────────────────────────────┘
+[INFO]    Executing initial configuration for node r1
+[INFO]    Executing initial configuration for node r2
+[INFO]    Executing ospf configuration for node r2
+[INFO]    Executing ospf configuration for node r1
+
+Results of non-Ansible configuration deployments
+====================================================================================================================================
+r1               Script:   initial,ospf
+r2               Script:   initial,ospf
+```
 
 The **netlab up** process should conclude with a `[SUCCESS] Lab devices configured` message.
 
@@ -137,7 +160,7 @@ If you want to inspect the deployed device configurations, execute `netlab initi
 
 ## Connecting to Network Devices
 
-After starting the lab and installing Ansible, you could use the **[netlab connect](netlab-connect)** command to connect to network devices and inspect the OSPF neighbors and IP routing table:
+After starting the lab, you can use the **[netlab connect](netlab-connect)** command to connect to network devices and inspect the OSPF neighbors and IP routing table:
 
 ```
 $ netlab connect r1
@@ -176,8 +199,6 @@ Destroy the lab with **[netlab down](netlab-down)**. To clean up the working dir
 
 ```
 $ netlab down
-Read transformed lab topology from snapshot file netlab.snapshot.yml
-
 ┌──────────────────────────────────────────────────────────────────────────────────┐
 │ CHECKING virtualization provider installation                                    │
 └──────────────────────────────────────────────────────────────────────────────────┘
@@ -186,12 +207,16 @@ Read transformed lab topology from snapshot file netlab.snapshot.yml
 ┌──────────────────────────────────────────────────────────────────────────────────┐
 │ STOPPING clab nodes                                                              │
 └──────────────────────────────────────────────────────────────────────────────────┘
-INFO[0000] Parsing & checking topology file: clab.yml
-INFO[0000] Destroying lab: X
-INFO[0000] Removed container: clab-X-r1
-INFO[0000] Removed container: clab-X-r2
-INFO[0000] Removing containerlab host entries from /etc/hosts file
-INFO[0000] Removing ssh config for containerlab nodes
+[INFO]    Setting containerlab runtime to docker
+provider clab: executing containerlab destroy --cleanup -t clab.yml
+06:31:31 INFO Parsing & checking topology file=clab.yml
+06:31:31 INFO Parsing & checking topology file=clab.yml
+06:31:31 INFO Destroying lab name=X
+06:31:31 INFO Removed container name=clab-X-r2
+06:31:31 INFO Removed container name=clab-X-r1
+06:31:31 INFO Removing host entries path=/etc/hosts
+06:31:31 INFO Removing SSH config path=/etc/ssh/ssh_config.d/clab-X.conf
 ```
 
-If you used a GitHub codespace, don't forget to shut it down.
+If you used a GitHub Codespace, don't forget to shut it down.
+

@@ -367,7 +367,7 @@ nodes:
         some_daemon: /etc/some_daemon.cf
 ```
 
-Faced with the above lab topology, _netlab_ creates ```clab_files/t1/some_daemon``` from ```some_daemon.j2``` (found in the configuration template search path) and maps it to ```/etc/some_daemon.cf``` within the container file system.
+Faced with the above lab topology, _netlab_ creates ```node_files/t1/some_daemon``` from ```some_daemon.j2``` (found in the configuration template search path) and maps it to ```/etc/some_daemon.cf``` within the container file system.
 
 ### Jinja2 Filters Available in Custom Configuration Files
 

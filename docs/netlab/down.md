@@ -36,6 +36,6 @@ Notes:
 
 ## Conflict Resolution
 
-**netlab down** command checks the _netlab_ status file (default: `~/.netlab/status.yml`) to verify that the current lab instance (default: `default`) is not running in another directory. You can decide to proceed if you want to remove _netlab_ artifacts from the current directory, but the shutdown/cleanup process might impact the lab instance running in another directory.
+**netlab down** command checks the _netlab_ status file (default: `~/.netlab/status.yaml`) to verify that the current lab instance (default: `default`) is not running in another directory. You can decide to proceed if you want to remove _netlab_ artifacts from the current directory, but the shutdown/cleanup process might impact the lab instance running in another directory.
 
 After a successful completion, the **netlab down** command removes the `netlab.lock` file from the current directory and all information about the lab instance from the _netlab_ status file.
