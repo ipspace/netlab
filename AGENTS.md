@@ -179,6 +179,15 @@ When you don't have to change the code for other reasons:
 * The expressions in `{features}` tables (`docs/_ext/features.py`) evaluate to False when they raise an exception. Use simple expressions like `netmiko.reload.command` instead of defensive `.get()` chains.
 * When adding a device feature flag (`features.<module>.<flag>` in `netsim/devices/*.yml`), describe it in the *Device Features* section of `docs/dev/config/<module>.md` and in the `features` dictionary of `netsim/modules/<module>.yml` (displayed by `netlab show modules`).
 * A device feature flag that is set only on devices lacking a feature (for example, `ospf.ipv6: False`) must also be listed with its default value (`True`) in the `feature_defaults` dictionary of `netsim/modules/<module>.yml` (the `{features}` tables use these defaults, so use `<module>.<flag>` instead of `.get()` with a default value). Do not add the flag to device files that support the feature.
+* Add an AI-disclosure admonition to every new documentation page. Put it after the first paragraph or just before the table of contents (`.. contents::` block), for example when the first paragraph is followed by a short **Notes:** list:
+
+  ```
+  :::{admonition} AI-Generated Content
+  :class: note
+
+  The draft of this documentation was written by AI.
+  :::
+  ```
  
 ### Writing Configuration Template Development Documentation
 

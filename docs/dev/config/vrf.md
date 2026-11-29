@@ -3,6 +3,12 @@
 
 This document describes the device data model parameters one should consider when creating a VRF configuration template. For a wider picture, please see the [contributing new devices](dev-new-devices) document.
 
+:::{admonition} AI-Generated Content
+:class: note
+
+This documentation was partly written by AI and reviewed/edited by Ivan.
+:::
+
 This document assumes you're using an Ansible task list that is able to deploy device configuration from a template. If you plan to use Ansible modules to build device configuration, you'll find some guidance in the [Using Ansible Configuration Modules](dev-ospf-ansible-config) section of the OSPF implementation guide.
 
 **Notes:**

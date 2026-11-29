@@ -1,8 +1,14 @@
 # Adding Custom External Tools to _netlab_
 
-Some user might want to use _netlab_ with external management tools (example: Graphite, SuzieQ, Prometheus...). _netlab_ distribution includes a [small selection of tools](extools-list); this document describes how you can define additional tools.
+Some users might want to use _netlab_ with external management tools (example: Graphite, SuzieQ, Prometheus...). _netlab_ distribution includes a [small selection of tools](extools-list); this document describes how you can define additional tools.
 
 External tools are defined in **defaults.tools** dictionary. Tool names are dictionary keys; dictionary values are tool definitions.
+
+:::{admonition} AI-Generated Content
+:class: note
+
+This documentation was partly written by AI and reviewed/edited by Ivan.
+:::
 
 You can set **defaults.tools._name_** parameter in a lab topology to use a custom tool with your lab, or set **tools._name_** parameter in [user defaults file](../defaults) to use a tool across multiple labs.
 

@@ -10,6 +10,12 @@ This document describes the device data model parameters used in EVPN device con
 * The VXLAN VNIs (**vni** VLAN attribute) and the list of VXLAN-enabled VLANs and VRFs (**vxlan.vlans** and **vxlan.l3vnis** node attributes) are set by the [**vxlan** module](module-vxlan) and should be configured in the VXLAN template.
 * The nodes without VLANs or VRFs (for example, EVPN route reflectors) have no **vlans** or **vrfs** dictionaries. Use `vlans|default({})` or `vrfs|default({})` in your loops (as in the examples below), or put the whole loop inside an `{% if vlans is defined %}` or `{% if vrfs is defined %}` block.
 
+:::{admonition} AI-Generated Content
+:class: note
+
+This documentation was written by AI and reviewed/edited by Ivan.
+:::
+
 ```eval_rst
 .. contents:: Table of Contents
    :depth: 2

@@ -5,6 +5,12 @@ Virtualization providers often report that a lab device has started long before 
 
 **netlab initial** (and **netlab config --reload**) thus starts with a sequence of *device readiness checks*. This document describes how those checks are selected, executed, and configured, and how you can add readiness checks for a new device.
 
+:::{admonition} AI-Generated Content
+:class: note
+
+This documentation was written by AI and reviewed/edited by Ivan.
+:::
+
 ```eval_rst
 .. contents:: Table of Contents
    :depth: 2
