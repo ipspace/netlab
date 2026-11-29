@@ -53,5 +53,6 @@ def run(cli_args: typing.List[str]) -> None:
   topology = outputs_common.create_adjusted_topology(topology,ignore=[])
 
   report_module.write(topology)
+  log.exit_on_error()
   if args.output:
     print(f'Created {args.report} report in {args.output}')
