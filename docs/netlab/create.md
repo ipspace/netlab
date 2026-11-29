@@ -85,6 +85,7 @@ optional arguments:
   -o OUTPUT, --output OUTPUT
                         Output format(s): format:option=filename
   --devices             Create provider configuration file and netlab-devices.yml
+                        (deprecated)
 
 output files created when no output is specified:
 
@@ -107,7 +108,7 @@ For more details on the topology file format, please read the [lab topology over
 (netlab-create-output-formats)=
 ## Output Formats
 
-Without specifying the output format(s), **netlab create** creates a snapshot of transformed lab topology, device configurations, a provider configuration file (*Vagrantfile* or *clab.yml*), [Ansible inventory data](../outputs/ansible.md) (*hosts.yml*, *ansible.cfg*, *host_vars*, *group_vars*), and [*netlab-devices.yml* file](../outputs/devices.md) (if the `--devices` flag was specified).
+Without specifying the output format(s), **netlab create** creates a snapshot of transformed lab topology, device configurations, a provider configuration file (*Vagrantfile* or *clab.yml*), [Ansible inventory data](../outputs/ansible.md) (*hosts.yml*, *ansible.cfg*, *host_vars*, *group_vars*), and [*netlab-devices.yml* file](outputs-devices) (if the deprecated `--devices` flag was specified).
 
 You could specify one or more output formats with the `-o` CLI parameter. For more details, see the [output formats](output-formats) documentation.
 

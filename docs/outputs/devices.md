@@ -1,4 +1,11 @@
+(outputs-devices)=
 # Simple Device Inventory Output Module
+
+```{warning}
+The *devices* output module (and the **netlab create --devices** flag) is deprecated and will be removed in _netlab_ release 27.03. Use the [*yaml* output module](output-yaml-json) (for example, `netlab create -o yaml:nodes`) or the **[netlab inspect](netlab-inspect)** command to get the node data.
+
+Set **defaults.warnings.outputs.devices** to *False* to hide the deprecation warning.
+```
 
 *devices* output module creates lab devices inventory as a dictionary of hosts in YAML format (default name: *netlab-devices.yml*).
 
