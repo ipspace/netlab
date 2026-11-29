@@ -54,9 +54,9 @@ def remove_parse(args: typing.List[str], settings: Box) -> argparse.Namespace:
 """
 Generic abort message -- set the correct module and don't try to print topo header
 """
-def abort(msg: str) -> None:
+def abort(msg: str, doc_url: typing.Optional[str] = None) -> None:
   print()
-  log.fatal(msg,module='libvirt',header=False)
+  log.fatal(msg,module='libvirt',header=False,doc_url=doc_url)
 
 """
 Run an external command and abort on failure
@@ -88,18 +88,20 @@ def find_vagrant_box(args: argparse.Namespace) -> None:
                       if line.startswith(args.box+' ') or 
                          args.custom_box and line.startswith(args.custom_box+' ') ]
   if not box_list:
-    abort(f'The Vagrant box {args.box} cannot be found')
+    abort(f'The Vagrant box {args.box} cannot be found',doc_url='netlab/libvirt/#netlab-libvirt-remove')
 
   box_libvirt = [ line for line in box_list if '(libvirt' in line ]
   if not box_libvirt:
     print_box_versions(args,box_list)
-    abort('The specified Vagrant box exists, but is not for the libvirt provider')
+    abort(
+      'The specified Vagrant box exists, but is not for the libvirt provider',
+      doc_url='netlab/libvirt/#netlab-libvirt-remove')
 
   if args.version:
     box_versions = [ line for line in box_libvirt if ', '+args.version in line ]
     if not box_versions:
       print_box_versions(args,box_list)
-      abort('The specified box version does not exist')
+      abort('The specified box version does not exist',doc_url='netlab/libvirt/#netlab-libvirt-remove')
 
     return
 
@@ -118,7 +120,9 @@ def find_vagrant_box(args: argparse.Namespace) -> None:
   box_version = box_info.split(', ')[1].replace(')','')
   if not box_version:
     print_box_versions(args,box_libvirt)
-    abort('This script is too stupid to find the box version, please use the --version argument')
+    abort(
+      'This script is too stupid to find the box version, please use the --version argument',
+      doc_url='netlab/libvirt/#netlab-libvirt-remove')
 
   args.version = box_version
   return
@@ -232,7 +236,7 @@ def run(cli_args: typing.List[str], topology: Box) -> None:
 
   args.custom_box = None
   if args.device and args.box:
-    abort('You can specify a device or a box name but not both')
+    abort('You can specify a device or a box name but not both',doc_url='netlab/libvirt/#netlab-libvirt-remove')
   if args.device:
     if args.device not in settings.devices:
       error_and_exit(

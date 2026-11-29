@@ -89,6 +89,12 @@ options:
   --pool POOL           Specify the libvirt storage pool ('default' usually works)
 ```
 
+```{warning}
+* Specify either the device name (to remove its default Vagrant box) or the box name (with the `--box` argument), but not both.
+* The specified Vagrant box must exist and must be a *libvirt* box. Use the **vagrant box list** command to display the installed Vagrant boxes.
+* Use the `--version` argument to select the box version to remove when you have multiple versions of the same box (or when **netlab libvirt remove** cannot figure out the box version).
+```
+
 (netlab-libvirt-config)=
 ## Displaying Box-Building Recipe
 

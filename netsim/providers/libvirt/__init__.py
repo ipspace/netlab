@@ -313,7 +313,8 @@ class Libvirt(_Provider):
           module='libvirt',
           skip_header=True,
           exit_on_error=exit_on_error,
-          hint=hint)
+          hint=hint,
+          doc_url='labs/libvirt/#libvirt-capture' if hint == 'capture' else 'links/#links-netem')
       return None
 
     domiflist = external_commands.run_command(
@@ -366,6 +367,7 @@ class Libvirt(_Provider):
         text=f'Failed to deploy tc policy on {node.name} interface {intf.ifname} (Linux interface {vm_intf})',
         module='libvirt',
         skip_header=True,
-        category=log.ErrorAbort)
+        category=log.ErrorAbort,
+        doc_url='links/#links-netem')
     elif status:
       log.info(text=f'Traffic control on {node.name} {intf.ifname}:{status}')

@@ -485,7 +485,7 @@ _netlab_ can configure the Linux **netem** queuing discipline to introduce link 
 * **tc.reorder** -- packet reordering percentage
 * **tc.rate** -- rate throttling (in kbps). Delays packets to emulate a fixed link speed
 
-[^tc]: This feature works with *[clab](lab-clab)* and *[libvirt](lab-libvirt)* providers. *libvirt* point-to-point links are converted to LAN links (using a Linux bridge), meaning you cannot use **tc** together with link aggregation on inter-VM links.
+[^tc]: This feature works with *[clab](lab-clab)* and *[libvirt](lab-libvirt)* providers. *libvirt* point-to-point links with **tc** parameters are converted to LAN links (using a Linux bridge), meaning you cannot use **tc** together with link aggregation on inter-VM links. You also cannot use the **[netlab tc](netlab-tc)** command on *libvirt* point-to-point links without **tc** parameters; they are implemented with [UDP tunnels](libvirt-capture), not Linux interfaces.
 
 While you could configure **tc** parameters on individual interfaces, the **netem** queuing discipline applies only to outgoing traffic. You should therefore configure **tc** parameters on links to ensure the same parameters are applied to all interfaces connected to the link.
 

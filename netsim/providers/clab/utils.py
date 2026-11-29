@@ -136,7 +136,8 @@ def create_clab_stages(topology: Box) -> None:
         log.error(
           f'Container {ndata.name} cannot wait for a non-container node {wf_node}',
           category=log.IncorrectValue,
-          module='clab')
+          module='clab',
+          doc_url='labs/clab/#clab-batches')
       if wf_node in wf_method_cache:              # Premature optimization: cache wait-for methods
         wf_method = wf_method_cache[wf_node]
       else:                                       # Figure out whether we can wait for healthcheck or post-deploy

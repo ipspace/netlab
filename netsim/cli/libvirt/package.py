@@ -310,7 +310,7 @@ window and follow the instructions.
 
 
 def invalid_version(err: str) -> typing.Tuple:
-  log.error(err,category=log.IncorrectValue,module='libvirt')
+  log.error(err,category=log.IncorrectValue,module='libvirt',doc_url='netlab/libvirt/#netlab-libvirt-package')
   print()
   return (None,None)
 
@@ -459,7 +459,8 @@ preceded by "netlab/".
       more_hints=[
         f'If you rebuilt an already-installed box, remove the old one with',
         f'netlab libvirt remove --box {boxname}'
-      ])
+      ],
+      doc_url='netlab/libvirt/#netlab-libvirt-remove')
 
   if devdata.libvirt.image != boxname:
     print(f"""
