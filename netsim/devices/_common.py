@@ -41,8 +41,10 @@ def check_tagged_vlan_1(node: Box) -> None:
 def requires_plugin(node: Box, plugin: str, topology: Box) -> None:
   if plugin not in topology.get('plugin',[]):
     log.error(
-      f'Device {node.device} (node {node.name}) requires "{plugin}" plugin to work properly',
-      more_hints=f'Add "{plugin}" to the topology "plugin" list',
+      f'Device {node.device} (node {node.name}) requires "{plugin}" plugin that was not loaded',
+      more_hints=[
+        'The device was probably added to the lab topology by a plugin after the plugins were loaded',
+        f'Add "{plugin}" to the topology "plugin" list'],
       category=log.MissingDependency,
       module=node.device,
       doc_url='plugins/#topo-plugins-use')
