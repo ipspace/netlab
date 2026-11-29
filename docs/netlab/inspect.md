@@ -97,7 +97,9 @@ You can use the `--node` parameter to inspect the data structure of a single nod
 | VLANs on all nodes start with 'r' | `netlab inspect --node 'r*' vlans` |
 
 ```{warning}
-You can use Python expressions only when specifying a single node to inspect.
+* You can use Python expressions only when specifying a single node to inspect.
+* Every element of the node selection expression must be a valid node name, group name, device type, or a glob that matches at least one node.
+* Some other **netlab** commands also use the node selection expressions. Most of them skip [unmanaged devices](external-unmanaged) and devices in the [**unprovisioned** group](external-unprovisioned-devices) and report an error if the node selection expression matches only such devices.
 ```
 
 Node data includes Ansible group variables, for example:
