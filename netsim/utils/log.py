@@ -564,6 +564,15 @@ def debug_active(flag: str) -> bool:
   return 'all' in DEBUG or flag in DEBUG
 
 """
+skip_error_header: do not print the "Errors found in topology" header. Used once the
+lab topology has been transformed (or read from a snapshot) to ensure the errors found
+by operational commands are not reported as lab topology errors.
+"""
+def skip_error_header() -> None:
+  global _error_header_printed
+  _error_header_printed = True
+
+"""
 init_log_system: initialize the logging system (used to run test cases)
 """
 def init_log_system(header: bool = True) -> None:
