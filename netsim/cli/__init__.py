@@ -319,6 +319,7 @@ def load_snapshot(
 
   topology.defaults._cache.timestamp = time.time()
   global_vars.init(topology)
+  log.skip_error_header()                         # Errors found from now on are not lab topology errors
   check_modified_source(snapshot,topology,warn_modified)
   return topology
 
@@ -357,6 +358,7 @@ def load_data_source(args: argparse.Namespace, ghosts: bool = True) -> Box:
     log.exit_on_error()
     if not topology:
       error_and_exit(f'Could not transform the topology file {args.topology}')
+    log.skip_error_header()                       # Errors found from now on are not lab topology errors
     return augment.nodes.ghost_buster(topology)
 
   error_and_exit(

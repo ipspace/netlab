@@ -97,6 +97,7 @@ def get_topology(args: argparse.Namespace, cli_args: typing.List[str]) -> Box:
   else:                                                       # No snapshot file, use 'netlab create' parser
     log.section_header('Creating','configuration files')
     topology = create.run(cli_args,'up','Create configuration files, start a virtual lab, and configure it',up_args_parser)
+    log.skip_error_header()                                   # Errors found from now on are not lab topology errors
     topology = augment.nodes.ghost_buster(topology)
 
   return topology
