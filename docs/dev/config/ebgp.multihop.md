@@ -9,6 +9,12 @@ This document describes how to write configuration templates for the **ebgp.mult
 * The plugin augments existing BGP neighbor entries. Your template should only configure the multihop-specific parameters; all other BGP configuration is handled by the standard BGP template.
 * All attributes described below are optional. In your Jinja2 templates, guard access to them with `if <attribute> is defined` checks.
 
+:::{admonition} AI-Generated Content
+:class: note
+
+This documentation was written by AI and reviewed/edited by Ivan.
+:::
+
 ```eval_rst
 .. contents:: Table of Contents
    :depth: 2

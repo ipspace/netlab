@@ -5,6 +5,12 @@ Individual devices supported by _netlab_ might have implementation details that 
 
 The device quirks modules can also implement *device hooks* -- device-specific methods that _netlab_ calls at various points of the lab lifecycle (for example, to reload device configuration with *netmiko*).
 
+:::{admonition} AI-Generated Content
+:class: note
+
+This documentation was written by AI and reviewed/edited by Ivan.
+:::
+
 ```eval_rst
 .. contents:: Table of Contents
    :depth: 2

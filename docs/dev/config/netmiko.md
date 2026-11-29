@@ -3,6 +3,12 @@
 
 _netlab_ can use the [netmiko](https://github.com/ktbyers/netmiko) library instead of Ansible playbooks to deploy device configurations. The *netmiko* configuration method opens an SSH session to the device, enters the configuration mode, and sends the rendered configuration snippets to the device line-by-line. It's much faster than an Ansible playbook, as it does not have to start a separate Ansible process (and a separate SSH session) for every configuration snippet.
 
+:::{admonition} AI-Generated Content
+:class: note
+
+This documentation was written by AI and reviewed/edited by Ivan.
+:::
+
 _netlab_ can also use *netmiko* to:
 
 * Check whether the device SSH server is ready (see [](dev-ready-ssh) and [](dev-config-netmiko-ssh-ready))

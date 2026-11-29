@@ -3,6 +3,12 @@
 
 This document describes how to create MPLS 6PE configuration templates for network devices supported by *netlab*.
 
+:::{admonition} AI-Generated Content
+:class: note
+
+This documentation was written by AI and reviewed/edited by Ivan.
+:::
+
 MPLS 6PE (IPv6 over MPLS) is a sub-feature of the [MPLS module](dev-mpls). It enables IPv6 transport over an MPLS backbone using IPv4 BGP sessions with label distribution, avoiding the need for a separate IPv6 control plane.
 
 ## Enabling 6PE Support on a Device

@@ -9,6 +9,12 @@ This document describes the device data model parameters used in EIGRP device co
 * The EIGRP configuration is applied after the VLAN and routing configuration.
 * _netlab_ does not support EIGRP in VRFs; the VRF interfaces are removed from the EIGRP configuration.
 
+:::{admonition} AI-Generated Content
+:class: note
+
+This documentation was written by AI and reviewed/edited by Ivan.
+:::
+
 ```eval_rst
 .. contents:: Table of Contents
    :depth: 2

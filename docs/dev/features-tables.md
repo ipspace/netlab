@@ -3,6 +3,12 @@
 
 The `features` Sphinx directive generates the _supported features_ tables for the [](supported-platforms) document and the module/plugin descriptions.
 
+:::{admonition} AI-Generated Content
+:class: note
+
+This documentation was partly written by AI and reviewed/edited by Ivan.
+:::
+
 ```eval_rst
 .. contents:: Table of Contents
    :depth: 2

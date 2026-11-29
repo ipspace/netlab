@@ -3,6 +3,12 @@
 
 This document describes how to write configuration templates for the **bgp.session** plugin. For a wider picture, please see the [contributing new devices](../devices.md) and [developing plugins](../plugins.md) documents.
 
+:::{admonition} AI-Generated Content
+:class: note
+
+This documentation was written by AI and reviewed/edited by Ivan.
+:::
+
 The **bgp.session** plugin implements numerous BGP session attributes (MD5 and TCP-AO passwords, GTSM, timers, BFD, passive peers, default route origination, AS-path manipulation, graceful restart, and route servers). It applies the attributes specified as global, node, link, or interface parameters to individual **bgp.neighbors** entries, so your configuration template only has to read neighbor attributes -- there is no need to re-evaluate the node- or interface-level data.
 
 **Notes:**

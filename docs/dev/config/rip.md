@@ -1,7 +1,13 @@
 (dev-config-rip)=
 # Configuring RIPv2/RIPng
 
-This document describes the device data model parameters used in RIP device configuration templates. Please see [contributing new devices](../devices.md) document for a wider picture.
+This document describes the device data model parameters used in RIP device configuration templates. Please see the [contributing new devices](../devices.md) document for a wider picture.
+
+:::{admonition} AI-Generated Content
+:class: note
+
+This documentation was partly written by AI and reviewed/edited by Ivan.
+:::
 
 The document assumes you use an Ansible task list that can deploy device configuration from a template. If you have to use Ansible modules to configure RIP, see the [Configuring OSPF with Ansible Configuration Modules](dev-ospf-ansible-config) section for more details.
 

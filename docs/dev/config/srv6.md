@@ -3,6 +3,12 @@
 
 This document describes the device data model parameters one should consider when creating an [SRv6](module-srv6) device configuration template. For a wider picture, please see the [contributing new devices](../devices.md) document.
 
+:::{admonition} AI-Generated Content
+:class: note
+
+This documentation was written by AI and reviewed/edited by Ivan.
+:::
+
 The configuration template (in Jinja2 format) should be stored in the `netsim/ansible/templates/srv6/` directory. The template file name is derived from the `netlab_device_type` or `ansible_network_os` variable (see [](dev-config-bgp) for details on how the platform name is used).
 
 ```{tip}

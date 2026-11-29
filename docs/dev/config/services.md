@@ -3,6 +3,12 @@
 
 This document describes the device data model parameters one should consider when creating a network services configuration template. For a wider picture, please see [](dev-device-features) or [](../devices.md).
 
+:::{admonition} AI-Generated Content
+:class: note
+
+This documentation was written by AI and reviewed/edited by Ivan.
+:::
+
 The services module currently supports two client-server services: **DNS** (fully implemented) and **syslog** (attribute schema defined, transformation logic ready, configuration templates not yet implemented).
 
 **Notes:**
