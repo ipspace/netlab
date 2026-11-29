@@ -95,6 +95,8 @@ The regular transformation tests:
 * Render the resulting data structure (without address pools or system defaults) in YAML format
 * Compare the results with corresponding file from *tests/topology/expected* directory
 
+Before creating a new test case, check whether you could extend an existing test case that covers the same functionality (for example, add an address pool, a named prefix, and a link to `addressing-prefix.yml` instead of creating a new topology). Make sure the extended test case fails without your code changes.
+
 Whenever you're creating a new test case or modifying an existing one, you **HAVE TO** create a corresponding *expected results* file. Please don't try to create the expected results by hand -- the results are compared as strings, not data structures, and it's just not worth the effort to fix them manually.
 
 To create *expected results* files, run the `create-transformation-tests.sh` script in the *tests* directory. The script assumes your code works flawlessly and that whatever it does is the correct result. That might *not* be the case, so it's highly recommended that you execute `git diff topology` after running the `create-transformation-tests.sh` script and do a thorough check of the differences.
@@ -125,6 +127,11 @@ Coverage tests ensure edge cases and rarely exercised code paths are covered. Th
 * **Coverage transformation tests** (`tests/coverage/input/` → `tests/coverage/expected/`): Edge cases not in the main set -- dict-key types, empty links, invalid attributes, defaults inheritance, unnumbered edge cases, and more.
 * **Coverage error tests** (`tests/coverage/errors/`): Attribute/type validation errors, group errors, node validation, and similar edge cases.
 * **Verbose coverage tests**: Re-run the main transformation test cases with verbose logging while coverage measurement is active. These only execute under a trace (i.e., when `coverage run` is active), ensuring all logging printouts are triggered.
+* **Python unit tests** (`tests/coverage/<area>/test_*.py`): Tests that cannot be expressed as transformation or error test cases, for example, tests of output modules or CLI commands in `tests/coverage/outputs/`.
+
+```{tip}
+The **pytest** `-k` option matches directory names as well as test names. `run-coverage-tests.sh` (`-k coverage`) therefore runs all tests in the `tests/coverage` directory tree, while `run-tests.sh` skips them. Don't add `xform_` or `coverage` prefixes to the names of Python unit tests; the GitHub workflows run the whole **pytest** suite anyway.
+```
 
 #### Running Coverage Tests
 

@@ -113,6 +113,7 @@ IMPORTANT -- the Box objects must have the default_box and box_dots flags set to
 - Validation tests in `tests/validation/`
 - Coverage tests in `tests/coverage/`
 - Error case tests in `tests/errors/`
+- Prefer extending an existing transformation test case over adding a new one, and put Python unit tests (output modules, CLI commands) into `tests/coverage/<area>/` (see the *Data Transformation Tests* and *Coverage Tests* sections of `docs/dev/tests.md`)
 - Do not add CI test cases (for example, `tests/errors/*.yml`) for individual device quirks (`netsim/devices/*.py`). They are covered by integration tests; verify them with a scratch topology and `netlab create -o none`
 - _netlab_ caches the compiled system defaults (including `netsim/devices/*.yml`) in `~/.netlab/topology-defaults.pickle` and uses file modification times to check whether the cache is still valid. If you restore files with their old timestamps (`tar`, `cp -p`), `touch` them or delete the cache before running `netlab create`
 
