@@ -70,7 +70,7 @@ def container_connect(
 
   cmd = list(shell) + ([ '-c',' '.join(rest) ] if rest else [])
   interactive = sys.__stdin__ is not None and sys.__stdin__.isatty() and not need_output
-  c_args = providers.execute_node('exec_command',node,topology,cmd=cmd,interactive=interactive)
+  c_args = providers.execute_node('exec_command',node,topology,cmd=cmd,interactive=interactive,container=host)
 
   if log_level == LogLevel.DRY_RUN:
     print(f"DRY RUN: {c_args}")

@@ -107,7 +107,7 @@ def deploy_container_config(node: Box, topology: Box, deploy_list: list, p_modul
           category=log.FatalError,
           module='clab')
         break
-      config_cmd = p_module.exec_command(node,topology,[ cfg_item.target ])  # Container-side script
+      config_cmd = p_module.exec_command(node,topology,[ cfg_item.target ]) # Container-side script
       log.info(f'Executing {mod_name} configuration for node {node.name}')
     elif f_type == 'startup':                                 # Is this part of startup config?
       append_to_list(node._deploy,'startup',mod_name)
