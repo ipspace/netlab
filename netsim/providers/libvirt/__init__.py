@@ -247,7 +247,7 @@ class Libvirt(_Provider):
         log.error(f"Cannot set forwarding mask on Linux bridge {linux_bridge}")
         continue
       if not external_commands.run_command(
-          ['sudo','sh','-c',f'brctl stp {linux_bridge} off']):
+          ['sudo','ip','link','set','dev',linux_bridge,'type','bridge','stp_state','0']):
         log.error(f"Cannot disable STP on Linux bridge {linux_bridge}")
         continue
       log.print_verbose(f"... disabled STP on {linux_bridge}")

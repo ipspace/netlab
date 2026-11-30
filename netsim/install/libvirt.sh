@@ -16,7 +16,7 @@ echo "Update the package list"
 echo
 echo "Install common libraries and support software"
 $SUDO apt-get install -y $FLAG_APT libxslt-dev libxml2-dev zlib1g-dev genisoimage
-$SUDO apt-get install -y $FLAG_APT ebtables dnsmasq-base sshpass tree jq bridge-utils curl lsb-release
+$SUDO apt-get install -y $FLAG_APT ebtables dnsmasq-base sshpass tree jq curl lsb-release
 echo ".. common libraries installed"
 echo
 echo "Install libvirt packages"

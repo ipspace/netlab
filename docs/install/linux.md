@@ -44,8 +44,7 @@ Finally, install Netmiko or Ansible depending on [which devices you want to use]
 * **ansible-playbook** to configure network devices
 * **kvm-ok** to test if KVM works on the server[^KVMOK] (but see also [](libvirt-probes))
 * **virsh** to create libvirt networks
-* **ip** to create network interfaces and turn them on or off
-* **brctl** to manage Linux bridges
+* **ip** to create network interfaces and Linux bridges, and turn them on or off
 * **sysctl** to change system settings
 * **qemu-img** to get virtual disk information while building Vagrant boxes
 
