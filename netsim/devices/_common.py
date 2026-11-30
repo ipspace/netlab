@@ -68,7 +68,7 @@ def check_daemon_dataplane_config(node: Box, topology: Box) -> None:
     return
 
   node.netlab_dp_module = dp_module                                   # Remember the modules (we'll need them later)
-  n_clab = node.clab                                                  # We also need to change clab data
+  n_clab = node[a_devices.get_provider(node,topology.defaults)]       # We also need to change containerlab data
   n_clab.cmd = '/etc/dataplane-wait.sh'                               # Entry point is now the "wait for dataplane config" script
   n_clab.config_templates['dataplane-wait'] = '/etc/dataplane-wait.sh:sh'
   report_quirk(

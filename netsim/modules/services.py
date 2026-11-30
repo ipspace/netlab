@@ -121,18 +121,19 @@ def set_dns_fields(ndata: Box) -> None:
   if 'services.server.dns' not in ndata:          # Are we also a DNS server?
     ndata.services.dns._no_hosts = True           # Nope, we can skip the "ip host" definitions
 
-def disable_shared_hosts(ndata: Box) -> None:
+def disable_shared_hosts(ndata: Box, topology: Box) -> None:
   """
   Containers running a DNS client should not use shared /etc/hosts file
   """
-  if 'clab' not in ndata:
+  provider = devices.get_provider(ndata,topology.defaults)
+  if provider not in ndata:
     return
 
   if 'services.dns' not in ndata and 'services.server.dns' not in ndata:
     return
 
-  if 'clab.config_templates.hosts' in ndata:
-    ndata.clab.config_templates.hosts = ndata.clab.config_templates.hosts.replace(':shared','')
+  if f'{provider}.config_templates.hosts' in ndata:
+    ndata[provider].config_templates.hosts = ndata[provider].config_templates.hosts.replace(':shared','')
 
 class Services(_Module):
 
@@ -157,7 +158,7 @@ class Services(_Module):
       svc_nodes.append(ndata)
       resolve_servers(ndata,svc_data,topology,mod_attr,svc_cache)
       set_dns_fields(ndata)
-      disable_shared_hosts(ndata)
+      disable_shared_hosts(ndata,topology)
       check_feature_support(ndata,svc_data,topology,mod_attr)
       check_vrf(ndata,mod_attr)
 

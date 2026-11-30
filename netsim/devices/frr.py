@@ -34,7 +34,8 @@ that list from the daemons needed by netlab modules and the frr.daemons node att
 daemons. frr.daemons set to True enables all daemons (no 'daemons' list)
 """
 def set_clab_daemons(node: Box, topology: Box) -> None:
-  if node.get('clab.kind',None) != 'frr':
+  provider = a_devices.get_provider(node,topology.defaults)
+  if node.get(f'{provider}.kind',None) != 'frr':
     return
   extra = node.get('frr.daemons',[])
   if extra is True:
@@ -46,7 +47,7 @@ def set_clab_daemons(node: Box, topology: Box) -> None:
     daemons.extend(mod_daemons.get(m,[]))
   if isinstance(extra,list):
     daemons.extend(extra)
-  node.clab.daemons = list(dict.fromkeys(daemons))
+  node[provider].daemons = list(dict.fromkeys(daemons))
 
 class FRR(_Quirks):
 

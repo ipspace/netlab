@@ -153,8 +153,10 @@ def output(topology: Box) -> None:
 
     # Write clab.yml via the standard clab.j2 template
     search_path = _files.get_search_path("clab", pkg_path_component="templates/provider/clab")
+    t_data = topo_copy.to_dict()
+    t_data["current_provider"] = "clab"
     clab_text = templates.render_template(
-      data=topo_copy.to_dict(),
+      data=t_data,
       j2_file="clab.j2",
       extra_path=search_path,
     )

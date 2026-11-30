@@ -34,12 +34,13 @@ def etc_resolv_mapping(node: Box, topology: Box) -> None:
   """
   Add /etc/resolv.conf mapping for Linux-based containers using DNS services
   """
-  if devices.get_provider(node,topology) != 'clab':
+  if not devices.is_container(node,topology.defaults):
     return
   if 'services.dns._server_list' not in node:
     return
-  if 'clab.config_templates.resolv' not in node:
-    node.clab.config_templates.resolv = '/etc/resolv.conf'
+  provider = devices.get_provider(node,topology.defaults)
+  if f'{provider}.config_templates.resolv' not in node:
+    node[provider].config_templates.resolv = '/etc/resolv.conf'
 
 class Linux(_Quirks):
 
