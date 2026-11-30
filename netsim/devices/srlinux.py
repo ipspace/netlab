@@ -143,7 +143,7 @@ def hyphenate_legacy_clab_type(dt: str, clab_types: Box) -> str:
   return "unknown"
 
 def normalize_clab_type(node: Box, topology: Box) -> str:
-  """Validate the containerlab type and map legacy undashed names to hyphenated containerlab values."""
+  """Validate clab.type and map legacy undashed names to hyphenated containerlab values."""
   provider = a_devices.get_provider(node, topology.defaults)
   dt = node.get(f'{provider}.type', CLAB_DEFAULT_TYPE)
   if provider != 'clab':
@@ -160,16 +160,16 @@ def normalize_clab_type(node: Box, topology: Box) -> str:
   if dt in clab_types:
     if dt != original:
       report_quirk(
-        text=f'Normalized legacy {provider}.type "{original}" to "{dt}" on node {node.name}',
+        text=f'Normalized legacy clab.type "{original}" to "{dt}" on node {node.name}',
         more_hints=['Use hyphenated containerlab type names (for example ixr-6e instead of ixr6e)'],
         node=node,
         quirk='clab_type_legacy',
         category=Warning)
-      node[provider].type = dt
+      node.clab.type = dt
     return dt
 
   report_quirk(
-    text=f'Invalid {provider}.type "{original}" on node {node.name}',
+    text=f'Invalid clab.type "{original}" on node {node.name}',
     more_hints=[
       'Use a documented SR Linux hardware type (see https://containerlab.dev/manual/kinds/srl/#types)',
       f'Valid types: {", ".join(clab_types.keys())}',

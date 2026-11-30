@@ -1,12 +1,12 @@
 name: {{ name }}
-{% set p_defaults = defaults.providers[current_provider] %}
-prefix: "{{ p_defaults.lab_prefix|default( "" ) }}"
+{% set current_provider = current_provider|default('clab') %}
+prefix: "{{ defaults.providers.clab.lab_prefix|default( "" ) }}"
 
 {# We have to deal with mgmt._network not being defined or being False-ish #}
 mgmt:
   network: {{ addressing.mgmt._network|default('') or 'netlab_mgmt' }}
   ipv4-subnet: {{ addressing.mgmt.ipv4|default('172.20.20.0/24') }}
-  ipv6-subnet: {{ defaults.addressing.mgmt.ipv6|default(p_defaults.mgmt_default_ipv6) }}
+  ipv6-subnet: {{ defaults.addressing.mgmt.ipv6|default(defaults.providers.clab.mgmt_default_ipv6) }}
 {% if addressing.mgmt._bridge|default('') %}
   bridge: {{ addressing.mgmt._bridge }}
 {% endif %}
@@ -28,9 +28,9 @@ topology:
 {%   if kind == 'linux' and 'restart-policy' not in clab %}
       restart-policy: 'no'
 {%   endif %}
-{%   set clab_keys = p_defaults.attributes.node._keys|list + p_defaults.node_config_extra|default([]) %}
+{%   set clab_keys = defaults.providers.clab.attributes.node._keys|list + defaults.providers.clab.node_config_extra|default([]) %}
 {%   for cset in clab_keys
-         if clab[cset] is defined and cset not in p_defaults.node_config_special %}
+         if clab[cset] is defined and cset not in defaults.providers.clab.node_config_special %}
 {%     if clab[cset] is string %}
       {{ cset }}: '{{ clab[cset] }}'
 {%     else %}
@@ -60,7 +60,7 @@ topology:
 
 {% if links|default([]) %}
 {# Define bridges for links with less (stub) or more than 2 nodes #}
-{% set bridge_type = p_defaults.bridge_type|default('bridge') %}
+{% set bridge_type = defaults.providers.clab.bridge_type|default('bridge') %}
 {% for b in links|rejectattr('node_count','le',2)|selectattr('bridge','defined')|map(attribute='bridge')|unique %}
     {{ b }}:
       kind: {{ bridge_type }}

@@ -243,7 +243,7 @@ _netlab_ processes the provider setting inheritance after the device setting inh
 
 Only the device settings are inherited. The child provider has to define its own provider settings (for example, the configuration template, the **start** and **stop** commands, or the node attributes), and it can't be used in a multi-provider topology unless the primary provider lists it as a secondary provider.
 
-The inherited node settings are copied into the _child-provider_ dictionary of the nodes using the child provider (for example, **node.child_provider.kind**), so the [device quirks](quirks.md) and the provider configuration templates must use the node provider instead of the parent provider name to access them. The provider configuration template gets the name of the provider that creates the configuration file in the **current_provider** variable, so a child provider's template can include the template of its parent provider.
+The inherited node settings are copied into the _child-provider_ dictionary of the nodes using the child provider (for example, **node.child_provider.kind**), so the [device quirks](dev-device-hooks) and the provider configuration templates must use the node provider instead of the parent provider name to access them. The provider configuration templates get the name of the provider that creates the configuration file in the **current_provider** variable and use it to access the provider node data (for example, `n[current_provider]` in **clab.j2**), so they also work when they create the configuration file of a child provider.
 
 (dev-device-plugin)=
 ### Device Plugins
