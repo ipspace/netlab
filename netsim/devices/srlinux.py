@@ -143,10 +143,10 @@ def hyphenate_legacy_clab_type(dt: str, clab_types: Box) -> str:
   return "unknown"
 
 def normalize_clab_type(node: Box, topology: Box) -> str:
-  """Validate clab.type and map legacy undashed names to hyphenated containerlab values."""
+  """Validate the containerlab type and map legacy undashed names to hyphenated containerlab values."""
   provider = a_devices.get_provider(node, topology.defaults)
   dt = node.get(f'{provider}.type', CLAB_DEFAULT_TYPE)
-  if provider != 'clab':
+  if not a_devices.is_container(node, topology.defaults):
     return dt
 
   clab_types = a_devices.get_device_attribute(node, 'clab_types', topology.defaults)
@@ -160,16 +160,16 @@ def normalize_clab_type(node: Box, topology: Box) -> str:
   if dt in clab_types:
     if dt != original:
       report_quirk(
-        text=f'Normalized legacy clab.type "{original}" to "{dt}" on node {node.name}',
+        text=f'Normalized legacy {provider}.type "{original}" to "{dt}" on node {node.name}',
         more_hints=['Use hyphenated containerlab type names (for example ixr-6e instead of ixr6e)'],
         node=node,
         quirk='clab_type_legacy',
         category=Warning)
-      node.clab.type = dt
+      node[provider].type = dt
     return dt
 
   report_quirk(
-    text=f'Invalid clab.type "{original}" on node {node.name}',
+    text=f'Invalid {provider}.type "{original}" on node {node.name}',
     more_hints=[
       'Use a documented SR Linux hardware type (see https://containerlab.dev/manual/kinds/srl/#types)',
       f'Valid types: {", ".join(clab_types.keys())}',
@@ -291,7 +291,8 @@ class SRLINUX(_Quirks):
     if ('mpls' in mods or 'sr' in mods) and not is_licensed:
       report_quirk(
          text=f'MPLS works only on (emulated) 7250-IXR and 7730-SXR routers (node {node.name})',
-         more_hints=[f'Set node {provider}.type to a different device model (see https://containerlab.dev/manual/kinds/srl/)'],
+         more_hints=[
+           f'Set node {provider}.type to a different device model (see https://containerlab.dev/manual/kinds/srl/)'],
          node=node,
          category=log.IncorrectValue)
 
