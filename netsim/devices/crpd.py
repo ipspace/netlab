@@ -19,6 +19,44 @@ def vpnv6_data_plane(node: Box) -> None:
         category=log.IncorrectValue,
         quirk='vpnv6_fwd')
 
+
+def check_irb_mtu(node: Box) -> None:
+  interfaces = node.get('interfaces',[])
+  bridged_parents = {
+    intf.parent_ifname for intf in interfaces
+    if intf.get('type') == 'vlan_member' and intf.get('vlan.access')
+  }
+  members = [
+    intf for intf in interfaces
+    if intf.get('type') not in ['svi','vlan_member']
+    and 'mtu' in intf
+    and (
+      intf.get('vlan.access')
+      or intf.get('ifname') in bridged_parents
+      or node.get(f"vlans.{intf.get('vlan.native')}.mode") in ['bridge','irb']
+    )
+  ]
+  if not members:
+    return
+
+  lowest = min(members,key=lambda intf: intf.mtu)
+  affected = [
+    f'{intf.ifname} ({intf.mtu})' for intf in interfaces
+    if intf.get('type') == 'svi'
+    and intf.get('vlan.mode') == 'irb'
+    and 'mtu' in intf
+    and intf.mtu > lowest.mtu
+  ]
+  if affected:
+    report_quirk(
+      text=f"IRB MTUs on node {node.name} may be reduced by bridge member {lowest.ifname} "
+           f"(MTU {lowest.mtu}): {', '.join(affected)}",
+      node=node,
+      category=Warning,
+      quirk='irb_mtu',
+      doc_url='caveats/#caveats-crpd')
+
+
 class CRPD(_Quirks):
 
   @classmethod
@@ -34,3 +72,4 @@ class CRPD(_Quirks):
     junos.default_originate_check(node,topology)
     junos.build_bgp_import_export_policy_chain(node,topology)
     vpnv6_data_plane(node)
+    check_irb_mtu(node)
