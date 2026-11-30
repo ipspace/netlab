@@ -160,6 +160,24 @@ class _Provider(Callback):
   def get_node_name(self, node: str, topology: Box) -> str:
     return node
 
+  """
+  Build the command that executes a command within a container node. An interactive
+  command gets the standard input and a terminal. The default is 'docker exec' executed
+  in the container specified by the caller (for example, the ansible_host inventory
+  variable) or in the container named after the node
+  """
+  def exec_command(
+        self, node: Box, topology: Box,
+        cmd: list, interactive: bool = False, container: typing.Optional[str] = None) -> list:
+    c_args = [ 'docker','exec' ] + ([ '-it' ] if interactive else [])
+    return c_args + [ container or self.get_node_name(node.name,topology) ] + cmd
+
+  """
+  Build the command that copies a local file into a container node. The default is 'docker cp'
+  """
+  def copy_command(self, node: Box, topology: Box, src: str, dst: str) -> list:
+    return [ 'docker','cp','-q',src,f'{self.get_node_name(node.name,topology)}:{dst}' ]
+
   def set_tc(self, node: Box, topology: Box, intf: Box) -> None:
     n_provider = devices.get_provider(node,topology.defaults)
     log.warning(

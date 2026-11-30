@@ -21,6 +21,7 @@ class LogLevel(IntEnum):
 
 from box import Box
 
+from .. import providers
 from ..outputs import common as outputs_common
 from ..utils import log, ssh, strings, templates
 from . import error_and_exit, external_commands, load_snapshot, parser_add_verbose, parser_lab_location, set_dry_run
@@ -53,8 +54,10 @@ def connect_parse(args: typing.List[str]) -> typing.Tuple[argparse.Namespace, ty
 
   return parser.parse_known_args(args)
 
-def docker_connect(
+def container_connect(
       data: Box,
+      node: Box,
+      topology: Box,
       p_args: argparse.Namespace,
       rest: typing.List[str],
       log_level: LogLevel = LogLevel.INFO) -> typing.Union[bool,int,str]:
@@ -65,13 +68,9 @@ def docker_connect(
   if not isinstance(shell,list):
     shell = str(shell).split(' ')
 
-  c_args = [ 'docker','exec' ]
-  if sys.__stdin__ is not None and sys.__stdin__.isatty() and not need_output:
-    c_args += [ '-it']
-  c_args += [ host ] + shell
-
-  if rest:
-    c_args.extend(['-c',' '.join(rest)])
+  cmd = list(shell) + ([ '-c',' '.join(rest) ] if rest else [])
+  interactive = sys.__stdin__ is not None and sys.__stdin__.isatty() and not need_output
+  c_args = providers.execute_node('exec_command',node,topology,cmd=cmd,interactive=interactive,container=host)
 
   if log_level == LogLevel.DRY_RUN:
     print(f"DRY RUN: {c_args}")
@@ -298,7 +297,7 @@ def connect_to_node(
   rest = create_command_list(host_data,args,rest)
 
   if connection == 'docker':
-    return docker_connect(host_data,args,rest,log_level)
+    return container_connect(host_data,node_data,topology,args,rest,log_level)
   elif connection in ['paramiko','ssh','network_cli','netconf','httpapi'] or not connection:
     if connection in ['netconf','httpapi']:
       print(f"Using SSH to connect to a device configured with {connection} connection")

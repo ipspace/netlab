@@ -11,7 +11,7 @@ from ...augment import devices
 from ...cli import external_commands
 from ...data import append_to_list
 from ...utils import log, strings
-from .. import PRINT_LOCK
+from .. import PRINT_LOCK, _Provider
 
 
 def set_node_config_targets(node: Box, topology: Box) -> None:
@@ -73,7 +73,8 @@ def generate_startup_config(n: Box) -> None:
     log.status_created()
     print(f"startup configuration for {n.name}",flush=True)
 
-def deploy_container_config(node: Box, node_name: str, deploy_list: list) -> None:
+def deploy_container_config(node: Box, topology: Box, deploy_list: list, p_module: _Provider) -> None:
+  node_name = p_module.get_node_name(node.name,topology)      # Get container/namespace name
   for cfg_item in node.clab.config_templates:                 # Go through configuration files (we know they exist)
     mod_name = cfg_item.source                                # Get module name
     f_type = cfg_item.get('mode',None)
@@ -81,9 +82,8 @@ def deploy_container_config(node: Box, node_name: str, deploy_list: list) -> Non
       continue
     if f_type == 'cp_sh' and cfg_item.target:                 # Note: checking for non-existent attribute is OK
       cp_status = external_commands.run_command(
-                    cmd=['docker','cp','-q',
-                          f'node_files/{node.name}/{cfg_item.source}',
-                          f'{node_name}:{cfg_item.target}'],
+                    cmd=p_module.copy_command(
+                          node,topology,f'node_files/{node.name}/{cfg_item.source}',cfg_item.target),
                     ignore_errors=True)
       if not cp_status:
         log.error(
@@ -107,7 +107,7 @@ def deploy_container_config(node: Box, node_name: str, deploy_list: list) -> Non
           category=log.FatalError,
           module='clab')
         break
-      config_cmd = ['docker','exec',node_name,cfg_item.target] # Container-side script
+      config_cmd = p_module.exec_command(node,topology,[ cfg_item.target ]) # Container-side script
       log.info(f'Executing {mod_name} configuration for node {node.name}')
     elif f_type == 'startup':                                 # Is this part of startup config?
       append_to_list(node._deploy,'startup',mod_name)
