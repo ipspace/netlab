@@ -265,7 +265,7 @@ def change_lab_instance(instance: typing.Union[int,str], quiet: bool = False) ->
     error_and_exit(
       f'Unknown instance {instance}',
       more_hints=[ "Use 'netlab status --all' to display running instances" ],
-      doc_url='netlab/status/#netlab-status')
+      doc_url='example/lab-start/#tutorial-lab-another-dir')
 
   target_dir = lab_states[instance].dir
   try:
@@ -299,7 +299,7 @@ def load_snapshot(
       more_hints=[
           "Looks like no lab was started from this directory",
           "Use 'netlab status --all' to display labs running on this system"],
-      doc_url='netlab/status/#netlab-status')
+      doc_url='example/lab-start/#tutorial-find-lab')
 
   if '.pickle' in snapshot:
     topology = _read.load_pickled_data(snapshot)

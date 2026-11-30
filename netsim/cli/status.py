@@ -111,7 +111,8 @@ def get_instance(args: argparse.Namespace, lab_states: Box) -> Lab_Instance_ID:
     f"There's no running lab in the current directory.",
     category=log.FatalError,
     module='',
-    more_hints="Use 'netlab status --all' to display the list of lab instances")
+    more_hints="Use 'netlab status --all' to display the list of lab instances",
+    doc_url='example/lab-start/#tutorial-lab-another-dir')
   sys.exit(1)                                     # To keep mypy happy ;)
 
 def cleanup_state(ls: Box, iid: typing.Optional[typing.Union[int,str]] = None) -> Box:

@@ -184,7 +184,7 @@ netlab status -i {lab_id} --cleanup
 If you think your netlab status file is corrupt, use 'netlab status --reset' to
 delete it.
 ''')
-  log.fatal(f'aborting "netlab up" request')
+  log.fatal(f'aborting "netlab up" request',doc_url='example/multiple-labs/#tutorial-multiple-labs')
 
 """
 Execute provider probes
