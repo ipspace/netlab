@@ -1,6 +1,7 @@
 #
 # CLAB settings
 #
+---
 description: containerlab with Docker
 config: clab.yml
 lab_prefix: "clab"                      # Containerlab default, set to "" to remove prefix
@@ -16,18 +17,41 @@ act_probe: "docker ps"
 act_title: "Running containers"
 probe:
 - cmd: "containerlab version"
-  err: "Containerlab is not installed"
-- cmd: "docker version"
-  err: >-
-    Cannot run 'docker version'. Install Docker or podman-docker and
-    ensure you can access the Docker/Podman socket.
+  err: Containerlab is not installed
+  more: >-
+    You can use 'netlab install containerlab' to install it
+    on Debian/Ubuntu.
+  doc_url: labs/clab/
+- cmd: "which docker"
+  err: The 'docker' command is not available.
+  more: >-
+    Install Docker or podman-docker if you're using Podman. You can use
+    'netlab install containerlab' or 'netlab install podman' on Debian/Ubuntu.
+  doc_url: netlab/install/
 - cmd: [ bash, '-c', "(groups | grep -w clab_admins) || (whoami | grep -w root)"]
-  err: >-
-    You are not a member of the clab_admins group.
-    See https://netlab.tools/labs/clab/ for details
+  err: You are not a member of the clab_admins group.
+  more: >-
+    If you used 'netlab install containerlab', log out and back in
+    or execute 'exec sudo --login --user $USER'. Otherwise,
+    follow containerlab installation instructions.
+  doc_url: labs/clab/
+- cmd: [ bash, '-c', "(groups | grep -w docker) || (whoami | grep -w root)"]
+  err: It looks like you cannot use containers
+  more: |-
+    If you're using Docker, you have to be a member of the 'docker' group.
+    If you're using Podman, you have to run netlab as root.
+    If you used 'netlab install containerlab', log out and back in or execute
+    'exec sudo --login --user $USER'
+  doc_url: labs/clab/
+- cmd: "docker version"
+  err: Cannot run 'docker version'.
+  more: >-
+    Ensure you can access the Docker/Podman socket. You have to be in the 'docker' group if you're
+    using Docker or running netlab as root if you're using Podman.
 - cmd: [ bash, '-c', "[[ `containerlab version|awk '/version/ {print $2}'` > '0.82.99' ]] && echo OK" ]
-  err: "Containerlab version is too old, please upgrade to 0.83.0 or later with 'sudo containerlab version upgrade'"
-
+  err: "Containerlab version is too old"
+  more: >-
+    Please upgrade to 0.83.0 or later with 'sudo containerlab version upgrade'
 cleanup: [ clab.yml, clab_files ]
 bridge_type: bridge # Use 'ovs-bridge' to create Openvswitch bridges
 runtime: docker     # Default runtime, see Containerlab documentation
