@@ -33,7 +33,7 @@ echo
 echo "Installation complete. Let's test Ansible version"
 echo
 if [[ -z "$FLAG_USER" ]]; then
-  ansible-playbook --version
+  $DRY_RUN ansible-playbook --version
 else
-  ~/.local/bin/ansible-playbook --version
+  $DRY_RUN ~/.local/bin/ansible-playbook --version
 fi

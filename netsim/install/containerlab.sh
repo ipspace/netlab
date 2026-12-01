@@ -40,7 +40,7 @@ echo "Install Docker Engine"
 . apt-get-update.sh
 $SUDO apt-get install -y $FLAG_APT docker-ce docker-ce-cli containerd.io
 echo "Install containerlab version $CONTAINERLAB_VERSION"
-$SUDO bash "-c" "$(curl -sL https://get.containerlab.dev)" -- -v $CONTAINERLAB_VERSION
+$SUDO bash -c "curl -sL https://get.containerlab.dev | bash -s -- -v $CONTAINERLAB_VERSION"
 set +e
 G="$(groups $USER|grep docker)"
 set -e
