@@ -264,7 +264,9 @@ def script_hook(script: str, hook: str, topology: Box) -> bool:
     if not script_hook:                           # Module found, no script hook => OK to continue
       return True
     try:
-      if topology.defaults.netlab.args.dry_run:   # Dry run, assuming successful hook execution
+      # Dry run: skip the hooks that might change the system, assuming they would succeed. The
+      # pre_check hooks must not change the system; they decide whether the script should run
+      if topology.defaults.netlab.args.dry_run and hook != 'pre_check':
         log.info(f'Skipping netsim.install.{script} {hook} call')
         return True
       else:
@@ -335,7 +337,7 @@ def run(cli_args: typing.List[str]) -> None:
         doc_url='netlab/install/#netlab-install')
 
   # Dry run: prefix the commands that change the system but don't use sudo with 'echo'
-  os.environ['DRY_RUN'] = 'echo' if args.dry_run else ''
+  os.environ['DRY_RUN'] = 'echo DRY RUN' if args.dry_run else ''
   install_path = f'{get_moddir()}/install'
   os.environ['PATH'] = install_path + ":" + os.environ['PATH']
   for script,s_data in setup.scripts.items():
