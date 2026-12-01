@@ -130,14 +130,16 @@ def build_image(
 
   df_path = df_dict[image]
   device = os.path.basename(os.path.dirname(df_path))
-  if sw_version and 'sw_version' not in defaults.daemons[device].clab:
+  d_type = 'daemons' if device in defaults.daemons else 'devices'
+  clab_defaults = defaults[d_type].get(device,{}).get('clab',{})
+  if sw_version and 'sw_version' not in clab_defaults:
     log.fatal(
-      f'--version cannot be used with {image} (defaults.daemons.{device}.clab.sw_version is not defined)',
+      f'--version cannot be used with {image} (defaults.{d_type}.{device}.clab.sw_version is not defined)',
       module='build',
       doc_url='netlab/clab/#netlab-clab-build')
 
   resolved_sw_version = sw_version if sw_version else (
-    defaults.daemons[device].clab.get('sw_version',None) if image != device else None)
+    clab_defaults.get('sw_version',None) if image != device else None)
 
   if not tag:
     tag = f'netlab/{image}:{sw_version}' if sw_version else f'netlab/{image}:latest'
