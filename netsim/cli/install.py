@@ -94,6 +94,9 @@ def adjust_setup(setup: Box, topology: Box, args: argparse.Namespace) -> None:
       if args.verbose:
         print(f'ENV: {k}={os.environ[k]}')
 
+  if args.dry_run and setup.shared.dry_run:
+    setup.shared.intro = setup.shared.dry_run
+
 def check_crazy_pip3(args: argparse.Namespace) -> None:
   """
   Deals with crazy pip3 that thinks installing Python packages in
