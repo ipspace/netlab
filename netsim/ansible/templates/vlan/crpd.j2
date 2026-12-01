@@ -1,0 +1,66 @@
+interfaces {
+{# Untagged access ports. #}
+{% for ifdata in interfaces|default([]) if ifdata.vlan.access is defined and ifdata.type != 'vlan_member' %}
+  {{ ifdata.ifname }} {
+    unit 0 {
+      family bridge {
+        interface-mode access;
+        vlan-id {{ ifdata.vlan.access_id }};
+      }
+    }
+  }
+{% endfor %}
+{# Bridged native VLANs use unit 0 as a single-VLAN trunk. #}
+{% for ifdata in interfaces|default([]) if ifdata.vlan.native is defined and vlans[ifdata.vlan.native].mode != 'route' %}
+  {{ ifdata.ifname }} {
+    flexible-vlan-tagging;
+    encapsulation flexible-ethernet-services;
+    native-vlan-id {{ ifdata.vlan.access_id }};
+    unit 0 {
+      family bridge {
+        interface-mode trunk;
+        vlan-id-list {{ ifdata.vlan.access_id }};
+      }
+    }
+  }
+{% endfor %}
+{# Tagged bridged VLANs use one logical unit per VLAN. #}
+{% for ifdata in interfaces|default([]) if ifdata.type == 'vlan_member' and ifdata.vlan.access is defined and vlans[ifdata.vlan.access].mode != 'route' %}
+  {{ ifdata.parent_ifname }} {
+    flexible-vlan-tagging;
+    encapsulation flexible-ethernet-services;
+    unit {{ ifdata.vlan.access_id }} {
+      encapsulation vlan-bridge;
+      vlan-id {{ ifdata.vlan.access_id }};
+    }
+  }
+{% endfor %}
+}
+
+{# Bridge domains own tagged units; access and native units belong to the virtual switch. #}
+{% if vlans|default({})|dictsort|selectattr('1.mode', 'ne', 'route')|list %}
+routing-instances {
+  netlab-vlan {
+    instance-type virtual-switch;
+    bridge-domains {
+{% for vname,vdata in vlans|default({})|dictsort if vdata.mode != 'route' %}
+      {{ vname }} {
+        vlan-id {{ vdata.id }};
+{% if vdata.mode == 'irb' %}
+        routing-interface irb.{{ vdata.id }};
+{% endif %}
+{% for ifdata in interfaces|default([]) if ifdata.type == 'vlan_member' and ifdata.vlan.access_id|default(0) == vdata.id %}
+        interface {{ ifdata.ifname }};
+{% endfor %}
+      }
+{% endfor %}
+    }
+{% for ifdata in interfaces|default([]) if ifdata.vlan.access is defined and ifdata.type != 'vlan_member' %}
+    interface {{ ifdata.ifname }}.0;
+{% endfor %}
+{% for ifdata in interfaces|default([]) if ifdata.vlan.native is defined and vlans[ifdata.vlan.native].mode != 'route' %}
+    interface {{ ifdata.ifname }}.0;
+{% endfor %}
+  }
+}
+{% endif %}
