@@ -1,6 +1,15 @@
+defaults:
+  warnings.providers.change: False
+  sources.extra: [ ../../integration/wait_times.yml ]
+  netlab.integration.validate: bash validate.sh
+
 provider: clab
 
 plugin: [ files ]
+module: [ ospf ]
+
+ospf.timers.hello: 1
+ospf.timers.dead: 3
 
 nodes:
   e1:
@@ -26,8 +35,13 @@ nodes:
     device: frr
     provider: libvirt
     netlab_config_mode:
+  f5:
+    device: frr
+    netlab_config_mode: cp_sh
 
-links: [ e1-e2-e3-f1-f2-f3-f4 ]
+links:
+- interfaces: [ e1, e2, e3, f1, f2, f3, f4, f5 ]
+  shutdown: True
 
 files:
   noshut.j2: |
@@ -36,3 +50,11 @@ files:
   failure.j2: |
     interface {{ interfaces[0].ifname }}
       wrong
+  validate.sh: |
+    netlab config noshut
+    netlab validate
+
+validate:
+  adj:
+    nodes: [ e1, e2, e3, f2, f3, f4, f5 ]
+    plugin: ping(nodes.f1.interfaces[0].ipv4)
