@@ -1,17 +1,21 @@
 provider: clab
-
-defaults.sources.extra: [ ../../integration/wait_times.yml ]
+defaults:
+  warnings.providers.change: False
+  sources.extra: [ ../../integration/wait_times.yml ]
+  netlab.integration.validate: bash validate.sh
 
 plugin: [ files ]
 module: [ ospf ]
 
 nodes:
   r1:
-    device: eos
-  r2:
     device: iol
+  r2:
+    device: eos
+  r3:
+    device: frr
 
-links: [ r1-r2 ]
+links: [ r1-r2, r1-r3 ]
 
 files:
   validate.sh: |
@@ -26,9 +30,11 @@ configlets:
       no router ospf 1
     iol: |
       no router ospf 1
+    frr: |
+      no router ospf
 
 validate:
   adj:
-    nodes: [ r1 ]
+    nodes: [ r2, r3 ]
     wait: ospfv2_adj_p2p
-    plugin: ospf_neighbor(nodes.r2.ospf.router_id)
+    plugin: ospf_neighbor(nodes.r1.ospf.router_id)
