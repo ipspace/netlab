@@ -24,15 +24,23 @@ Routers usually run routing protocols but can also rely on static routing. When 
 
 Hosts do not have loopback interfaces (it's easiest if they have a single interface) unless you [specify **loopback** parameters in node data](node-loopback).
 
-Hosts use static routes toward an adjacent [default gateway](links-gateway). On devices without the management VRF, Vagrant or containerlab sets up the IPv4 default route, and _netlab_ adds static IPv4 routes for IPv4 prefixes defined in [address pools](address-pools).
+Hosts do not inherit modules configured with the topology-level `module` parameter. You must declare host modules on individual nodes or [node groups](topo-groups).
 
-Hosts that have a management VRF (mostly network devices used as hosts) get two IPv4 default routes. Vagrant or containerlab sets up the IPv4 default route in the management VRF, and netlab adds a default route toward an adjacent router in the global routing table.
+Finally, the hosts need static routes toward an adjacent [default gateway](links-gateway). You can configure those routes with the *[routing](generic-routing)* module using the **[routing.static](generic-routing-static)** list. Otherwise, _netlab_ configures a default set of host static routes:
 
-Most hosts listen to IPv6 RA messages to get the IPv6 default route. _netlab_ can add an IPv6 default route[^SRv6] on devices that do not listen to RA messages.
+* Most hosts listen to IPv6 RA messages to get the IPv6 default route.
+* Hosts that have a management VRF (mostly network devices used as hosts) get two default routes. Vagrant or containerlab sets up the default route(s) in the management VRF[^MVRF], and netlab adds default route(s)[^DRAF] toward an adjacent router in the global routing table.
+* On devices without the management VRF, Vagrant or containerlab sets up the IPv4 default route, and _netlab_ adds static IPv4 routes for IPv4 prefixes defined in [address pools](address-pools). _netlab_ will also add per-pool IPv6 routes on devices that do not listen to RA messages.
 
-[^SRv6]: Or a set of static IPv6 routes for address pool prefixes on devices without a management VRF
+See the [devices supporting host role](platform-host) table for device-specific details.
 
-Finally, hosts do not inherit modules configured with the topology-level `module` parameter. Declare host modules on individual nodes or [node groups](topo-groups).
+[^MVRF]: Vagrant uses DHCP to advertise the IPv4 default route. containerlab adds the IPv4 default route to the container routing table and relies on IPv6 RA for the IPv6 default route.
+
+[^DRAF]: Based on the address families used on the hosts. IPv6 routes are added only when the host cannot listen to IPv6 RA messages.
+
+```{warning}
+_netlab_ adds static routes only for pool prefixes. Hosts without a management VRF (primarily Linux containers) therefore cannot reach [statically-configured IP addresses](addr-example-static) unless you add a custom address pool (or modify a built-in one) covering your static IP address range. Alternatively, you could configure static routes on such hosts. See [this blog post](https://blog.ipspace.net/2026/11/netlab-host-static-routes/) for even more details.
+```
 
 (node-role-bridge)=
 ## Bridges

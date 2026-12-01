@@ -63,13 +63,23 @@ Most devices behave as routers (or layer-3 switches); the following devices can 
 - title: router
   enabled: >-
     "router" in initial.roles and len(initial.roles) > 1
-- title: host
-  enabled: >-
-    "host" in initial.roles
 - title: bridge
   enabled: >-
     "bridge" in initial.roles
+- title: host
+  enabled: >-
+    "host" in initial.roles
+- title: Management<br>VRF[^MVRF]
+  enabled: >-
+    initial.mgmt_vrf and ('host' in initial.roles or len(initial.roles) > 1)
+- title: IPv6 RA<br>default route[^IPv6RADR]
+  enabled: >-
+    initial.ipv6.use_ra and ('host' in initial.roles or len(initial.roles) > 1)
 ```
+
+[^MVRF]: The device has a management VRF and needs just a simple default route when running as host. See [](node-role-host) for more details.
+
+[^IPv6RADR]: The device gets an RA-generated IPv6 default route when running as a host. See [](node-role-host) for more details.
 
 **Notes:**
 
