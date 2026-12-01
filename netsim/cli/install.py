@@ -365,7 +365,8 @@ def run(cli_args: typing.List[str]) -> None:
         print()
         log.fatal(f'Installation script {script}.sh failed, exiting')
       else:
-        script_completed(script,setup,args)
+        if not args.dry_run:
+          script_completed(script,setup,args)
         script_hook(script,'post_install',topology)
 
     except KeyboardInterrupt:
