@@ -116,8 +116,10 @@ class _Provider(Callback):
     tname = self.get_root_template()
     try:
       search_path = _files.get_search_path(self.provider,pkg_path_component=self.get_template_path(),topology=topology)
+      t_data = topology.to_dict()
+      t_data['current_provider'] = self.provider          # Provider templates use it to access the provider node data
       r_text = templates.render_template(
-        data=topology.to_dict(),
+        data=t_data,
         j2_file=tname,
         extra_path=search_path)
     except Exception as ex:

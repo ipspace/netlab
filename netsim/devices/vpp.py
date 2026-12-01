@@ -46,13 +46,14 @@ def _merge_cp_daemon_config(node: Box, topology: Box, cp: str) -> None:
 
 
 def _merge_cp_group_vars(node: Box, topology: Box, cp: str) -> None:
+  provider = a_devices.get_provider(node, topology.defaults)
   cp_dev = topology.defaults.devices.get(cp, {})
-  cp_clab_gvars = cp_dev.get("clab", {}).get("group_vars")
+  cp_clab_gvars = cp_dev.get(provider, {}).get("group_vars")
   cp_gvars = cp_dev.get("group_vars", {})
-  vpp_clab_gvars = topology.defaults.devices.vpp.get("clab", {}).get("group_vars", {})
+  vpp_clab_gvars = topology.defaults.devices.vpp.get(provider, {}).get("group_vars", {})
 
   if cp_clab_gvars:
-    node.clab.group_vars = cp_clab_gvars + vpp_clab_gvars + node.clab.get("group_vars", {})
+    node[provider].group_vars = cp_clab_gvars + vpp_clab_gvars + node[provider].get("group_vars", {})
 
   for gvars in (cp_clab_gvars, cp_gvars):
     if not gvars:
@@ -65,9 +66,10 @@ def _merge_cp_group_vars(node: Box, topology: Box, cp: str) -> None:
 
 
 def _merge_cp_config_templates(node: Box, topology: Box, cp: str) -> None:
-  cp_templates = topology.defaults.devices.get(cp, {}).get("clab", {}).get("node", {}).get("config_templates")
+  provider = a_devices.get_provider(node, topology.defaults)
+  cp_templates = topology.defaults.devices.get(cp, {}).get(provider, {}).get("node", {}).get("config_templates")
   if cp_templates:
-    node.clab.config_templates = cp_templates + node.clab.get("config_templates", {})
+    node[provider].config_templates = cp_templates + node[provider].get("config_templates", {})
 
 
 def _bird_rt_transforms(node: Box) -> None:

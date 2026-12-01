@@ -55,12 +55,14 @@ def run(cli_args: typing.List[str]) -> None:
   if not args.intf:
     error_and_exit('Missing interface name',more_hints=intf_hint,doc_url='netlab/capture/#netlab-capture')
 
+  node_provider = devices.get_provider(ndata,topology.defaults)
+
   # Try to find the capture interface based on the device interface name
   intf_list = [ intf for intf in ndata.interfaces if intf.ifname == args.intf ]
 
-  # Not found, try to find it based on the clab interface name (used for vrnetlab containers)
+  # Not found, try to find it based on the provider interface name (used for vrnetlab containers)
   if not intf_list:
-    intf_list = [ intf for intf in ndata.interfaces if intf.clab.name == args.intf ]
+    intf_list = [ intf for intf in ndata.interfaces if intf.get(f'{node_provider}.name',None) == args.intf ]
 
   # Still an empty list of matches, obviously the interface name is incorrect
   if not intf_list:
@@ -70,10 +72,9 @@ def run(cli_args: typing.List[str]) -> None:
       doc_url='netlab/capture/#netlab-capture')
 
   intf = intf_list[0]                             # Now get the interface data of the first (and hopefully only) match
-  if intf.get('clab.name',None):                  # ... and if we have clab interface name (vrnetlab container)
-    args.intf = intf.clab.name                    # ... change the capture interface name
+  if intf.get(f'{node_provider}.name',None):      # ... and if we have provider interface name (vrnetlab container)
+    args.intf = intf[node_provider].name          # ... change the capture interface name
 
-  node_provider = devices.get_provider(ndata,topology.defaults)
   p_module = providers.get_provider_module(topology,node_provider)
   p_cmd = p_module.call('capture_command',ndata,topology,args)
 

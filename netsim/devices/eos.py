@@ -66,7 +66,8 @@ def configure_ceos_attributes(node: Box, topology: Box) -> None:
   if not serialnumber and not systemmacaddr:
     return
 
-  if 'clab' not in node or node.clab.kind != "ceos":
+  provider = devices.get_provider(node,topology.defaults)
+  if node.get(f'{provider}.kind',None) != "ceos":
     report_quirk(
       f"eos.serialnumber and eos.systemmacaddr can only be set for Arista cEOS containers (node {node.name}).",
       more_hints=['Use libvirt.uuid to influence serial number on EOS virtual machines'],
@@ -76,7 +77,7 @@ def configure_ceos_attributes(node: Box, topology: Box) -> None:
     return
   
   mnt_config = '/mnt/flash/ceos-config'
-  for ct in node.get('clab.binds',[]):
+  for ct in node.get(f'{provider}.binds',[]):
     if mnt_config in ct:
       report_quirk(
         text=f"{mnt_config} file is already mapped, unable to configure eos.serialnumber (node {node.name}).",
@@ -84,7 +85,7 @@ def configure_ceos_attributes(node: Box, topology: Box) -> None:
         category=Warning)
       return
 
-  node.clab.config_templates['ceos-config'] = mnt_config
+  node[provider].config_templates['ceos-config'] = mnt_config
 
 def passive_stub_interfaces(node: Box, topology: Box) -> None:
   if not devices.is_container(node,topology.defaults):
