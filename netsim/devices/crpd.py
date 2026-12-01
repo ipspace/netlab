@@ -20,6 +20,20 @@ def vpnv6_data_plane(node: Box) -> None:
         quirk='vpnv6_fwd')
 
 
+def check_vrrp_subinterfaces(node: Box) -> None:
+  for intf in node.get('interfaces',[]):
+    if intf.get('gateway.protocol') != 'vrrp':
+      continue
+    if intf.get('type') not in ['svi','vlan_member'] and (
+        '.' not in intf.ifname or intf.ifname.rsplit('.',1)[1] == '0'):
+      continue
+    report_quirk(
+      text=f'cRPD cannot run VRRP on IRB or routed subinterfaces (node {node.name} interface {intf.ifname})',
+      node=node,
+      category=log.IncorrectValue,
+      doc_url='caveats/#caveats-crpd')
+
+
 def check_irb_mtu(node: Box) -> None:
   interfaces = node.get('interfaces',[])
   bridged_parents = {
@@ -73,3 +87,4 @@ class CRPD(_Quirks):
     junos.build_bgp_import_export_policy_chain(node,topology)
     vpnv6_data_plane(node)
     check_irb_mtu(node)
+    check_vrrp_subinterfaces(node)
