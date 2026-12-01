@@ -39,7 +39,7 @@ See the [devices supporting host role](platform-host) table for device-specific 
 [^DRAF]: Based on the address families used on the hosts. IPv6 routes are added only when the host cannot listen to IPv6 RA messages.
 
 ```{warning}
-_netlab_ adds static routes only for pool prefixes. Hosts without a management VRF (primarily Linux containers) therefore cannot reach [statically-configured IP addresses](addr-example-static) unless you add a custom address pool (or modify a built-in one) covering your static IP address range. Alternatively, you could configure static routes on such hosts. See [this blog post](https://blog.ipspace.net/2026/11/netlab-host-static-routes/) for even more details.
+_netlab_ adds static routes only for pool prefixes. Hosts without a management VRF (primarily Linux containers) therefore cannot reach remote [statically-configured IP addresses](addr-example-static) outside of pool prefixes unless you add a custom address pool (or modify a built-in one) covering your static IP address range. Alternatively, you could configure static routes on such hosts. See [this blog post](https://blog.ipspace.net/2026/11/netlab-host-static-routes/) for even more details.
 ```
 
 (node-role-bridge)=
