@@ -15,7 +15,7 @@ from box import Box
 
 from ..utils import log, read, strings
 from ..utils.files import get_moddir
-from . import error_and_exit, external_commands, is_dry_run, set_dry_run
+from . import error_and_exit, external_commands
 
 
 #
@@ -55,7 +55,7 @@ def install_parse(args: typing.List[str], setup: Box) -> argparse.Namespace:
     '--dry-run',
     dest='dry_run',
     action='store_true',
-    help=argparse.SUPPRESS)
+    help='Print the commands that need root privileges or install software instead of executing them')
   parser.add_argument(
     dest='script',
     action='store',
@@ -261,7 +261,7 @@ def script_hook(script: str, hook: str, topology: Box) -> bool:
     if not script_hook:                           # Module found, no script hook => OK to continue
       return True
     try:
-      if is_dry_run():                            # Dry run, assuming successful hook execution
+      if topology.defaults.netlab.args.dry_run:   # Dry run, assuming successful hook execution
         log.info(f'Skipping netsim.install.{script} {hook} call')
         return True
       else:
@@ -331,9 +331,8 @@ def run(cli_args: typing.List[str]) -> None:
         more_hints='Run "netlab install" to display the available installation scripts',
         doc_url='netlab/install/#netlab-install')
 
-  set_quiet_flags(args)
-  set_dry_run(args)
-  set_sudo_flag()
+  # Dry run: prefix the commands that change the system but don't use sudo with 'echo'
+  os.environ['DRY_RUN'] = 'echo' if args.dry_run else ''
   install_path = f'{get_moddir()}/install'
   os.environ['PATH'] = install_path + ":" + os.environ['PATH']
   for script,s_data in setup.scripts.items():
@@ -343,6 +342,8 @@ def run(cli_args: typing.List[str]) -> None:
     if not os.path.exists(script_path):
       log.fatal(f'Installation script {script} does not exist',doc_url='netlab/install/#netlab-install')
 
+    set_quiet_flags(args)                         # Start every script with fresh PIP/APT flags
+    set_sudo_flag()                               # ... and SUDO (check_script modifies them)
     log.section_header('Install',s_data.description)
     if not script_hook(script,'pre_check',topology):
       continue
@@ -354,6 +355,9 @@ def run(cli_args: typing.List[str]) -> None:
     try:
       if not script_hook(script,'pre_install',topology):
         continue
+      if args.dry_run:                            # Dry run: print sudo commands instead of executing them
+        print(f'DRY RUN: executing {script_path}',flush=True)
+        os.environ['SUDO'] = f'echo DRY RUN: {os.environ["SUDO"]}'
       if not external_commands.run_command(['bash',script_path],ignore_errors=True):
         print()
         log.fatal(f'Installation script {script}.sh failed, exiting')

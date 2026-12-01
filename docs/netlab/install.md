@@ -9,7 +9,8 @@ The *ubuntu*, *libvirt*, and *containerlab* installation scripts run only on Ubu
 
 ```text
 netlab install -h
-usage: netlab install [-h] [-v] [-q] [-y] [-u] [--all] [script ...]
+usage: netlab install [-h] [-v] [-q] [-y] [-u] [--all] [--dry-run]
+                      [script ...]
 
 Install additional software
 
@@ -23,12 +24,15 @@ options:
   -y, --yes      Run the script without prompting for a confirmation
   -u, --user     Install Python libraries into user .local directory
   --all          Run all installation scripts
+  --dry-run      Print the commands that need root privileges or install
+                 software instead of executing them
 
 Run "netlab install" with no arguments to get install script descriptions
 ```
 
 ```{tip}
 * The installation scripts are tested on a fresh copy of Ubuntu/Debian VM. Don't expect miracles if you run them on a system with numerous custom-installed packages.
+* Use **netlab install --dry-run** to display the commands an installation script would execute with **sudo**, the **pip** commands, and other commands that would change your system. The installation scripts still execute read-only commands (for example, **curl** to download repository keys or installation scripts).
 * Running multiple installation scripts with **‌netlab install** or **netlab install --all** might fail on some Ubuntu distributions due to background processes locking the APT repository directory. If you experience that problem, execute multiple **‌netlab install** commands (one per installation script).
 ```
 

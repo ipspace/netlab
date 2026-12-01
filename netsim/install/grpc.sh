@@ -18,4 +18,4 @@ echo "Install gRPC Python libraries"
 $SUDO python3 -m pip install $REPLACE $IGNORE $FLAG_PIP "grpcio>=1.59.0" "protobuf>=3.20.3"
 
 echo "Install Nokia SR Linux and OpenConfig Ansible collections"
-ansible-galaxy collection install --upgrade nokia.srlinux nokia.openconfig
+$DRY_RUN ansible-galaxy collection install --upgrade nokia.srlinux nokia.openconfig
