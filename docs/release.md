@@ -2,6 +2,22 @@
 Release Notes
 =============
 
+**Release 26.12 (2026-12-02)**
+
+The 26.12 release is primarily a cleanup release:
+
+* Most error messages include a link to the relevant documentation
+* Platform support tables are generated from device features, and _netlab_ reports more errors when you use a feature the device cannot configure
+* New tutorials: [](tutorial-lab-start) and [](tutorial-multiple-labs)
+
+Other new functionality includes:
+
+* Support for [CapeOS Bolt](caveats-capeos-bolt), and VLANs on Juniper cRPD (by [@ssasso](https://github.com/ssasso))
+* The *multilab* plugin can [automatically allocate lab IDs](plugin-multilab-auto-id)
+* Groundwork for the upcoming *clabernetes* provider (by [@kiangribi](https://github.com/kiangribi))
+
+[More details](release-26.12), new [device features](release-26.12-device-features), and [breaking changes](release-26.12-breaking)
+
 **Release 26.11 (2026-11-19)**
 
 The highlights of release 26.11 include:
@@ -229,6 +245,7 @@ For older releases, check the [release notes archive](release-archive.md).
    :caption: Individual release notes
    :maxdepth: 1
 
+   release/26.12.md
    release/26.11.md
    release/26.10.md
    release/26.09.md
