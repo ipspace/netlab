@@ -107,7 +107,7 @@ netlab.lock  netlab.snapshot.pickle  node_files  topology.yml
 {.table-wrap}
 | File or directory | Created by | Contents and usage |
 |-------------------|------------|--------------------|
-| `netlab.snapshot.pickle` | **netlab create** | The transformed lab topology. All [operational commands](tutorial-find-lab) use it to get information about the running lab. |
+| `netlab.snapshot.pickle` | **netlab create** | The transformed lab topology. [Commands that need the transformed topology data](tutorial-find-lab) use it to get information about the running lab. |
 | `clab.yml` or `Vagrantfile` | **netlab create** | [Virtualization provider](providers) configuration file used to start and stop the lab devices. Multi-provider labs also have `clab-augment.yml`. |
 | `node_files` | **netlab create** | Device configuration snippets deployed by **netlab initial**, and files mapped into containers |
 | `hosts.yml`, `ansible.cfg`, `host_vars`, `group_vars` | **netlab create** | [Ansible inventory](outputs-ansible) used by **netlab initial** and other commands that use Ansible |
@@ -202,7 +202,7 @@ $ netlab connect --instance default r1
 [CHANGED] Selected instance default, current directory changed to /home/user/labs/ospf
 ```
 
-You can use the `--instance` option (or its `-i` shortcut) with **netlab capture**, **netlab config**, **netlab connect**, **netlab down**, **netlab exec**, **netlab node**, **netlab restart**, **netlab status**, and **netlab validate**. **netlab initial** and **netlab tc** accept only the long `--instance` option because they use `-i` for something else.
+You can use the `--instance` option (or its `-i` shortcut) with most operational commands, including **netlab down**, **netlab status**, **netlab config**, **netlab connect**, **netlab capture**, and **netlab validate**. **netlab initial** and **netlab tc** accept only the long `--instance` option because they use `-i` for something else.
 
 The reporting commands (**[netlab graph](netlab-graph)**, **[netlab inspect](netlab-inspect)**, and **[netlab report](netlab-report)**) can use a running lab instance, the snapshot file in the current directory, or a lab topology as their data source ([more details](netlab-report-data-source)).
 
