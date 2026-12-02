@@ -151,7 +151,9 @@ def load_kmods(topology: Box) -> None:
         return_stdout=not log.VERBOSE)                      # ... so we won't annoy users for optional module failures
       if status is False:
         if '?' not in kmod:
-          log.error(f'Cannot load Linux kernel module {load_mod}',log.IncorrectValue,'clab')
+          log.error(
+            f'Cannot load Linux kernel module {load_mod}',log.IncorrectValue,'clab',
+            doc_url='labs/clab/#clab-kernel-modules')
         elif log.VERBOSE:
           log.info(f'Cannot load optional Linux kernel module {load_mod}')
 
