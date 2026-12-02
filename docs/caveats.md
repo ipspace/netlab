@@ -564,7 +564,7 @@ ansible_httpapi_port: 80
 
 * FRR containers use the *containerlab* **frr** kind. _netlab_ uses the **frr.daemons** node attribute and the _netlab_ modules used by the node to generate the list of FRR daemons (*containerlab* **daemons** node attribute).
 * FRR logging messages are written to the log file (default: `/var/log/frr/frr.log`; see **frr.logfile**) and the container *stdout*. You can inspect them with **docker logs _containername_** (which you can find with the **netlab status** command).
-* FRR containers need host kernel modules (drivers) to implement the data-plane functionality of *vrf*, *mpls*, and *vxlan* netlab modules. The kernel modules are automatically loaded (when available) during the **netlab up** processing.
+* FRR containers need host kernel modules (drivers) to implement the data-plane functionality of *vrf*, *mpls*, and *vxlan* netlab modules. The kernel modules are automatically loaded (when available) during the **netlab up** processing ([more details](clab-kernel-modules)).
 * VRF and VXLAN kernel modules are usually bundled with a Linux distribution. If your Ubuntu distribution does not include the MPLS drivers, try installing them with `sudo apt install linux-generic`.
 * You cannot load kernel modules in GitHub Codespaces and thus cannot use *vrf*, *mpls*, or *vxlan* modules on FRRouting nodes in that environment.
 * FRR containers have a management VRF. Use `ip vrf exec mgmt <command>` to run a CLI command that needs access to the outside world through the management interface. To disable the management VRF, set the **netlab_mgmt_vrf** node parameter to *False*.
@@ -839,7 +839,7 @@ Speaking of containers, there's no official VyOS container; the documentation on
 Other VyOS caveats:
 
 * VyOS configuration template configures BFD timers only at the global level
-* VyOS containers need host kernel modules (drivers) to implement the data-plane functionality of _vrf_, _mpls_, and _vxlan_ netlab modules. The kernel modules load automatically (when available) during **netlab up** processing.
+* VyOS containers need host kernel modules (drivers) to implement the data-plane functionality of _vrf_, _mpls_, and _vxlan_ netlab modules. The kernel modules load automatically (when available) during **netlab up** processing ([more details](clab-kernel-modules)).
 * On VyOS, IPv6 is enabled on all interfaces as soon as one has an IPv6 address.
 * VyOS containers cannot deal with min/max MTU sizes on dummy Ethernet interfaces used to implement stub networks. Stub networks in containers are implemented as **dum** interfaces.
 * VRF and VXLAN kernel modules are usually bundled with a Linux distribution. If your Ubuntu distribution does not include the MPLS drivers, try installing them with `sudo apt install linux-generic`.

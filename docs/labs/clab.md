@@ -56,6 +56,32 @@ You can also use [vrnetlab](https://github.com/srl-labs/vrnetlab) to build VM-in
 * The _vrnetlab_ process generates container tags based on the underlying VM image name. You will probably have to [change the container image name](default-device-type) with the **‌defaults.devices._device_.clab.image** lab topology parameter ([more details](tutorial-release)).
 ```
 
+(clab-kernel-modules)=
+## Kernel Modules
+
+Containers use the Linux kernel of your server. Network devices running as containers (for example, FRR, VyOS, or Linux hosts) thus need the host kernel modules to implement the data plane of some _netlab_ configuration modules[^SRLEOS]. Before starting the containers, **netlab up** uses **sudo modprobe** to load the kernel modules needed by the configuration modules used in your lab topology:
+
+[^SRLEOS]: Nokia SR Linux and Arista EOS containers have their own dataplane implementations for MPLS, VXLAN, or SRv6.
+
+{.table-wrap}
+| Configuration module | Kernel modules |
+|----------------------|----------------|
+| [lag](module-lag) | bonding |
+| [mpls](module-mpls), [sr](module-sr-mpls) | mpls_router, mpls_iptunnel |
+| [vrf](module-vrf) | vrf |
+| [vxlan](module-vxlan) | vxlan, udp_tunnel, ip6_udp_tunnel |
+| [tunnel.gre](plugin-tunnel-gre) plugin | ip_gre, ip6_gre |
+
+Some devices need additional kernel modules (for example, Cisco 8000v needs Open vSwitch); their [caveats](platform-caveats) describe the details. Devices that don't use the host kernel (containers with an independent dataplane implementation or virtual machines packaged in _vrnetlab_ containers) do not trigger the loading of kernel modules.
+
+**netlab up** stops with the *Cannot load Linux kernel module* error when it cannot load a required kernel module. That usually happens when:
+
+* Your Linux distribution does not include the kernel module. On Ubuntu, many networking kernel modules (including the MPLS ones) are in the `linux-modules-extra-$(uname -r)` package, which is installed by the **[netlab install ubuntu](netlab-install)** command. You could also try installing the `linux-generic` package and rebooting the server.
+* You're running _netlab_ in an environment that cannot load kernel modules, for example, in GitHub Codespaces, in a container, or in an unprivileged LXC container. Load the kernel modules on the underlying host (if you can) or avoid the configuration modules that need them.
+* You cannot use **sudo** to run commands as the root user.
+
+You can load the missing kernel modules manually with **sudo modprobe _module_**; **netlab up** loads only the kernel modules that are not loaded yet. Use **lsmod** to display the loaded kernel modules.
+
 ## Containerlab Networking
 
 (clab-bridges)=
