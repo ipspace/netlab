@@ -67,6 +67,8 @@ Use the **report_quirk** function to report unsupported configurations. It repor
 
 Some quirks apply only to containers (for example, Arista cEOS or the bonding kernel module loaded on the host). Use the **devices.is_container(node,topology.defaults)** function (from **netsim.augment.devices**) to check whether a node runs as a container instead of comparing the node provider with `clab`. The function returns the value of the [**netlab_container** group variable](dev-devices-ansible-vars) of the node.
 
+The provider-specific node data (for example, the containerlab **kind** or **binds**) is stored in the node dictionary named after the node provider, which might not be `clab` when a provider [inherits the containerlab device settings](dev-devices-provider-inheritance). Use **devices.get_provider(node,topology.defaults)** to get the node provider and read the data with `node.get(f'{provider}.kind')` or change it in `node[provider]` instead of using **node.clab**.
+
 The **check_config_sw** method is called before the initial device configuration is deployed (in **netlab up** and **netlab initial**). Use it to check whether the software needed to configure the device (for example, an Ansible collection) is installed. _netlab_ aborts the configuration deployment if a **check_config_sw** method reports an error.
 
 ## Device Hooks

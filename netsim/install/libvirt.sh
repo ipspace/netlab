@@ -66,7 +66,7 @@ Pin-Priority: 1000
 FILE
 . apt-get-update.sh
 $SUDO apt-get install -y --allow-downgrades $FLAG_APT ruby-dev ruby-libvirt vagrant
-vagrant plugin install vagrant-libvirt --plugin-version=0.12.2
+$DRY_RUN vagrant plugin install vagrant-libvirt --plugin-version=0.12.2
 echo ".. vagrant installed"
 echo
 set +e

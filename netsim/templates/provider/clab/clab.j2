@@ -1,4 +1,5 @@
 name: {{ name }}
+{% set current_provider = current_provider|default('clab') %}
 prefix: "{{ defaults.providers.clab.lab_prefix|default( "" ) }}"
 
 {# We have to deal with mgmt._network not being defined or being False-ish #}
@@ -12,7 +13,7 @@ mgmt:
 topology:
   nodes:
 {% for name,n in nodes.items() if not (n.unmanaged|default(False)) %}
-{%   set clab = n.clab|default({}) %}
+{%   set clab = n[current_provider]|default({}) %}
     {{ name }}:
 {%   if 'network-mode' not in clab or clab['network-mode'] != 'none' %}
 {%     if n.mgmt.ipv4 is defined %}
@@ -67,16 +68,17 @@ topology:
 
   links:
 {% for l in links %}
-{% if l.clab is defined and l.clab.uplink|default(False) %}
+{% set l_clab = l[current_provider]|default({}) %}
+{% if l_clab.uplink|default(False) %}
 {#
     Uplink ==> create MACVTAP endpoint
 #}
 {%   for n in nodes.values() if not (n.unmanaged|default(False)) %}
 {%     for nl in n.interfaces|default([]) if nl.linkindex|default(0) == l.linkindex %}
-{%       set clab = nl.clab|default({}) %}
+{%       set clab = nl[current_provider]|default({}) %}
   - endpoints:
     - "{{ n.name }}:{{ clab.name|default(nl.ifname) }}"
-    - "macvlan:{{ l.clab.uplink }}"
+    - "macvlan:{{ l_clab.uplink }}"
 {%     endfor %}
 {%   endfor %}
 {% elif l.node_count == 1 %}
@@ -89,13 +91,13 @@ topology:
   - type: dummy
     endpoint:
       node: "{{ n.name }}"
-{%       set clab = nl.clab|default({}) %}
+{%       set clab = nl[current_provider]|default({}) %}
       interface: "{{ clab.name|default(nl.ifname) }}"
 {%       endif %}
 {%     endfor %}
 {%   endfor %}
 {% elif l.node_count == 2 %}
-{%   if l.clab.vxlan is defined %}
+{%   if l_clab.vxlan is defined %}
 {#
     Cross-server P2P link via containerlab native VXLAN endpoint.
     Only the local interface appears in l.interfaces (remote was pruned by the multiserver plugin).
@@ -105,10 +107,10 @@ topology:
   - type: vxlan
     endpoint:
       node: "{{ n.name }}"
-      interface: "{{ nl.clab.name|default(nl.ifname) }}"
-    remote: "{{ l.clab.vxlan.remote }}"
-    vni: {{ l.clab.vxlan.vni }}
-    dst-port: {{ l.clab.vxlan.dstport }}
+      interface: "{{ nl[current_provider].name|default(nl.ifname) }}"
+    remote: "{{ l_clab.vxlan.remote }}"
+    vni: {{ l_clab.vxlan.vni }}
+    dst-port: {{ l_clab.vxlan.dstport }}
 {%       endfor %}
 {%     endfor %}
 {%   else %}
@@ -118,7 +120,7 @@ topology:
   - endpoints:
 {%     for n in nodes.values() if not (n.unmanaged|default(False)) %}
 {%       for nl in n.interfaces|default([]) if nl.linkindex|default(0) == l.linkindex %}
-{%         set clab = nl.clab|default({}) %}
+{%         set clab = nl[current_provider]|default({}) %}
     - "{{ n.name }}:{{ clab.name|default(nl.ifname) }}"
 {%       endfor %}
 {%     endfor %}
@@ -129,7 +131,7 @@ topology:
 #}
 {%   for n in nodes.values() if not (n.unmanaged|default(False)) %}
 {%     for nl in n.interfaces|default([]) if nl.linkindex|default(0) == l.linkindex %}
-{%       set clab = nl.clab|default({}) %}
+{%       set clab = nl[current_provider]|default({}) %}
   - endpoints:
     - "{{ n.name }}:{{ clab.name|default(nl.ifname) }}"
 {# 

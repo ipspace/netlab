@@ -1,0 +1,53 @@
+{# Address families shared by IRB and routed VLAN units. #}
+{% macro address_families(l) %}
+{%   if 'ipv4' in l %}
+      family inet {
+{%     if l.ipv4 == True %}
+        unnumbered-address lo0.0;
+{%     elif l.ipv4|ansible.utils.ipv4 %}
+        address {{ l.ipv4 }};
+{%     else %}
+! Invalid IPv4 address {{ l.ipv4 }}
+{%     endif %}
+      }
+{%   endif %}
+{%   if 'ipv6' in l %}
+      family inet6 {
+{%     if l.ipv6 is string %}
+        address {{ l.ipv6 }};
+{%     endif %}
+      }
+{%   endif %}
+{% endmacro %}
+
+{# IRB units for VLANs with integrated routing. #}
+{% for l in netlab_interfaces|default([]) if l.type == 'svi' and l.vlan.mode|default('') == 'irb' %}
+{%   if loop.first %}
+interfaces {
+  irb {
+{%   endif %}
+    unit {{ l.ifname.split('.')[1] }} {
+{%   if l.mtu is defined %}
+      mtu {{ l.mtu }};
+{%   endif %}
+{{ address_families(l) }}
+    }
+{%   if loop.last %}
+  }
+}
+{%   endif %}
+{% endfor %}
+
+{# Tagged routed VLANs use separate IP subinterfaces. #}
+{% for l in netlab_interfaces|default([]) if l.type == 'vlan_member' and l.vlan.mode|default('') == 'route' %}
+interfaces {
+  {{ l.parent_ifname }} {
+    flexible-vlan-tagging;
+    encapsulation flexible-ethernet-services;
+    unit {{ l.vlan.access_id }} {
+      vlan-id {{ l.vlan.access_id }};
+{{ address_families(l) }}
+    }
+  }
+}
+{% endfor %}

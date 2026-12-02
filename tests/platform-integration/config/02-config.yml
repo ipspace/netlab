@@ -15,13 +15,17 @@ nodes:
     provider: libvirt     # Linux VM, configured through Ansible
   r1:
     device: eos
-    provider: clab        # Arista EOS container, configured through Ansible
+    provider: clab        # Arista EOS container, configured through Netmiko
   r2:
     device: frr
-    provider: clab        # FRR container, configured through Ansible
+    provider: clab        # FRR container, configured through shell scripts
   r3:
     device: frr
-    provider: libvirt     # FRR VM, configured through Ansible
+    provider: libvirt     # FRR VM, configured through netmiko
+  r4:
+    device: frr           # FRR container, configured through cp_sh
+    provider: clab
+    netlab_config_mode: cp_sh
 
 links:
 - r2:
@@ -32,6 +36,7 @@ links:
     shutdown: True
   r2:
 - r3-h2
+- r3-r4
 
 validate:
   up_r1:
@@ -49,7 +54,7 @@ validate:
       #!/bin/bash
       ip link set {{ interfaces[0].ifname }} up
   o_r3:
-    nodes: [ r2 ]
+    nodes: [ r2, r4 ]
     wait: ospfv2_adj_p2p
     plugin: ospf_neighbor(nodes.r3.ospf.router_id)
   ping:

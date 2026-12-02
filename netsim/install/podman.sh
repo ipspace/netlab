@@ -14,4 +14,4 @@ $SUDO systemctl enable --now podman.socket
 $SUDO systemctl start podman.socket
 #
 echo "Install containerlab version $CONTAINERLAB_VERSION"
-$SUDO bash "-c" "$(curl -sL https://get.containerlab.dev)" -- -v $CONTAINERLAB_VERSION
+$SUDO bash -c "curl -sL https://get.containerlab.dev | bash -s -- -v $CONTAINERLAB_VERSION"

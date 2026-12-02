@@ -223,6 +223,7 @@ features:
   vxlan: true
 ```
 
+(dev-devices-provider-inheritance)=
 ### Provider Setting Inheritance
 
 A virtualization provider that uses the devices of another provider (for example, a provider that runs containerlab labs in a different environment) can inherit their device settings with the **parent: _provider_** setting in its YAML file. The device settings for the child provider are the device settings for the parent provider merged with the device settings for the child provider, so a device can override the inherited settings in the _child-provider_ dictionary. For example, a device could use a different container image with a child provider:
@@ -241,6 +242,8 @@ A device can remove an inherited setting by setting it to *null* in the _child-p
 _netlab_ processes the provider setting inheritance after the device setting inheritance; the device settings for the parent provider already include the settings inherited from the parent device. The device settings for the child provider therefore take precedence over the settings inherited from the parent device for the parent provider: if a device sets the image for the child provider, a device using it as its parent device can change the child provider image only in its _child-provider_ dictionary.
 
 Only the device settings are inherited. The child provider has to define its own provider settings (for example, the configuration template, the **start** and **stop** commands, or the node attributes), and it can't be used in a multi-provider topology unless the primary provider lists it as a secondary provider.
+
+The inherited node settings are copied into the _child-provider_ dictionary of the nodes using the child provider (for example, **node.child_provider.kind**), so the [device quirks](dev-device-hooks) and the provider configuration templates must use the node provider instead of the parent provider name to access them. The provider configuration templates get the name of the provider that creates the configuration file in the **current_provider** variable and use it to access the provider node data (for example, `n[current_provider]` in **clab.j2**), so they also work when they create the configuration file of a child provider.
 
 (dev-device-plugin)=
 ### Device Plugins
@@ -280,7 +283,7 @@ The Ansible variables should include:
 
 * `ansible_user` and `ansible_ssh_pass` must often be set to the default values included in the network device image.
 
-* `netlab_container` tells device quirks and configuration templates whether the device runs as a container (sharing the host kernel) or as a virtual machine (including a virtual machine in a vrnetlab container). Set it to `True` in the provider-specific group variables (for example, `clab.group_vars`) of container devices that need it. Users can change it in node data, either directly or through [group node data](topo-groups) (`groups._name_.netlab_container`), but not with group **vars**, which are used only in the Ansible inventory.
+* `netlab_container` tells device quirks and configuration templates whether the device runs as a container (sharing the host kernel) or as a virtual machine (including a virtual machine in a vrnetlab container). Set it to `True` in the provider-specific group variables (for example, `clab.group_vars`) of true containers. Users can change it in node data, either directly or through [group node data](topo-groups) (`groups._name_.netlab_container`), but not with group **vars**, which are used only in the Ansible inventory.
 
 [^DTP]: `netlab_device_type` takes precedence over `ansible_network_os`.
 

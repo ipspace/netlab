@@ -261,7 +261,7 @@ clab:
 
 ### Rendering Linux Container Configuration Scripts
 
-The **clab.node_config** dictionary is copied into the **clab.config_templates** dictionary (**daemon_config** dictionary takes precedence). The templates specified in the **node_config** dictionary are thus rendered into `node_files` during the **netlab up**/**netlab create** process (using the standard template search process) and mapped into the container file system through **clab.binds**.
+The **clab.node_config** dictionary is copied into the **clab.config_templates** dictionary (**daemon_config** dictionary takes precedence). The templates specified in the **node_config** dictionary are thus rendered into `node_files` during the **netlab up**/**netlab create** process (using the standard template search process) and mapped into the container file system through **clab.binds** unless the node uses the `cp_sh` deployment method, in which case the files are copied into the container during the configuration deployment.
 
 Some devices (for example, FRRouting) use a mixture of **bash** scripts and device configurations. Some others (for example, cEOS containers) use traditional device configurations that can be deployed through Linux scripts. In both cases, the device configurations converted to Linux scripts require an *[interpreter directive](https://en.wikipedia.org/wiki/Shebang_(Unix))* as the first line of the script.
 

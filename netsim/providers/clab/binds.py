@@ -46,7 +46,8 @@ def add_config_filemaps(node: Box, topology: Box) -> None:
     node.clab.config_templates = add_config + node.clab.config_templates
 
 '''
-Add node files mapped through 'config_templates' to clab.binds
+Add node files mapped through 'config_templates' to clab.binds. The 'cp_sh' scripts
+are copied into the container when the configuration is deployed
 '''
 def add_templates_to_binds(node: Box) -> None:
   if 'clab.config_templates' not in node:
@@ -64,6 +65,9 @@ def add_templates_to_binds(node: Box) -> None:
         category=log.IncorrectValue,
         module='clab',
         doc_url='labs/clab/#lab-clab-binds')
+      continue
+
+    if t_item.get('mode',None) == 'cp_sh':
       continue
 
     b_item = {'target': t_item.target}

@@ -9,4 +9,4 @@ echo "Update package list and upgrade the existing packages"
 echo "Installing GraphViz"
 $SUDO apt-get -y $FLAG_APT install graphviz
 echo "Installing D2"
-curl -fsSL https://d2lang.com/install.sh | sh -s --
+$DRY_RUN sh -c 'curl -fsSL https://d2lang.com/install.sh | sh -s --'
