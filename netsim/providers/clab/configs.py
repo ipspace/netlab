@@ -31,32 +31,33 @@ def set_node_config_targets(node: Box, topology: Box) -> None:
       node_cfg_path = devices.get_node_group_var(node,'netlab_config_path',topology.defaults) or '/etc/cfg-'
     nc_dict[nc_module] = f'{node_cfg_path}{nc_idx}-{nc_module}.sh{nc_dict[nc_module]}'
 
-def get_templates_with_mode(n: Box, mode: typing.Optional[str]) -> list:
+def get_templates_with_mode(n: Box, provider: str, mode: typing.Optional[str]) -> list:
   '''
   Get all configuration snippets with the specified mode
   '''
-  return [ item for item in n.get('clab.config_templates',[])   # Collect config template items
+  t_list = n.get(f'{provider}.config_templates',[])
+  return [ item for item in t_list                              # Collect config template items
               if 'mode' in item and                             # ... that have mode set
                  (item.mode == mode or mode is None) ]          # ... and match the requested mode (None == all modes)
 
 '''
 Add startup configuration point if the node has config_templates with 'startup' mode
 '''
-def add_startup_config(n: Box) -> None:
-  if not get_templates_with_mode(n,'startup'):
+def add_startup_config(n: Box, provider: str) -> None:
+  if not get_templates_with_mode(n,provider,'startup'):
     return
-  n.clab['startup-config'] = f'node_files/{n.name}/startup.partial.config'
+  n[provider]['startup-config'] = f'node_files/{n.name}/startup.partial.config'
 
 '''
 Generate node startup configuration from configuration snippets with 'startup' mode
 in node_files/node folder into the file specified in n.clab.startup-config
 '''
-def generate_startup_config(n: Box) -> None:
-  startup_snippets = get_templates_with_mode(n,'startup')
+def generate_startup_config(n: Box, provider: str) -> None:
+  startup_snippets = get_templates_with_mode(n,provider,'startup')
   if not startup_snippets:                        # No startup config snippets
     return
 
-  startup_path = n.clab['startup-config']
+  startup_path = n[provider]['startup-config']
   try:
     with pathlib.Path(startup_path).open("w") as startup_cfg:
       for item in startup_snippets:
@@ -75,7 +76,7 @@ def generate_startup_config(n: Box) -> None:
 
 def deploy_container_config(node: Box, topology: Box, deploy_list: list, p_module: _Provider) -> None:
   node_name = p_module.get_node_name(node.name,topology)      # Get container/namespace name
-  for cfg_item in node.clab.config_templates:                 # Go through configuration files (we know they exist)
+  for cfg_item in node[p_module.provider].config_templates:   # Go through configuration files (we know they exist)
     mod_name = cfg_item.source                                # Get module name
     f_type = cfg_item.get('mode',None)
     if mod_name not in deploy_list:                           # ... and skip it if we're not deploying it

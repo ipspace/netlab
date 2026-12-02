@@ -22,7 +22,8 @@ class Callback():
       print("loading %s..." % module_name)
     try:
       module = importlib.import_module(module_name)
-      for name,obj in inspect.getmembers(module):
+      members = sorted(inspect.getmembers(module),key=lambda m: getattr(m[1],'__module__',None) != module.__name__)
+      for name,obj in members:                    # Prefer a class defined in the module over the imported classes
         if inspect.isclass(obj) and issubclass(obj,Callback):
           if log.debug_active('loadable'):
             print("... found %s " % obj)

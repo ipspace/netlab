@@ -103,18 +103,18 @@ The kernel modules needed for individual netlab modules are defined in provider-
 dictionary. If the device 'kmods' value is 'None' then the device uses the standard setup, otherwise
 you could specify which kernel modules you want to load.
 '''
-def load_kmods(topology: Box) -> None:
+def load_kmods(topology: Box, provider: str) -> None:
   defs = topology.defaults
   clab_kmods = defs.providers.clab.kmods
   kmod_list  = get_empty_box()
 
   for ndata in topology.nodes.values():                     # Iterate over all nodes
-    if ndata.get('provider') != 'clab':                     # The node is not using clab provider, move on
+    if ndata.get('provider') != provider:                   # The node is not using this provider, move on
       continue
     ddata = devices.get_provider_data(ndata,defs)           # Get device data for the current node
     if 'kmods' not in ddata:                                # Kmods attribute is not there, the device is not using kernel modules
       continue
-    must_be_dict(ddata,'kmods',path=f'defaults.devices.{ndata.device}.clab',create_empty=True)
+    must_be_dict(ddata,'kmods',path=f'defaults.devices.{ndata.device}.{provider}',create_empty=True)
     kdata = clab_kmods + ddata.kmods                        # Merge device-specific modules with system-wide kernel module definition
 
     # At this point, we have device-specific dictionary mapping netlab modules into kernel modules
@@ -173,7 +173,7 @@ def set_clab_runtime(topology: Box) -> None:
   log.info(f'Setting containerlab runtime to {runtime}')
   os.environ['CLAB_RUNTIME'] = str(runtime)
 
-def health_ready_setup(topology: Box) -> None:
+def health_ready_setup(topology: Box, provider: str) -> None:
   """
   Modify device definitions to prepare for the container healthcheck. For every
   device that has the initial.healthcheck feature, add 'health' to clab
@@ -187,22 +187,22 @@ def health_ready_setup(topology: Box) -> None:
     if not isinstance(n_device,str) or n_device in dev_done:   # Invalid devices are reported by the node validation
       continue
     n_provider = devices.get_provider(n_data,defaults)
-    if n_provider != 'clab':
+    if n_provider != provider:
       continue
 
     dev_done[n_device] = True
     dev_data = defaults.devices.get(n_device,{})
-    dev_health = dev_data.get('clab.features.initial.healthcheck',False)
+    dev_health = dev_data.get(f'{provider}.features.initial.healthcheck',False)
     if not dev_health:
       continue
 
-    if 'clab.group_vars.netlab_ready' not in dev_data:
+    if f'{provider}.group_vars.netlab_ready' not in dev_data:
       if 'group_vars.netlab_ready' in dev_data:
-        dev_data.clab.group_vars.netlab_ready = dev_data.group_vars.netlab_ready
+        dev_data[provider].group_vars.netlab_ready = dev_data.group_vars.netlab_ready
 
-    append_to_list(dev_data.clab.group_vars,'netlab_ready','health')
+    append_to_list(dev_data[provider].group_vars,'netlab_ready','health')
 
-def health_check(containers: list, timeout: int, topology: Box) -> None:
+def health_check(containers: list, timeout: int, topology: Box, provider: str) -> None:
   """
   Check container health. Keep executing "get_unhealthy_containers" until all devices are healthy
   or the timeout expires.
@@ -211,7 +211,7 @@ def health_check(containers: list, timeout: int, topology: Box) -> None:
   end_time = start_time + timeout
   waitset = []
   while time.time() < end_time:
-    waitset = get_unhealthy_containers(containers,topology)
+    waitset = get_unhealthy_containers(containers,topology,provider)
     if not waitset:
       elapsed = round(time.time() - start_time,1)
       log.info(f"All containers are healthy after {elapsed} seconds, continuing the lab configuration process")
@@ -230,8 +230,17 @@ def health_check(containers: list, timeout: int, topology: Box) -> None:
     more_hints=['Increase or remove the defaults.providers.clab.healthy_timeout parameter'],
     doc_url='labs/clab/#vrnetlab-wait')
 
-def get_unhealthy_containers(containers: list,topology: Box) -> list:
-  topo_name = 'clab.yml' if topology.provider == 'clab' else 'clab-augment.yml'
+'''
+get_topology_file: get the name of the containerlab topology file. A secondary provider uses
+the file name specified in the primary provider settings (for example, clab-augment.yml)
+'''
+def get_topology_file(topology: Box, provider: str) -> str:
+  if topology.provider == provider:
+    return topology.defaults.providers[provider].config
+  return topology.defaults.providers[topology.provider][provider].filename
+
+def get_unhealthy_containers(containers: list,topology: Box,provider: str) -> list:
+  topo_name = get_topology_file(topology,provider)
   cmd = f'containerlab inspect --topo {topo_name} --format json'
   out = external_commands.run_command(
     cmd=cmd,
