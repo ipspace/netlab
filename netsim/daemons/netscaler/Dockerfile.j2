@@ -1,4 +1,4 @@
-FROM quay.io/netscaler/netscaler-cpx:14.1-66.59
+FROM quay.io/netscaler/netscaler-cpx:14.1-73.30
 
 LABEL description="Citrix Netscaler ADC CPX for containerlab"
 
@@ -18,13 +18,23 @@ mkdir -p /var/nstmp && chmod 777 /var/nstmp
 #
 useradd -m {{ _user }} && echo {{ (_user + ':' + _password)|quote }} | chpasswd
 #
-# Create bash scripts
+# Create the nscli wrapper, used as the login shell of the netlab user (SSH) and as
+# the netlab connect shell. "-c <command>" runs the command with bash like a regular
+# shell would (needed by sshd and 'netlab connect -s'); no arguments start nscli.
+# LC_ALL (forwarded by SSH clients, locale not installed) and HOST (read by Netscaler
+# as the docker host IP) are cleared to avoid spurious warnings
 #
 cat <<'WRAPPER' >/usr/local/bin/nscli-wrapper
-#!/bin/bash
+#!/bin/sh
+unset LC_ALL HOST
+if [ "$1" = "-c" ]; then
+  shift
+  exec /bin/bash -c "$@"
+fi
 exec nscli -U {{ ('127.0.0.1:' + _user + ':' + _password)|quote }}
 WRAPPER
 chmod +x /usr/local/bin/nscli-wrapper
+usermod -s /usr/local/bin/nscli-wrapper {{ _user }}
 cat >/entrypoint.sh <<'ENTRYPOINT'
 #!/bin/bash
 /var/netscaler/bins/docker_startup.sh &
@@ -40,6 +50,9 @@ if [ ! -f /initialized ]; then
     sleep 5
   done
   cli_script.sh "bind system user {{ _user }} superuser 0"
+  # 14.x CPX images lack the built-in management GUI AppFW profile, which makes the GUI on 9443
+  # reset every request (NITRO still works). It already exists on 13.1 (harmless error there)
+  cli_script.sh "add appfw profile ns-mgmt-gui-default-appfw-profile -type HTML XML JSON"
   cli_script.sh "save ns config"
   touch /initialized
 fi

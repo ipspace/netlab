@@ -6,17 +6,16 @@ We tested Netscaler release 13.1 and made the Dockerfile needed to build a conta
 To add a Netscaler node to a _netlab_ lab topology:
 
 * Build a local **netlab/netscaler** container with `netlab clab build netscaler`
-* Use a Linux device with the **netlab/netscaler** image to add the load balancer to a lab topology:
+* Use the **netscaler** device to add the load balancer to a lab topology:
 
 ```
 nodes:
   lb1:
     provider: clab
-    device: linux
-    image: netlab/netscaler    
+    device: netscaler
 ```
 
-* You'll get a bash shell when you connect to a Netscaler node with **netlab connect**. Use the **nscli** command to start the Netscaler CLI
-* Use username `clab` and password `clab@123` to log into the Netscaler CLI
+* With the **netscaler** device, _netlab_ configures the hostname, the interfaces, and their IPv4 addresses (as SNIPs). **netlab connect** and SSH as user `clab` (password `clab@123`) start the Netscaler CLI. Use `docker exec -it <container> bash` to get a Linux shell.
+* Use the **linux** device with the **netlab/netscaler** image if you want to configure the Netscaler yourself. _netlab_ does not configure the Netscaler, and you'll get a bash shell when you connect to the node with **netlab connect**. Use the **nscli** command to start the Netscaler CLI, and log in with username `clab` and password `clab@123`.
 
-You'll find even more details [here](https://github.com/ipspace/netlab/discussions/2732).
+You'll find even more details [in this Github discussion](https://github.com/ipspace/netlab/discussions/2732).
