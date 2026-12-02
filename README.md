@@ -16,7 +16,7 @@ Interested? [Read the documentation](https://netlab.tools) (also available on [G
 
 ## Releases
 
-The latest release is [release 26.11](https://github.com/ipspace/netlab/releases/tag/release_26.11). It contains numerous breaking changes and tons of new functionality (see [release notes](https://netlab.tools/release/) for details); if you encounter bugs, please report them as [GitHub issues](https://github.com/ipspace/netlab/issues/new/choose) and use [release 26.10](https://github.com/ipspace/netlab/releases/tag/release_26.10).
+The latest release is [release 26.12](https://github.com/ipspace/netlab/releases/tag/release_26.12). It should be pretty stable, but if you encounter bugs, please report them as [GitHub issues](https://github.com/ipspace/netlab/issues/new/choose) and use [release 26.11](https://github.com/ipspace/netlab/releases/tag/release_26.11).
 
 ## Common netlab CLI Commands
 
