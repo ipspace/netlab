@@ -14,6 +14,8 @@ These instructions and tutorials cover some of the usual early hurdles:
 * [Building Vagrant boxes](libvirt-build-boxes)
 * [Selecting Network Devices' Software Release](tutorial-release)
 * [](tutorial-linux)
+* [](tutorial-lab-start)
+* [](tutorial-multiple-labs)
 
 ```eval_rst
 .. contents:: Other Tutorials
@@ -161,6 +163,8 @@ Documentation of individual configuration modules includes sample lab topology f
 
    example/github.md
    example/release.md
+   example/lab-start.md
+   example/multiple-labs.md
    example/link-definition.md
    example/linux.md
    example/bridge.md

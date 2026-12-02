@@ -1,3 +1,4 @@
+(outputs-ansible)=
 # Ansible Inventory Output Module
 
 *ansible* output module creates Ansible inventory (*hosts.yml*, *host_vars*, and *group_vars*) and Ansible configuration file (*ansible.cfg*) file. It's invoked by specifying `-o ansible` parameter in **netlab create** command[^1].

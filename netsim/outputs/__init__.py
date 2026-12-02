@@ -32,7 +32,7 @@ Please use 'netlab status' to check the status of labs running on this machine, 
 If you are sure that no other lab is running in this directory, you can remove
 the netlab.lock file manually and retry.
 ''')
-    log.fatal('Cannot create configuration files in a locked directory')
+    log.fatal('Cannot create configuration files in a locked directory',doc_url='example/lab-start/#tutorial-lab-files')
 
 class _TopologyOutput(Callback):
   def __init__(self, output: str, data: Box) -> None:
