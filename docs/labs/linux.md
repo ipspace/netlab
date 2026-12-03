@@ -3,7 +3,7 @@
 
 You can run Linux hosts or routers in virtual machines or containers. The default image used for a Linux virtual machine is Ubuntu 24.04, and the default container image is a Python 3.13 container running on Alpine Linux (use the **‌netlab show images --device linux** command to display the actual defaults).
 
-To use any other Linux distribution or container, or to start a home-built Vagrant box or Docker container, add **image** attribute with the name of Vagrant box or Docker container to the node data[^GL]. The only requirements for a Linux virtual machine are a working Python environment (to support Ansible playbooks used in **netlab initial** command) and the presence of **ip** command used in initial device configuration. Docker containers have no requirements ([see below](clab-linux))
+To use any other Linux distribution or container, or to start a home-built Vagrant box or Docker container, add the **image** attribute with the name of the Vagrant box or Docker container to the node data[^GL]. The only requirements for a Linux virtual machine are a working Python environment (to support Ansible playbooks used in the **[netlab initial](netlab-initial)** command) and the presence of the **ip** command used in initial device configuration. Docker containers have no requirements ([see below](clab-linux))
 
 ```eval_rst
 .. contents:: More Details
@@ -141,7 +141,7 @@ If needed, the _netlab_ initial configuration script installs **lldpd** and **ne
 
 The package installation is performed only when the **netlab_linux_distro** variable is set to **ubuntu** (see [](linux-initial-config))
 
-_netlab_ initial configuration script will skip Ubuntu package installation if it can find **arp** command or if the **lldpd.service** is already running, allowing you to build custom Vagrant boxes that require no Internet access during the initial configuration.
+The initial device configuration script will skip Ubuntu package installation if it can find the **arp** command or if the **lldpd.service** is already running, allowing you to build custom Vagrant boxes that require no Internet access during the initial configuration.
 
 (clab-linux)=
 ## Initial Configuration on Linux Containers
@@ -150,6 +150,6 @@ The initial configuration (**[netlab initial](../netlab/initial.md)**) of Linux 
 
 * The `/etc/hosts` file is generated during the **[netlab create](../netlab/create.md)** process from the ```templates/provider/clab/frr/hosts.j2``` template (see [](clab-config-template)) and mapped into the container.
 * Initial device configuration (interface IP addresses), static routes to the default gateway (**routing** module; see also [](linux-forwarding)), and **lag** and **vlan** configurations are configured with **ip** commands executed on the Linux host but within the container network namespace. You can, therefore, use any container image as a Linux node.
-* All other configuration templates (for example, custom configuration templates) should result in executable scripts (including shebang in the first line) that will be executed within the container, or on the host within the container namespace if the template name ends with `-clab.j2`.
+* All other configuration templates (for example, custom configuration templates) should result in executable scripts (including a shebang in the first line) that will be executed within the container, or on the host within the container namespace if the template name ends with `-clab.j2`.
 
-If you want to deploy custom configuration templates on Linux containers with directly-executed **bash** scripts (bypassing Ansible playbooks and therefore [significantly reducing the lab configuration time](https://blog.ipspace.net/2026/01/netlab-faster-without-ansible/)), set the **netlab_config_mode** node variable to `sh` (to execute scripts within the container) or `ns` (to execute scripts on the host, but within the container namespace). You can also set the equivalent device group variable (**defaults.devices.linux.clab.group_vars.netlab_config_mode**) in [topology defaults](topo-defaults).
+The initial device configuration scripts are executed directly on the host (bypassing Ansible playbooks and therefore [significantly reducing the lab configuration time](https://blog.ipspace.net/2026/01/netlab-faster-without-ansible/)). If you want to deploy other configuration snippets without using Ansible, set the **netlab_config_mode** node variable to `sh` (to execute scripts within the container) or `ns` (to execute scripts on the host, but within the container namespace). You can also set the equivalent device group variable (**defaults.devices.linux.clab.group_vars.netlab_config_mode**) in [topology defaults](topo-defaults).
