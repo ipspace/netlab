@@ -841,7 +841,8 @@ def validate_attributes(
       value=data,
       data_type=valid,
       path=data_path,
-      module=module)
+      module=module,
+      _doc_url=attributes.get('_doc_url',None))         # A scalar namespace cannot have a URL, use the one from attributes
     return data
 
   ns_url = namespace_doc_url(attributes,attr_list)
