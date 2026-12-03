@@ -19,6 +19,7 @@ The plugin includes Jinja2 templates for the following platforms:
     'vrf' in tunnel.gre
 ```
 
+(plugin-tunnel-gre-params)=
 ## Specifying Tunnel Parameters
 
 The GRE tunnels are configured as [links](topo-links) with **tunnel.mode** attribute set to **gre**[^ATT].

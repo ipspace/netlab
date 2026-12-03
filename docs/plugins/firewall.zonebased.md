@@ -20,6 +20,7 @@ The plugin includes Jinja2 templates for the following platforms:
 * Include the **firewall.zonebased.default_rules** attribute in the firewall node
 * Include the **firewall.zone** attribute in the firewall links/interfaces
 
+(plugin-firewall-zonebased-attributes)=
 ### Supported attributes
 
 The plugin adds the following attributes defined at node level:
