@@ -48,28 +48,34 @@ _top:                         # Define custom data types used by the BGP module
 
 attributes:
   global:
+    _doc_url: module/bgp/#bgp-global-parameters
     as: asn
-    next_hop_self: bool
-    rr_cluster_id: { type: ipv4, use: id }
+    next_hop_self: { type: bool, _doc_url: module/bgp/#bgp-node-params }
+    rr_cluster_id: { type: ipv4, use: id, _doc_url: module/bgp/#bgp-advanced-node }
     rr_list: list
-    rr_mesh: bool           # Rarely used, hard-coded default: True
+    rr_mesh:                # Rarely used, hard-coded default: True
+      type: bool
+      _doc_url: module/bgp/#bgp-advanced-node
     ebgp_role: str
-    as_list: dict
+    as_list: { type: dict, _doc_url: module/bgp/#bgp-aslist }
     sessions:
       ipv4: { type: list, _subtype: bgp_session_type }
       ipv6: { type: list, _subtype: bgp_session_type }
+      _doc_url: module/bgp/#bgp-advanced-node
     activate:
       ipv4: { type: list, _subtype: bgp_session_type }
       ipv6: { type: list, _subtype: bgp_session_type }
-    advertise_loopback: bool
-    advertise_roles: list
+      _doc_url: module/bgp/#bgp-advanced-node
+    advertise_loopback: { type: bool, _doc_url: module/bgp/#bgp-advertise-prefix }
+    advertise_roles: { type: list, _doc_url: module/bgp/#bgp-advertise-prefix }
     community:
       ibgp: { type: list, _subtype: bgp_community_type }
       ebgp: { type: list, _subtype: bgp_community_type }
       _value_to_dict:
         ibgp: '{value}'
         ebgp: '{value}'
-    replace_global_as: bool
+      _doc_url: module/bgp/#bgp-community-propagation
+    replace_global_as: { type: bool, _doc_url: module/bgp/#bgp-advanced-node }
     confederation:
       type: dict
       _keytype: asn
@@ -77,12 +83,14 @@ attributes:
         members:
           type: list
           _subtype: asn
+      _doc_url: module/bgp/#bgp-confederations
 
   _inherit_community:                 # This is a lookup table for rare session types so you don't
     localas_ibgp: ibgp                # have to specify them in bgp.community attribute
     confed_ebgp: ibgp
 
   node:
+    _doc_url: module/bgp/#bgp-node-params
     as:
       type: asn
       _required: True
@@ -90,32 +98,37 @@ attributes:
     rr: bool
     rr_cluster_id: { copy: global }
     rr_mesh: { copy: global }
-    advertise: bgp_prefix_list
-    originate: bgp_prefix_list
+    advertise: { type: bgp_prefix_list, _doc_url: module/bgp/#bgp-advertise-prefix }
+    originate: { type: bgp_prefix_list, _doc_url: module/bgp/#module-bgp-originate }
     advertise_loopback: { copy: global }
     sessions: { copy: global }
     activate: { copy: global }
     community: { copy: global }
     router_id: { type: ipv4, use: id }
     local_as: asn
-    replace_global_as: bool
-    import: _r_import
+    replace_global_as: { type: bool, _doc_url: module/bgp/#bgp-advanced-node }
+    import: { type: _r_import, _doc_url: module/routing_protocols/#routing-import }
   vrf:
+    _doc_url: module/bgp/#bgp-vrf
     router_id: { type: ipv4, use: id }
-    advertise: bgp_prefix_list
-    originate: bgp_prefix_list
-    import: _r_import
+    advertise: { copy: node }
+    originate: { copy: node }
+    import: { copy: node }
   node_copy: [ local_as, replace_global_as ]
   link:
-    advertise: { type: bool, _intra_as: True }
+    _doc_url: module/bgp/#bgp-link-params
+    advertise: { type: bool, _intra_as: True, _doc_url: module/bgp/#bgp-advertise-prefix }
   interface:
+    _doc_url: module/bgp/#bgp-interface-params
     local_as: asn
-    replace_global_as: bool
+    replace_global_as: { type: bool, _doc_url: module/bgp/#bgp-advanced-node }
   loopback:
+    _doc_url: module/bgp/#bgp-advertise-prefix
     advertise: bool
   as_list:
     type: dict
     _keytype: int
+    _doc_url: module/bgp/#bgp-aslist
     _subtype:
       name: str
       members:

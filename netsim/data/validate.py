@@ -918,12 +918,11 @@ def validate_attributes(
       continue
 
     if k in list_of_modules and not '(R)' in module_source:
-      m_attr = topology.defaults[k].attributes.get(attr_list[0],None)
       log.error(
         f"{data_path} uses an attribute from module {k} which is not enabled in {module_source}",
         log.IncorrectAttr,
         module,
-        doc_url=m_attr.get('_doc_url',None) if isinstance(m_attr,Box) else None)
+        doc_url='modules/#modules-specify')
       continue
 
     log.error(

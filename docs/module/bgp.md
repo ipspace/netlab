@@ -251,6 +251,7 @@ Finally, the BGP configuration module supports these advanced node parameters th
 * IBGP sessions cannot be used within a VRF instance. You can use the BGP **local-as** feature to create a session that behaves like an IBGP session.
 * You should not use the same BGP AS number on PE- and CE-routers; that would trigger the creation of impossible IBGP sessions between global PE loopbacks and in-VRF CE loopbacks. Use [](plugin-bgp-domain) to build a topology with overlapping AS numbers.
 
+(bgp-link-params)=
 ## Link-Level Parameters
 
 You can also use these link-level parameters to influence the BGP prefix advertisements:
@@ -261,6 +262,7 @@ You can also [turn off all EBGP sessions on a link](routing_disable).
 
 See [examples](#more-examples) for sample usage guidelines.
 
+(bgp-interface-params)=
 ## Interface-Level Parameters
 
 You can specify **bgp.local_as** for individual node-to-link attachments, for example:
