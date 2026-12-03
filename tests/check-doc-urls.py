@@ -6,7 +6,8 @@
 # Usage: check-doc-urls.py <html-build-directory>
 #
 # The script finds all relative documentation URLs (string literals like
-# 'module/bgp/#bgp-platform') in the netsim source code and checks that the target
+# 'module/bgp/#bgp-platform') in the netsim source code and the _doc_url values in
+# the netsim YAML files (attribute definitions), and checks that the target
 # page exists and contains an element with the anchor ID. Sphinx replaces underscores
 # in MyST anchors with hyphens, so a URL pointing to (routing_router_id)= anchor
 # must use #routing-router-id
@@ -20,6 +21,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Documentation URLs are string literals with a relative page path and an anchor
 URL_RE = re.compile(r"""(?:\bf)?(['"])([a-z][\w.{}/-]*/#[\w.{}-]+)\1""")
+
+# Documentation URLs in YAML files are (usually unquoted) _doc_url values
+YAML_URL_RE = re.compile(r"""\b_doc_url:\s*(['"]?)([^\s'",}]+)\1""")
 
 # Values used to expand variables in f-string URLs
 EXPANSIONS: typing.Dict[str, typing.List[str]] = {
@@ -41,6 +45,10 @@ def find_urls() -> typing.List[typing.Tuple[str, int, str]]:
   for f in sorted((ROOT / 'netsim').rglob('*.py')):
     src = f.read_text()
     for m in URL_RE.finditer(src):
+      result.append((str(f.relative_to(ROOT)), src.count('\n', 0, m.start()) + 1, m.group(2)))
+  for f in sorted((ROOT / 'netsim').rglob('*.yml')):
+    src = f.read_text()
+    for m in YAML_URL_RE.finditer(src):
       result.append((str(f.relative_to(ROOT)), src.count('\n', 0, m.start()) + 1, m.group(2)))
   return result
 

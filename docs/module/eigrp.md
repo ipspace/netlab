@@ -21,10 +21,12 @@ The following table describes per-platform support of EIGRP address families:
   enabled: eigrp.ipv6
 ```
 
+(eigrp-global-params)=
 ## Global Parameters
 
 * **eigrp.as** sets the network-wide EIGRP AS number (default: 1)
 
+(eigrp-node-params)=
 ## Node Parameters
 
 * **eigrp.as** -- per-node EIGRP AS number (default: 1 -- inherited from global defaults)
@@ -33,6 +35,7 @@ The following table describes per-platform support of EIGRP address families:
 The EIGRP configuration module is automatically removed from a node that does not run EIGRP on any non-loopback interface. In that case, _netlab_ generates a warning that can be turned off by setting **‌defaults.eigrp.warnings.inactive** to **‌False**.
 ```
 
+(eigrp-link-params)=
 ## Link Parameters
 
 * **eigrp.passive: True** -- Make this link/interface a passive interface

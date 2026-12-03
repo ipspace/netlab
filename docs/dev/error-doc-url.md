@@ -5,6 +5,34 @@ The `utils.log.error` function is the main error-reporting function (`warning` a
 
 The `doc_url` parameter points to the relevant documentation page. While you can use absolute URLs to point to non-netlab documentation, internal pointers should be relative URLs (`module/stp/`, not `https://netlab.tools/module/stp/`) and should include [an anchor](dev-documentation-url-anchor).
 
+You can also add the documentation URL to attribute definitions and attribute namespaces with the `_doc_url` key (see [](dev-valid-data-types) and [](dev-valid-special-keys)). The attribute validation errors include the documentation URL of the attribute, which is:
+
+* The `_doc_url` value of the attribute definition
+* The documentation URL of the parent attribute (for dictionary keys, dictionary values, and list elements, including the attributes of an object referenced with `_subtype`)
+* The `_doc_url` value of the attribute namespace (for example, `attributes.global` or `eigrp.attributes.node`). An attribute from an additional namespace (for example, a link attribute used on an interface) uses the `_doc_url` value of the namespace defining it.
+
+The `_doc_url` value of the (primary) attribute namespace is also displayed together with the invalid attribute errors. The module attributes (for example, **nodes.r1.eigrp**) do not inherit the documentation URL of the object (node) they're used in.
+
+Set the `_doc_url` key on the attributes using generic [user-defined data types](validate-user-types) (for example, named prefixes), not on the data types. The keys, values, and elements of the data type inherit the documentation URL of the attribute.
+
+For example, the `_doc_url` key of the EIGRP **global** namespace is used in errors reported for the **eigrp.as** attribute and the **eigrp.af.ipv4** dictionary key (inherited through the **eigrp.af** attribute):
+
+```
+attributes:
+  global:
+    _doc_url: module/eigrp/#eigrp-global-params
+    af:
+      _list_to_dict: True
+      _alt_types: [ NoneType ]
+      ipv4: bool
+      ipv6: bool
+    as: asn
+```
+
+The validation code passes the documentation URL to the validation of dictionary keys, dictionary values, and list elements in the validation context (the `context` parameter of the `validate_*` functions), and to the **must_be_*** validation functions as their `_doc_url` context parameter.
+
+The `tests/check-doc-urls.py` script (see below) also checks the `_doc_url` values in the YAML files in the `netsim` directory.
+
 The `defaults.const.doc_url_prefix` topology default contains the _netlab_ documentation website URL (default: `https://netlab.tools/`) and can be changed by the user if they use a different website (for example, `https://ipspace.github.io/netlab/`) or an internal mirror.
 
 (dev-documentation-url-anchor)=

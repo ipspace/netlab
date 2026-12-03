@@ -106,10 +106,13 @@ def test_coverage_verbose_cases(tmp_path_factory: pytest.TempPathFactory) -> Non
     run_transformation_test(test_case,tmp_path_factory.mktemp("coverage"))
 
 def error_results(test_case: str) -> typing.Tuple[str, str]:
-  log.set_flag(raise_error = True)
-  with pytest.raises(log.ErrorAbort):
-    with contextlib.redirect_stderr(io.StringIO()) as _:
-      run_test(test_case)
+  log.set_flag(raise_error = True, no_warning = True)   # Match 'netlab create --test errors' used to create the logs
+  try:
+    with pytest.raises(log.ErrorAbort):
+      with contextlib.redirect_stderr(io.StringIO()) as _:
+        run_test(test_case)
+  finally:
+    log.set_flag(no_warning = False)
 
   error_log = '\n'.join(log.get_error_log())
   log_file = pathlib.Path(test_case.replace('.yml','.log'))

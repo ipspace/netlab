@@ -566,21 +566,24 @@ def set_flag(
       quiet: typing.Optional[bool] = None,
       verbose: typing.Optional[int] = None,
       logging: typing.Optional[bool] = None,
-      raise_error: typing.Optional[bool] = None) -> dict:
-  global DEBUG, VERBOSE, LOGGING, QUIET, RAISE_ON_ERROR
+      raise_error: typing.Optional[bool] = None,
+      no_warning: typing.Optional[bool] = None) -> dict:
+  global DEBUG, VERBOSE, LOGGING, QUIET, RAISE_ON_ERROR, NO_WARNING
 
   DEBUG = debug if debug is not None else DEBUG
   QUIET = quiet if quiet is not None else QUIET
   VERBOSE = verbose if verbose is not None else VERBOSE
   LOGGING = logging if logging is not None else LOGGING
   RAISE_ON_ERROR = raise_error if raise_error is not None else RAISE_ON_ERROR
+  NO_WARNING = no_warning if no_warning is not None else NO_WARNING
 
   return {
     'debug': DEBUG,
     'quiet': QUIET,
     'verbose': VERBOSE,
     'logging': LOGGING,
-    'raise_on_error': RAISE_ON_ERROR
+    'raise_on_error': RAISE_ON_ERROR,
+    'no_warning': NO_WARNING
   }
 
 def debug_active(flag: str) -> bool:

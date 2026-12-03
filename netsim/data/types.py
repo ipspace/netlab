@@ -171,7 +171,7 @@ def wrong_type_message(
     module=module or 'topology',
     more_hints=ctxt,
     more_data=err_stat.get('_more_data',None),
-    doc_url=err_stat.get('_doc_url',None))
+    doc_url=err_stat.get('_doc_url',None) or context.get('_doc_url',None))
   return
 
 #
@@ -260,7 +260,8 @@ def check_valid_values(
         f'valid values are: {", ".join(map(str,expected))}',
         attr_help(module,data_name)],
       category=log.IncorrectValue,
-      module=module or 'topology')
+      module=module or 'topology',
+      doc_url=context.get('_doc_url',None))
 
   if context.get('_abort',False):
     raise log.IncorrectValue()
