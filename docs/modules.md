@@ -19,6 +19,7 @@ Module-specific parameters can be added to:
 * Select node-level parameters (example: OSPF area) are merged into interface data.
 * Further processing of module-specific data is module-dependent.
 
+(modules-specify)=
 ## Specifying Configuration Modules
 
 * The default configuration modules used in a network topology are specified in the **module** top-level attribute. For example, if all routers in your lab topology run OSPF, use:
