@@ -71,8 +71,27 @@ class _Provider(Callback):
   def get_template_path(self) -> str:
     return 'templates/provider/' + self.provider
 
-  def get_full_template_path(self) -> str:
-    return str(_files.get_moddir() / self.get_template_path())
+  """
+  Get the provider modules used to find the provider templates: the current provider and its
+  parent providers. A child provider uses the templates of its parent provider unless it has
+  its own templates with the same names
+  """
+  def get_template_providers(self, topology: Box) -> list:
+    p_list = [ self ]
+    while True:
+      p_parent = topology.defaults.providers[p_list[-1].provider].get('parent',None)
+      if not p_parent or p_parent in [ p.provider for p in p_list ]:    # Stop at the top provider or in a loop
+        return p_list
+      p_list.append(get_provider_module(topology,p_parent))
+
+  def get_full_template_path(self, topology: Box) -> list:
+    return [ str(_files.get_moddir() / p.get_template_path()) for p in self.get_template_providers(topology) ]
+
+  def get_template_search_path(self, topology: Box) -> list:
+    search_path = []
+    for p in self.get_template_providers(topology):
+      search_path += _files.get_search_path(p.provider,pkg_path_component=p.get_template_path(),topology=topology)
+    return search_path
 
   def get_output_name(self, fname: typing.Optional[str], topology: Box) -> str:
     if fname:
@@ -115,7 +134,7 @@ class _Provider(Callback):
     fname = self.get_output_name(fname,topology)
     tname = self.get_root_template()
     try:
-      search_path = _files.get_search_path(self.provider,pkg_path_component=self.get_template_path(),topology=topology)
+      search_path = self.get_template_search_path(topology)
       t_data = topology.to_dict()
       t_data['current_provider'] = self.provider          # Provider templates use it to access the provider node data
       r_text = templates.render_template(

@@ -245,6 +245,8 @@ Only the device settings are inherited. The child provider has to define its own
 
 The inherited node settings are copied into the _child-provider_ dictionary of the nodes using the child provider (for example, **node.child_provider.kind**), so the [device quirks](dev-device-hooks) and the provider configuration templates must use the node provider instead of the parent provider name to access them. The provider configuration templates get the name of the provider that creates the configuration file in the **current_provider** variable and use it to access the provider node data (for example, `n[current_provider]` in **clab.j2**), so they also work when they create the configuration file of a child provider.
 
+A child provider can reuse the code of its parent provider by subclassing the parent provider class; the containerlab provider methods use the node data and select the nodes of the provider they're called for. When searching for the provider templates (the provider configuration template and the configuration files mapped into the nodes, for example, the FRR `/etc/hosts` file), _netlab_ adds the parent provider template directories after the child provider template directories. The child provider therefore needs only the templates it changes; its templates replace the parent provider templates with the same relative path (for example, `frr/hosts.j2`).
+
 (dev-device-plugin)=
 ### Device Plugins
 

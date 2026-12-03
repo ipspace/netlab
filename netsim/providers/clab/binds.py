@@ -16,8 +16,8 @@ from .. import (
 '''
 normalize_clab_filemaps: convert clab templates and file binds into host:target lists
 '''
-def normalize_clab_filemaps(node: Box) -> None:
-  for undot_key in ['clab.binds','clab.config_templates']:
+def normalize_clab_filemaps(node: Box, provider: str) -> None:
+  for undot_key in [f'{provider}.binds',f'{provider}.config_templates']:
     if not undot_key in node:
       continue
     filemaps.normalize_file_mapping(node,f'nodes.{node.name}',undot_key,'clab')
@@ -25,7 +25,7 @@ def normalize_clab_filemaps(node: Box) -> None:
 '''
 add_config_filemaps: add device-level node/daemon_config dictionary to clab.config_templates dictionary
 '''
-def add_config_filemaps(node: Box, topology: Box) -> None:
+def add_config_filemaps(node: Box, topology: Box, provider: str) -> None:
   skip_config = node.get('skip_config',[])
   for kw in ('_daemon_config','_node_config'):
     if kw not in node:                            # Does the current node need non-ansible binds?
@@ -43,18 +43,18 @@ def add_config_filemaps(node: Box, topology: Box) -> None:
     # are preferred over _daemon_config which is preferred over _node_config
     # to allow Linux-based daemons to override Linux configuration (for example, routing)
     #
-    node.clab.config_templates = add_config + node.clab.config_templates
+    node[provider].config_templates = add_config + node[provider].config_templates
 
 '''
 Add node files mapped through 'config_templates' to clab.binds. The 'cp_sh' scripts
 are copied into the container when the configuration is deployed
 '''
-def add_templates_to_binds(node: Box) -> None:
-  if 'clab.config_templates' not in node:
+def add_templates_to_binds(node: Box, provider: str) -> None:
+  if f'{provider}.config_templates' not in node:
     return
   
-  bind_rev  = { item.target:item.source for item in node.get('clab.binds',[]) }
-  for t_item in node.clab.config_templates:
+  bind_rev  = { item.target:item.source for item in node.get(f'{provider}.binds',[]) }
+  for t_item in node[provider].config_templates:
     if not t_item.target:
       continue
 
@@ -80,13 +80,13 @@ def add_templates_to_binds(node: Box) -> None:
       if b_mode == READ_ONLY_SUFFIX:
         b_item['mode'] = READ_ONLY_SUFFIX
 
-    append_to_list(node.clab,'binds',b_item)
+    append_to_list(node[provider],'binds',b_item)
 
 '''
 check_node_binds: ensure all files mapped into a container exist
 '''
-def check_node_binds(node: Box) -> None:
-  binds = node.get('clab.binds',[])
+def check_node_binds(node: Box, provider: str) -> None:
+  binds = node.get(f'{provider}.binds',[])
   if not binds:
     return
 

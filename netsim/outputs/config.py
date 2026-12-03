@@ -56,7 +56,7 @@ class ConfigurationFiles(_TopologyOutput):
     for n_name,n_data in topology.nodes.items():
       n_provider = devices.get_provider(n_data,topology.defaults)
       p = get_provider_module(topology,n_provider)
-      provider_path = p.get_full_template_path()
+      provider_path = p.get_full_template_path(topology)
       node_dict = templates.template_node_data(n_data,topology)       # The dictionary used in templates
 
       create_list = []

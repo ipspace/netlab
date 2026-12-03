@@ -30,7 +30,7 @@ class Containerlab(_Provider):
   def init(self, topology: Box) -> None:
     if not topology.defaults.providers.clab.get('healthy_timeout',False):
       return
-    labops.health_ready_setup(topology)
+    labops.health_ready_setup(topology,self.provider)
 
   def augment_node_data(self, node: Box, topology: Box) -> None:
     if node.name in topology.defaults.providers.clab.reserved_names:
@@ -46,19 +46,19 @@ class Containerlab(_Provider):
       node_add_forwarded_ports(node,node_fp,topology)
 
   def node_post_transform(self, node: Box, topology: Box) -> None:
-    utils.add_clab_exec(node,'netlab_start_exec',topology)
+    utils.add_clab_exec(node,'netlab_start_exec',topology,self.provider)
     configs.set_node_config_targets(node,topology)
-    if add_default_config_mode(node,topology):                        # Are we using internal config mechanisms?
-      utils.add_clab_exec(node,'netlab_config_exec',topology)         # ... in that case, maybe the device needs extra start commands
-    binds.add_config_filemaps(node,topology)
-    binds.normalize_clab_filemaps(node)
+    if add_default_config_mode(node,topology):                              # Are we using internal config mechanisms?
+      utils.add_clab_exec(node,'netlab_config_exec',topology,self.provider) # ... in that case, maybe the device needs extra start commands
+    binds.add_config_filemaps(node,topology,self.provider)
+    binds.normalize_clab_filemaps(node,self.provider)
     validate_mgmt_ip(node,required=True,provider='clab',mgmt=topology.addressing.mgmt)
-    binds.add_templates_to_binds(node)
-    configs.add_startup_config(node)
+    binds.add_templates_to_binds(node,self.provider)
+    configs.add_startup_config(node,self.provider)
 
   def create(self, topology: Box, fname: typing.Optional[str]) -> None:
-    utils.create_clab_batches(topology)
-    utils.create_clab_stages(topology)
+    utils.create_clab_batches(topology,self.provider)
+    utils.create_clab_stages(topology,self.provider)
     super().create(topology,fname)
 
   def post_configuration_create(self, topology: Box) -> None:
@@ -66,28 +66,28 @@ class Containerlab(_Provider):
       labops.check_ovs_installation()
 
     for n in topology.nodes.values():
-      if devices.get_provider(n,topology.defaults) != 'clab':
+      if devices.get_provider(n,topology.defaults) != self.provider:
         continue
-      binds.check_node_binds(n)
-      configs.generate_startup_config(n)
+      binds.check_node_binds(n,self.provider)
+      configs.generate_startup_config(n,self.provider)
 
   def pre_start_lab(self, topology: Box) -> None:
     log.print_verbose('pre-start hook for Containerlab - create any bridges and load kernel modules')
     labops.set_clab_runtime(topology)
 
-    for brname in utils.list_bridges(topology):
+    for brname in utils.list_bridges(topology,self.provider):
       if labops.use_ovs_bridge(topology):
         labops.create_ovs_bridge(brname)
       else:
         labops.create_linux_bridge(brname)
-    labops.load_kmods(topology)
+    labops.load_kmods(topology,self.provider)
 
   def pre_stop_lab(self, topology: Box) -> None:
     labops.set_clab_runtime(topology)
 
   def post_stop_lab(self, topology: Box) -> None:
     log.print_verbose('post-stop hook for Containerlab, cleaning up any bridges')
-    for brname in utils.list_bridges(topology):
+    for brname in utils.list_bridges(topology,self.provider):
       if labops.use_ovs_bridge(topology):
         labops.destroy_ovs_bridge(brname)
       else:
@@ -99,7 +99,7 @@ class Containerlab(_Provider):
       return
     log.info(f'Waiting up to {timeout} seconds for {len(nodeset)} container(s) to become healthy',module='clab')
     containers = [ self.get_node_name(node,topology) for node in nodeset ]
-    labops.health_check(containers,timeout,topology)
+    labops.health_check(containers,timeout,topology,self.provider)
 
   def get_lab_status(self,collect_status: dict) -> Box:
     try:
@@ -189,8 +189,8 @@ class Containerlab(_Provider):
   """
   def get_node_name(self, node: str, topology: Box) -> str:
     n_data = topology.nodes[node]
-    if 'clab.name' in n_data:
-      return n_data.clab.name
+    if f'{self.provider}.name' in n_data:
+      return n_data[self.provider].name
 
     lab_prefix = topology.get("defaults.providers.clab.lab_prefix")
     return f'{ lab_prefix }-{ topology.name }-{ node }' if lab_prefix else node
@@ -206,7 +206,7 @@ class Containerlab(_Provider):
     utils.validate_docker_image(node,topology,self.image_cache)
 
   def deploy_node_config(self, node: Box, topology: Box, deploy_list: list) -> None:
-    cfg_files = node.get('clab.config_templates',[])
+    cfg_files = node.get(f'{self.provider}.config_templates',[])
     if not cfg_files:                                          # No node files => no config to deploy here
       return
     configs.deploy_container_config(node,topology,deploy_list,self)
@@ -228,14 +228,14 @@ class Containerlab(_Provider):
       cmd = [ 'docker', action, self.get_node_name(node.name,topology) ]
     else:
       c_action = { 'up': 'start', 'down': 'stop' }.get(action,action)
-      c_topo = 'clab.yml' if topology.provider == 'clab' else 'clab-augment.yml'
+      c_topo = labops.get_topology_file(topology,self.provider)
       cmd = [ 'containerlab', c_action, '-t', c_topo, '--node', node.name ]
 
     return bool(external_commands.run_command(cmd,ignore_errors=True))   # containerlab logs to stderr, check exit code only
 
   def set_tc(self, node: Box, topology: Box, intf: Box, error: bool = True) -> None:
     c_name = self.get_node_name(node.name,topology)
-    c_intf = intf.get('clab.name',intf.ifname).replace('/','-')
+    c_intf = intf.get(f'{self.provider}.name',intf.ifname).replace('/','-')
     netns = 'sudo ip netns exec ' + c_name
     if len(c_intf) > 15:             # tc truncates names longer than 15 characters
       c_intf = utils.get_linux_ifname(netns,c_intf)

@@ -75,7 +75,7 @@ def create_node_configs(
     #
     n_provider = devices.get_provider(n_data,topology.defaults)
     p = get_provider_module(topology,n_provider)
-    provider_path = p.get_full_template_path()
+    provider_path = p.get_full_template_path(topology)
 
     # Get other node information
     #

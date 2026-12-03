@@ -12,15 +12,15 @@ from ...data import append_to_list, types
 from ...utils import log
 
 
-def list_bridges( topology: Box ) -> typing.Set[str]:
+def list_bridges( topology: Box, provider: str ) -> typing.Set[str]:
   '''
   list_bridges: return a set of all internal bridges clab would have to create. This
   function is not used if clab is not a primary provider and skips all bridges that
   the customer previously created.
   '''
-  return { l.bridge for l in topology.links if l.bridge and l.node_count > 2 and not 'external_bridge' in l.clab }
+  return { l.bridge for l in topology.links if l.bridge and l.node_count > 2 and not 'external_bridge' in l[provider] }
 
-def add_clab_exec(node: Box, gvar: str, topology: Box) -> None:
+def add_clab_exec(node: Box, gvar: str, topology: Box, provider: str) -> None:
   '''
   add_clab_exec: Add commands from the specified group variable (for example,
   'netlab_config_exec' or 'netlab_start_exec') to the clab.exec list.
@@ -31,7 +31,7 @@ def add_clab_exec(node: Box, gvar: str, topology: Box) -> None:
   '''
   cfg_exec = devices.get_node_group_var(node,gvar,topology.defaults) or []
   if cfg_exec:
-    append_to_list(node,'clab.exec',cfg_exec,flatten=True)
+    append_to_list(node,f'{provider}.exec',cfg_exec,flatten=True)
 
 def get_linux_ifname(netns: str, intf: str) -> str:
   '''
@@ -83,7 +83,7 @@ def validate_docker_image(node: Box,topology: Box,image_cache: dict) -> None:
       more_hints=hints,
       doc_url='labs/clab/#clab-images')
 
-def create_clab_batches(topology: Box) -> None:
+def create_clab_batches(topology: Box, provider: str) -> None:
   """
   Create batches of containers to deal with very large topologies. The batches
   are implemented with the containerlab stages.wait_for attribute which is
@@ -98,7 +98,7 @@ def create_clab_batches(topology: Box) -> None:
 
   batch_size = clab_defaults.batch_size
   node_list = [ n_name for (n_name,n_data) in topology.nodes.items()
-                  if devices.get_provider(n_data,topology.defaults) == 'clab'
+                  if devices.get_provider(n_data,topology.defaults) == provider
                      and not n_data.get('unmanaged',False) ]
 
   while True:
@@ -108,31 +108,31 @@ def create_clab_batches(topology: Box) -> None:
       break
     for n in node_list[:batch_size]:              # Iterate through the future batch
       ndata = topology.nodes[n]                   # ... and add current batch node names to start_after attribute
-      append_to_list(ndata,'clab.start_after',prev_batch,flatten=True)
+      append_to_list(ndata,f'{provider}.start_after',prev_batch,flatten=True)
 
 
-def create_clab_stages(topology: Box) -> None:
+def create_clab_stages(topology: Box, provider: str) -> None:
   """
   Create containerlab stages dictionary from clab.start_after attribute
   """
   defaults = topology.defaults
   wf_method_cache: dict = {}
   for ndata in topology.nodes.values():
-    if devices.get_provider(ndata,defaults) != 'clab':
+    if devices.get_provider(ndata,defaults) != provider:
       continue                                    # Not a containerlab node? Move on
-    wf_list = ndata.get('clab.start_after',[])
+    wf_list = ndata.get(f'{provider}.start_after',[])
     if not wf_list:                               # No start_after attribute? Move on
       continue
 
     # Extract nodes already used in wait-for settings (so we don't add them twice)
-    p_waitfor = [ wf.node for wf in ndata.clab.get('stages.create.wait-for',[]) ]
+    p_waitfor = [ wf.node for wf in ndata[provider].get('stages.create.wait-for',[]) ]
     for wf_node in wf_list:
       if wf_node in p_waitfor:                    # Already waiting for the node?
         continue
       if wf_node not in topology.nodes:           # Is the node ID valid? Might have been unmanaged node...
         continue
       wf_ndata = topology.nodes[wf_node]          # Get waited-for node data
-      if devices.get_provider(wf_ndata,defaults) != 'clab':
+      if devices.get_provider(wf_ndata,defaults) != provider:
         log.error(
           f'Container {ndata.name} cannot wait for a non-container node {wf_node}',
           category=log.IncorrectValue,
@@ -144,4 +144,4 @@ def create_clab_stages(topology: Box) -> None:
         features = devices.get_device_features(wf_ndata,defaults)
         wf_method = 'healthy' if features.get('initial.healthcheck') else 'configure'
         wf_method_cache[wf_node] = wf_method
-      append_to_list(ndata.clab.stages.create,'wait-for',{ 'node': wf_node, 'stage': wf_method })
+      append_to_list(ndata[provider].stages.create,'wait-for',{ 'node': wf_node, 'stage': wf_method })

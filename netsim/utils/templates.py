@@ -184,7 +184,7 @@ def config_template_paths(
       node: Box,
       fname: str,
       topology: Box,
-      provider_path: typing.Optional[str] = None,
+      provider_path: typing.Optional[list] = None,
       jinja_extra_include: bool = False) -> list:
   if fname in node.get('config',[]):                    # Are we dealing with extra-config template?
     path_prefix = list(topology.defaults.paths.custom.dirs)
@@ -200,7 +200,7 @@ def config_template_paths(
     path_suffix = [ node.device ]
     path_prefix = []
     path_prefix += topology.defaults.paths.templates.dirs
-    path_prefix += [ provider_path ] if provider_path else []
+    path_prefix += provider_path or []
     path_prefix += [ str(get_moddir() / 'ansible') ]
 
     if node.get('_daemon',False):
@@ -242,7 +242,7 @@ def find_provider_template(
       node: Box,
       fname: str,
       topology: Box,
-      provider_path: typing.Optional[str] = None) -> typing.Optional[str]:
+      provider_path: typing.Optional[list] = None) -> typing.Optional[str]:
 
   path = config_template_paths(node,fname,topology,provider_path=provider_path)
   if log.debug_active('template'):
@@ -324,7 +324,7 @@ def render_config_template(
       template_id: str,
       template_path: str,
       output_file: str,
-      provider_path: str,
+      provider_path: list,
       topology: Box,
       config_mode: typing.Optional[str] = None,
       script: bool = False) -> bool:
@@ -379,7 +379,7 @@ def create_config_file(
       node_dict: dict,
       topology: Box,
       module: str,
-      provider_path: str,
+      provider_path: list,
       output_path: Path,
       output_file: str,
       config_mode: typing.Optional[str] = None) -> bool:
