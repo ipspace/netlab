@@ -22,6 +22,7 @@ The *multiserver* plugin distributes a single *netlab* topology across multiple 
 
 The plugin runs during `netlab create` on the controller and generates self-contained per-worker directories (e.g. `server-srv1/`, `server-srv2/`) with tailored `clab.yml` files, node configs, and VXLAN scripts ready for deployment on the workers.
 
+(plugin-multiserver-params)=
 ## Configuring Plugin Parameters
 
 The plugin is configured with the **multiserver** topology-level dictionary that has these parameters:

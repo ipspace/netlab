@@ -17,6 +17,7 @@ The *fabric* plugin builds a leaf-and-spine topology and adds the generated grou
 
 The plugin is invoked early in the _netlab_ topology transformation process and adds fabric groups, nodes, and links to the lab topology. Set **fabric.debug** to `True` to view the generated data structures.
 
+(plugin-fabric-params)=
 ## Configuring Fabric Parameters
 
 The plugin is configured with the **fabric** topology-level dictionary that has these parameters:

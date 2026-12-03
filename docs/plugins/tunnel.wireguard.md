@@ -31,6 +31,7 @@ See the [integration test results](https://release.netlab.tools/_html/coverage.t
 * Add `plugin: [ tunnel.wireguard ]` to the lab topology.
 * Create a [point-to-point link](topo-links) between two nodes and set **tunnel.mode** to **wireguard**.
 
+(plugin-tunnel-wireguard-params)=
 ## Specifying Tunnel Parameters
 
 WireGuard tunnels are configured as [links](topo-links) with **tunnel.mode** attribute set to **wireguard**.
