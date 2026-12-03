@@ -96,12 +96,14 @@ LDP is enabled by default on all nodes using the **mpls** configuration module, 
 * BGP-LU, BGP/MPLS L3VPN, and 6PE require the BGP configuration module. 6PE also requires the IPv4 address family within the BGP routing process.
 ```
 
+(mpls-link-params)=
 ## Configurable Link and Interface Parameters
 
 * **mpls.ldp** (boolean) -- enable or disable LDP and MPLS encapsulation on the interface.
 
 LDP is enabled by default on all intra-AS interfaces in the global routing table. To enable LDP on an inter-AS or VRF interface, set the **mpls.ldp** link- or interface parameter to *True*.
 
+(mpls-ldp-params)=
 ## Configurable LDP Parameters
 
 **mpls.ldp** global/node setting could be a boolean (*True*: enable LDP) or a dictionary of parameters:
@@ -111,6 +113,7 @@ LDP is enabled by default on all intra-AS interfaces in the global routing table
 * **explicit_null** (boolean) -- Enable Explicit Null advertisement
 * **advertise** -- list of link roles to advertise (including *loopback* pseudo-role). The default behavior is device-specific.
 
+(mpls-bgp-lu-params)=
 ## Configurable BGP LU Parameters
 
 **mpls.bgp** could be a boolean (*True* to enable all possible BGP LU sessions), or a dictionary of parameters:
@@ -135,6 +138,7 @@ mpls:
     ipv6: [ ibgp ]
 ```
 
+(mpls-vpn-params)=
 ## Configurable BGP/MPLS L3VPN Parameters
 
 **mpls.vpn** could be a boolean (*True* to enable all possible L3VPN address families on IBGP sessions), or a dictionary of parameters:

@@ -42,6 +42,7 @@ The following table describes the per-platform support of individual VXLAN featu
 See [VXLAN Integration Tests Results](https://release.netlab.tools/_html/coverage.vxlan) for more details.
 ```
 
+(vxlan-params)=
 ## Global and Node Parameters
 
 * **vxlan.domain** (node or global) -- Ingress replication domain. Optional, default: **global**. Use this parameter to build several isolated bridging domains within your lab.
