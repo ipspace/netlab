@@ -88,11 +88,12 @@ Empty VRF definition will get [default RD and RT values](default-vrf-values) ass
 ```
 
 
+(vrf-routing-params)=
 ### Additional VRF Parameters
 
 You can also set these parameters to influence routing protocols within a VRF.
 
-* **ospf.active** -- start an OSPF instance within a VRF even when there are no viable OSPF neighbors on VRF interfaces
+* **ospf.active** or **isis.active** -- start an OSPF or IS-IS instance within a VRF even when there are no viable neighbors on VRF interfaces
 * **ospf.area** -- the default OSPF area for the VRF OSPF process (default: node **ospf.area**). It is configured on the VRF loopback interfaces.
 * **bgp.router_id** -- per-VRF BGP router ID. You have to set this parameter if you want to configure inter-VRF EBGP sessions between interfaces of the same device.[^ELB]
 * **ospf.router_id** -- per-VRF OSPF router ID. You can use this parameter for the same reasons as **bgp.router_id** or if you want consistent OSPF router IDs on Cisco IOS.

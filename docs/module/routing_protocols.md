@@ -262,7 +262,7 @@ nodes:
     ospf.import.bgp.policy: i_bgp
 ```
 
-One-way redistribution from RIP to OSPF within a VRF (note the **rip.active** VRF parameter that tells _netlab_ you want to have RIP active within that VRF):
+One-way redistribution from RIP to OSPF within a VRF (note the **ripv2.active** VRF parameter that tells _netlab_ you want to have RIP active within that VRF):
 
 ```
 vrfs:

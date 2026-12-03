@@ -47,6 +47,7 @@ The following table describes IS-IS support by platform. All IS-IS implementatio
 * Use the `netlab show modules -m isis --feature import` command to display the route types that can be imported into IS-IS.
 * See [IS-IS Integration Tests Results](https://release.netlab.tools/_html/coverage.isis) for more details.
 
+(isis-global-params)=
 ## Global Parameters
 
 * **isis.area** -- CLNS area prefix. Router address (NET) is computed from area prefix, 6-byte system ID (using **id** node attribute), and NSAP selector (.00)
@@ -81,6 +82,7 @@ You can specify most node parameters as global values (top-level topology elemen
 The IS-IS configuration module is automatically removed from a node that does not run IS-IS on any non-loopback interface. In that case, _netlab_ generates a warning that can be turned off by setting **‌defaults.isis.warnings.inactive** to **‌False**.
 ```
 
+(isis-link-params)=
 ## Link Parameters
 
 IS-IS is automatically started on all interfaces within an autonomous system (interfaces with no EBGP neighbors; see also [](routing_external)). To disable IS-IS on an intra-AS link or a loopback interface, set the **isis** link/interface parameter to *False* (see also [](routing_disable)).
