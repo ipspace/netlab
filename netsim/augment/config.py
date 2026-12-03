@@ -2,6 +2,7 @@
 # Utility routines to augment configuration files
 #
 
+import copy
 import textwrap
 import typing
 
@@ -35,7 +36,7 @@ def copy_datatypes(
       continue
 
     if child[k] is None and k in parent:
-      child[k] = parent[k]
+      child[k] = copy.deepcopy(parent[k])                             # Copy datatype, don't share it with the parent
 
 def adjust_attributes(
       attr: Box,
@@ -85,10 +86,11 @@ def copy_merge_attributes(attr: Box) -> None:
           f'Source attribute namespace {source_ns} specified for {ns} attribute {attr_name} is not a dictionary',
           log.IncorrectValue,'attributes')
         continue
+      src_def = copy.deepcopy(attr[source_ns][attr_name])             # Copy the source definition (don't share it)
       if 'copy' in attr[ns][attr_name]:                               # Request seems legit, now either...
-        attr[ns][attr_name] = attr[source_ns][attr_name]              # ... copy the attribute
+        attr[ns][attr_name] = src_def                                 # ... copy the attribute
       elif 'merge' in attr[ns][attr_name]:                            # ... or merge the values
-        attr[ns][attr_name] = attr[source_ns][attr_name] + attr[ns][attr_name]
+        attr[ns][attr_name] = src_def + attr[ns][attr_name]
         attr[ns][attr_name].pop('merge',None)                         # ... and remove the merge request
 
 """
