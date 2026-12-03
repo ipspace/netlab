@@ -56,6 +56,7 @@ These platforms support routing protocols in VRFs:
 * The detailed device support matrix for BGP, OSPFv2, and OSPFv3 is in the [VRF Integration Tests Results](https://release.netlab.tools/_html/coverage.vrf). The RIP-in-VRF tests are in the [RIPv2/RIPng Integration Tests Results](https://release.netlab.tools/_html/coverage.ripv2); the IS-IS tests are in the [IS-IS Integration Tests Results](https://release.netlab.tools/_html/coverage.isis)
 ```
 
+(module-vrf-parameters)=
 ## Parameters
 
 The following parameters can be set globally or per node:
