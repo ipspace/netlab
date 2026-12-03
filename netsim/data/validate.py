@@ -844,6 +844,10 @@ def validate_attributes(
       module=module)
     return data
 
+  ns_url = namespace_doc_url(attributes,attr_list)
+  if ns_url:                                            # Namespace documentation URL replaces the inherited one
+    context = context | { '_doc_url': ns_url }
+
   # Part 3 -- validate attributes
   #
   # * Check if all the required attributes are present
@@ -859,12 +863,9 @@ def validate_attributes(
     log.error(
       f'Cannot validate attributes in {data_path} -- that should have been a dictionary, found {type(data).__name__}',
       log.IncorrectType,
-      'validate')
+      'validate',
+      doc_url=context.get('_doc_url',None))
     return
-
-  ns_url = namespace_doc_url(attributes,attr_list)
-  if ns_url:                                            # Namespace documentation URL replaces the inherited one
-    context = context | { '_doc_url': ns_url }
 
   check_required_keys(data,valid,data_path,module,apply_defaults,context)
   check_valid_with(data,valid,data_path,data_name,module,context)
