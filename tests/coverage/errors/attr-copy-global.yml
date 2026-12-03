@@ -1,0 +1,31 @@
+---
+message: |
+  Node attributes using explicit 'copy: global' attribute definitions
+  (from several modules, a plugin, and a custom module attribute) are
+  validated
+
+module: [ vlan, isis, ospf, bfd, gateway, vrf ]
+plugin: [ bonding ]
+
+defaults.device: frr
+defaults.ospf.attributes:
+  global.cnt: { type: int, min_value: 1, max_value: 10, _doc_url: null }
+  node.cnt.copy: global
+
+nodes:
+  r1:
+    vlan.mode: wrong                # Invalid VLAN forwarding mode
+    isis.type: level-3              # Invalid IS-IS router type
+  r2:
+    ospf.process: [ 1 ]             # OSPF process ID must be an integer
+    bfd.min_tx: wrong               # BFD timer must be an integer
+  r3:
+    gateway.vrrp.priority: wrong    # VRRP priority must be an integer
+    vrf.as: wrong                   # VRF AS must be an AS number
+    ospf.cnt: 20                    # Custom attribute copied from global definition
+    bonding.mode: wrong             # Core attribute copied in plugin defaults
+
+links:
+- r1:
+  r2:
+  r3:
