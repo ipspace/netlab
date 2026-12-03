@@ -19,6 +19,7 @@ You cannot combine this plugin with access- or trunk VLANs on the Linux side. [M
 * Add `plugin: [ bonding ]` to the lab topology.
 * Include the **bonding.ifindex** attribute in any links that need to be bonded
 
+(plugin-bonding-attributes)=
 ### Supported attributes
 
 The plugin adds the following attributes defined at global, node or interface level:

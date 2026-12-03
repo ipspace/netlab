@@ -26,6 +26,7 @@ See the integration test results for more details:
 * [BGP sessions test results](https://release.netlab.tools/_html/coverage.bgp.session)
 ```
 
+(bfd-params)=
 ## Parameters
 
 The following parameters can be set globally or per node/link:
