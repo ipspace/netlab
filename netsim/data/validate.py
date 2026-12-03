@@ -120,6 +120,24 @@ def get_valid_attributes(
   return valid
 
 """
+namespace_doc_url: get the documentation URL of the primary attribute namespace, or the
+documentation URL of the first namespace defining the attribute (for example, the link
+namespace for link attributes used on interfaces)
+"""
+def namespace_doc_url(
+      attributes: Box,                                      # Where to get valid attributes from
+      attr_list: typing.List[str],                          # List of valid attributes (example: ['node'] or ['link','interface'])
+      attr: typing.Optional[str] = None                     # Attribute name (default: get the primary namespace URL)
+        ) -> typing.Optional[str]:
+
+  for ns in attr_list if attr else attr_list[:1]:
+    ns_attr = attributes.get(ns,None)
+    if isinstance(ns_attr,Box) and (attr is None or attr in ns_attr):
+      return ns_attr.get('_doc_url',None)
+
+  return None
+
+"""
 validate_module_can_be_false: Check whether module attributes for an object can be 'false'
 """
 def validate_module_can_be_false(
@@ -143,7 +161,8 @@ def check_required_keys(
       attributes: Box,
       path: str,
       module: str,
-      apply_defaults: bool = True) -> bool:
+      apply_defaults: bool = True,
+      context: dict = {}) -> bool:
   result = True
   for k,v in attributes.items():
     if not isinstance(v,Box):
@@ -156,7 +175,8 @@ def check_required_keys(
       log.error(
         f"Mandatory attribute '{path}.{k}' is missing",
         log.MissingValue,
-        module)
+        module,
+        doc_url=v.get('_doc_url',None) or context.get('_doc_url',None))
       result = False
 
   return result
@@ -178,7 +198,8 @@ def validate_dictionary(
       attr_list: list,
       attributes: Box,
       enabled_modules: list,
-      apply_defaults: bool = True) -> bool:
+      apply_defaults: bool = True,
+      context: dict = {}) -> bool:
 
   # Assume everything is OK
   return_value = True
@@ -195,7 +216,7 @@ def validate_dictionary(
                 key=k,
                 path=f'NOATTR:{parent_path}.{k}',
                 module=module,
-                **get_validation_attr(key_type)):
+                **(context | get_validation_attr(key_type))):
         return_value = False
 
   # Option #1: Validate dictionary where every value is another type
@@ -209,7 +230,8 @@ def validate_dictionary(
           category=log.IncorrectAttr,
           module=module,
           hint=subtype.get('_err_hint',None),
-          more_hints=subtype.get('_err_msg',None))
+          more_hints=subtype.get('_err_msg',None),
+          doc_url=context.get('_doc_url',None))
         OK = False
       elif isinstance(data_type._subtype,str) and data_type._subtype in attributes:
         OK = validate_attributes(                 # User defined data type, do full recursive validation including namespaces and modules
@@ -222,7 +244,8 @@ def validate_dictionary(
           module=module,
           module_source=module_source,
           attributes=attributes,
-          apply_defaults=apply_defaults)
+          apply_defaults=apply_defaults,
+          context=context)
       else:                                       # Simple type that is validated with a must_be_something function
         OK = validate_item(                       # ... call the simpler item validation routine
           parent=data,
@@ -236,7 +259,8 @@ def validate_dictionary(
           attr_list=attr_list,
           attributes=attributes,
           enabled_modules=enabled_modules,
-          apply_defaults=apply_defaults)
+          apply_defaults=apply_defaults,
+          context=context)
 
       if OK is False:                             # Aggregate return results into a single boolean value
         return_value = False
@@ -264,7 +288,8 @@ def validate_dictionary(
         category=log.IncorrectAttr,
         module=module,
         hint=key_type.get('_err_hint',None) if is_error else None,
-        more_hints=key_type.get('_err_msg',None) if is_error else None)
+        more_hints=key_type.get('_err_msg',None) if is_error else None,
+        doc_url=context.get('_doc_url',None))
       return_value = False
     else:                                         # For valid elements, validate them
       validate_item(
@@ -279,9 +304,11 @@ def validate_dictionary(
         attr_list=attr_list,
         attributes=attributes,
         enabled_modules=enabled_modules,
-        apply_defaults=apply_defaults)
+        apply_defaults=apply_defaults,
+        context=context)
 
-  return_value = return_value and check_required_keys(data,data_type._keys,parent_path,module,apply_defaults)
+  return_value = return_value and \
+                 check_required_keys(data,data_type._keys,parent_path,module,apply_defaults,context)
   return return_value                             # Return final status
 
 """
@@ -301,7 +328,8 @@ def validate_list(
       attr_list: list,
       attributes: Box,
       enabled_modules: list,
-      apply_defaults: bool = True) -> bool:
+      apply_defaults: bool = True,
+      context: dict = {}) -> bool:
 
   # Assume everything is OK
   return_value = True
@@ -324,7 +352,8 @@ def validate_list(
         module=module,
         module_source=module_source,
         attributes=attributes,
-        apply_defaults=apply_defaults)
+        apply_defaults=apply_defaults,
+        context=context)
     else:                                       # Simple type that is validated with a must_be_something function
       OK = validate_item(                       # ... call the simpler item validation routine
         parent=None,
@@ -338,7 +367,8 @@ def validate_list(
         attr_list=attr_list,
         attributes=attributes,
         enabled_modules=enabled_modules,
-        apply_defaults=apply_defaults)
+        apply_defaults=apply_defaults,
+        context=context)
 
       if OK is False:                             # Aggregate return results into a single boolean value
         return_value = False
@@ -463,7 +493,8 @@ def check_valid_with(
       data_type: Box,
       path: str,
       data_name: str,
-      module: str) -> None:
+      module: str,
+      context: dict = {}) -> None:
 
   if log.debug_active('validate'):
     print(f'check_valid_with {path} {data} against {data_name} {data_type}')
@@ -490,7 +521,8 @@ def check_valid_with(
       log.error(
         f'Attribute(s) {",".join(inv_list)} cannot be used with attribute {attr} in {path}',
         category=log.IncorrectAttr,
-        module=module)
+        module=module,
+        doc_url=_keys[attr].get('_doc_url',None) or context.get('_doc_url',None))
       report_list = report_list + inv_list
 
   # Check 'invalid with' restrictions
@@ -514,12 +546,14 @@ def check_valid_with(
         log.error(
           f"Attribute '{attr}' cannot be used together with '{inv_attr}' in {path}",
           category=log.IncorrectAttr,
-          module=module)
+          module=module,
+          doc_url=_keys[attr].get('_doc_url',None) or context.get('_doc_url',None))
       elif data[inv_attr] in inv_values if isinstance(inv_values,list) else data[inv_attr] == inv_values:
         log.error(
           f"Attribute '{attr}' cannot be used together with '{inv_attr}' set to '{data[inv_attr]}' in {path}",
           category=log.IncorrectAttr,
-          module=module)
+          module=module,
+          doc_url=_keys[attr].get('_doc_url',None) or context.get('_doc_url',None))
 
 def transform_value_to_dict(data: typing.Any, mapping: typing.Any) -> typing.Any:
   """
@@ -538,7 +572,7 @@ def transform_value_to_dict(data: typing.Any, mapping: typing.Any) -> typing.Any
   except Exception:
     return result                                 # If the f-string result doesn't parse, return it as string
 
-PASS_ATTRIBUTES: typing.Final[list] = ['_hint','_help']
+PASS_ATTRIBUTES: typing.Final[list] = ['_hint','_help','_doc_url']
 
 def get_validation_attr(data_type: typing.Union[dict,Box]) -> dict:
   """
@@ -571,7 +605,8 @@ def validate_item(
       attr_list: list,
       attributes: Box,
       enabled_modules: list,
-      apply_defaults: bool = True) -> typing.Any:
+      apply_defaults: bool = True,
+      context: dict = {}) -> typing.Any:
   """
   validate_item -- validate a single item from an object:
 
@@ -582,6 +617,10 @@ def validate_item(
   To make matters worse, we cannot pass the item-to-validate directly into the function
   but have to invoke it with parent dictionary and key, so we can forward these elements
   to "must_be_something" routines.
+
+  The validation context (currently the documentation URL in _doc_url) is inherited from
+  the parent attribute or the attribute namespace and passed to the "must_be_something"
+  routines and the recursive validation of dictionary keys, values, and list elements.
   """
 
   global _bi,_tv,subtype_validation,PASS_ATTRIBUTES
@@ -591,6 +630,8 @@ def validate_item(
     return True                                                       # ==> anything goes
 
   data_type = transform_validation_shortcuts(data_type)
+  if '_doc_url' in data_type:                                         # Data type documentation URL replaces the inherited one
+    context = context | { '_doc_url': data_type._doc_url }
 
   if log.debug_active('validate'):
     print(f'validate_item {parent_path}.{key} as {data_type}')
@@ -608,7 +649,8 @@ def validate_item(
           f"Attribute '{key}' used in {parent_path} requires module {m} "+\
           f"which is not enabled in {module_source.replace('(R)','')}",
           log.IncorrectAttr,
-          module)
+          module,
+          doc_url=context.get('_doc_url',None))
         
     if rq_fail:                                                       # Attribute failed a dependency test, get out of here
       return False
@@ -642,7 +684,8 @@ def validate_item(
         f"Cannot transform value of attribute '{parent_path}.{key}' into a dictionary",
         more_data=[str(ex)],
         category=log.IncorrectValue,
-        module=module)
+        module=module,
+        doc_url=context.get('_doc_url',None))
       return False
 
     data = parent[key]
@@ -671,14 +714,15 @@ def validate_item(
                     attr_list=attr_list,
                     attributes=attributes,
                     enabled_modules=enabled_modules,
-                    apply_defaults=apply_defaults):
+                    apply_defaults=apply_defaults,
+                    context=context):
             return False
         return value or True                                          # Return rewritten value or True
       elif alt_result.get('_alt_types',[]):                           # ... alt type check failed, copy expected types
         alt_context['_alt_types'] = alt_result['_alt_types']
 
   # Copy data type into validation attributes, skipping validation attributes and data type name
-  validation_attr = get_validation_attr(data_type)
+  validation_attr = context | get_validation_attr(data_type)
   if '_alt_types' in alt_context:
     validation_attr['_alt_types'] = alt_context['_alt_types']
 
@@ -714,7 +758,8 @@ def validate_item(
       data_type=data_type,
       path=parent_path if parent is None else f'{parent_path}.{key}',
       data_name=data_name,
-      module=module)
+      module=module,
+      context=context)
 
   if dt_name in subtype_validation:
     return subtype_validation[dt_name](
@@ -728,7 +773,8 @@ def validate_item(
               attr_list=attr_list,
               attributes=attributes,
               enabled_modules=enabled_modules,
-              apply_defaults=apply_defaults)
+              apply_defaults=apply_defaults,
+              context=context)
 
   return OK
 
@@ -753,7 +799,8 @@ def validate_attributes(
       attributes: typing.Optional[Box] = None,          # Where to get valid attributes from
       extra_attributes: typing.Optional[Box] = None,    # Dynamic attributes (needed to validate provider and tool settings)
       ignored: typing.Optional[list] = ['_'],           # Ignored prefixes
-      apply_defaults: bool = True                       # Materialize schema _default values
+      apply_defaults: bool = True,                      # Materialize schema _default values
+      context: dict = {}                                # Inherited validation context (_doc_url)
         ) -> typing.Any: 
 
   #
@@ -797,6 +844,10 @@ def validate_attributes(
       module=module)
     return data
 
+  ns_url = namespace_doc_url(attributes,attr_list)
+  if ns_url:                                            # Namespace documentation URL replaces the inherited one
+    context = context | { '_doc_url': ns_url }
+
   # Part 3 -- validate attributes
   #
   # * Check if all the required attributes are present
@@ -812,17 +863,19 @@ def validate_attributes(
     log.error(
       f'Cannot validate attributes in {data_path} -- that should have been a dictionary, found {type(data).__name__}',
       log.IncorrectType,
-      'validate')
+      'validate',
+      doc_url=context.get('_doc_url',None))
     return
 
-  check_required_keys(data,valid,data_path,module,apply_defaults)
-  check_valid_with(data,valid,data_path,data_name,module)
+  check_required_keys(data,valid,data_path,module,apply_defaults,context)
+  check_valid_with(data,valid,data_path,data_name,module,context)
   for k in list(data.keys()):
     if any(k.startswith(i) for i in ignored):           # Skip internal attributes
       continue
 
     if k in valid:                                      # Is this a valid attribute?
-      # Now validate the value of the attribute
+      # Now validate the value of the attribute (using the URL of the namespace defining it)
+      a_url = namespace_doc_url(attributes,attr_list,k)
       validate_item(
         parent=data,
         key=k,
@@ -835,7 +888,8 @@ def validate_attributes(
         topology=topology,
         attr_list=attr_list,
         attributes=attributes,
-        apply_defaults=apply_defaults)
+        apply_defaults=apply_defaults,
+        context=context | { '_doc_url': a_url } if a_url else context)
       continue
 
     # The attribute is not valid for the base data type, but maybe...
@@ -856,7 +910,7 @@ def validate_attributes(
         module_source=f'{module_source}(R)',            # ... but don't consider other modules during module attribute check
         module=k,                                       # Error message generated by the module
         attributes=topology.defaults[k].attributes,     # Use module attributes
-        apply_defaults=apply_defaults)
+        apply_defaults=apply_defaults)                  # ... and don't inherit the documentation URL
 
       if data[k] is None:                               # If we're trying to validate module value None...
         data[k] = fixed_data                            # ... replace it with whatever recursive call returned (might be a dict)
@@ -864,17 +918,20 @@ def validate_attributes(
       continue
 
     if k in list_of_modules and not '(R)' in module_source:
+      m_attr = topology.defaults[k].attributes.get(attr_list[0],None)
       log.error(
         f"{data_path} uses an attribute from module {k} which is not enabled in {module_source}",
         log.IncorrectAttr,
-        module)
+        module,
+        doc_url=m_attr.get('_doc_url',None) if isinstance(m_attr,Box) else None)
       continue
 
     log.error(
       text=f"Invalid {data_name} attribute '{k}' found in {data_path}",
       more_hints=[ attr_help(module,data_name) ],
       category=log.IncorrectAttr,
-      module=module)
+      module=module,
+      doc_url=context.get('_doc_url',None))
 
 """
 init_validation: initial global variables from current topology
