@@ -22,7 +22,7 @@ Group, node, link, interface, VLAN, and VRF attributes are augmented with module
 * Link module attributes are copied to interface attributes unless the module is mentioned in the **link_module_no_propagate** list
 * Pool attributes are copied to prefixes unless they are mentioned in the **pool_no_copy** list
 * Node attributes mentioned in the **node_copy** list are copied into node's interfaces
-* Global module attributes are copied into node attributes unless they're listed in a module **no_propagate** list
+* Global module attribute values are copied into node attributes unless they're listed in a module **no_propagate** list (that list does not affect [attribute definitions](dev-valid-copy))
 * Individual modules could use additional values in the **attributes** dictionary. For example, the VLAN module uses the **vlan_no_propagate** list to control which VLAN attributes are not copied into links or SVI interfaces.
 
 ## Specifying Valid Attributes
@@ -47,9 +47,8 @@ gateway:
         priority: int
         preempt: bool
     node:
-      protocol:
-      anycast:
-      vrrp:
+      anycast.copy: global
+      vrrp.copy: global
     link:
       id: int
       ipv4: { type: ipv4, use: interface }
@@ -68,3 +67,10 @@ The dictionary-based approach allows in-depth validation of nested attributes, w
 * Another dictionary without the **type** key (use for nested attributes)
 * A string specifying the desired data type.
 * A dictionary specifying the data type in **type** key, and containing additional parameters described in [](dev-valid-data-types).
+
+(dev-valid-copy)=
+## Copying Attribute Definitions
+
+Use the **copy** or **merge** keyword to reuse an attribute definition from another namespace in the same **attributes** dictionary. **copy** replaces the attribute definition with the source definition, while **merge** merges the source definition with the other keys of the attribute definition (the local keys take precedence). For example, `vrrp.copy: global` in the **node** namespace tells _netlab_ to use the global definition of the **vrrp** attribute.
+
+An attribute with no value (*None*) is a valid attribute that is not validated. _netlab_ does not copy the global definition into a node attribute with no value; you must use an explicit **copy** request.

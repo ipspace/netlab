@@ -11,53 +11,6 @@ from box import Box, BoxList
 from ..utils import files as _files
 from ..utils import log
 
-"""
-Augment module attributes
-
-* Copy data types from global to nodes (unless no_propagate is set)
-* Copy data types from links to interfaces
-* Copy data types from node to interfaces if an attribute is in the node_copy list
-"""
-
-def copy_datatypes(
-      parent: typing.Optional[Box],                                   # Parent attributes (example: global)
-      child: typing.Optional[Box],                                    # Child attributes (example: node)
-      copy_list: list = [],                                           # Only copy these attributes (example: node_copy)
-      skip_list: list = []) -> None:                                  # Skip these attributes (example: module.no_propagate)
-
-  if not isinstance(child,Box) or not isinstance(parent,Box):         # Datatype propagation works only for box-to-box case
-    return
-
-  for k in child.keys():
-    if copy_list and not k in copy_list:                              # If we have a copy list and the attribute is not in it, skip it
-      continue
-
-    if skip_list and k in skip_list:                                  # If we have a skip list and the attribute is in it, skip it
-      continue
-
-    if child[k] is None and k in parent:
-      child[k] = copy.deepcopy(parent[k])                             # Copy datatype, don't share it with the parent
-
-def adjust_attributes(
-      attr: Box,
-      global_no_propagate: list = [],
-      link_no_propagate: list = [],
-      node_copy: list = []) -> None:
-
-  copy_datatypes(                                                     # Copy global datatypes to node datatyps
-    parent=attr.get('global',None),
-    child=attr.get('node',None),
-    skip_list=global_no_propagate)
-  copy_datatypes(                                                     # Copy link datatypes to interface datatypes
-    parent=attr.get('link',None),
-    child=attr.get('interface',None),
-    skip_list=link_no_propagate)
-  if node_copy:                                                       # Copy node datatypes to interface datatypes
-    copy_datatypes(                                                   # ... if the node_copy list is defined
-      parent=attr.get('node',None),
-      child=attr.get('interface',None),
-      copy_list=node_copy)
-
 '''
 copy_merge_attributes: Copy or merge attribute definitions between various attribute namespaces
 
@@ -88,8 +41,26 @@ def copy_merge_attributes(attr: Box) -> None:
         continue
       src_def = copy.deepcopy(attr[source_ns][attr_name])             # Copy the source definition (don't share it)
       if 'copy' in attr[ns][attr_name]:                               # Request seems legit, now either...
+        if len(attr[ns][attr_name]) > 1:                              # Copy would lose the other keys, report an error
+          extra = ", ".join(k for k in attr[ns][attr_name] if k != 'copy')
+          log.error(
+            f'The definition of {ns} attribute {attr_name} contains a copy request and other keys ({extra})',
+            more_hints=[ 'Use a merge request to add parameters to the copied attribute definition' ],
+            category=log.IncorrectValue,
+            module='attributes',
+            doc_url='dev/validation/#dev-valid-copy')
+          continue
         attr[ns][attr_name] = src_def                                 # ... copy the attribute
       elif 'merge' in attr[ns][attr_name]:                            # ... or merge the values
+        if not isinstance(src_def,Box):                               # Can merge only dictionaries
+          log.error(
+            f'Cannot merge {source_ns} attribute {attr_name} into {ns} attribute {attr_name}:'+\
+            f' the source definition is a {type(src_def).__name__}, not a dictionary',
+            more_hints=[ 'Use a dictionary (for example, { type: str }) to define the source attribute' ],
+            category=log.IncorrectValue,
+            module='attributes',
+            doc_url='dev/validation/#dev-valid-copy')
+          continue
         attr[ns][attr_name] = src_def + attr[ns][attr_name]
         attr[ns][attr_name].pop('merge',None)                         # ... and remove the merge request
 
@@ -126,6 +97,9 @@ def copy_merge_device_features(
 process_copy_requests: process 'copy attribute' requests from a late defaults data structure
 '''
 def process_copy_requests(defaults: Box) -> None:
+  if 'attributes' in defaults:                                        # Process copy/merge requests in core attributes
+    copy_merge_attributes(defaults.attributes)
+
   for def_name,def_data in defaults.items():                          # Iterate over default values
     if not isinstance(def_data,Box):                                  # Value not a dictionary => nothing to do
       continue
@@ -142,11 +116,6 @@ def attributes(topology: Box) -> None:
     if not isinstance(moddata,Box) or not 'attributes' in moddata:    # Skip everything that does not have attributes
       continue
     copy_merge_attributes(moddata.attributes)
-    adjust_attributes(
-      attr=moddata.attributes,
-      global_no_propagate=moddata.get('no_propagate',[]),
-      link_no_propagate=moddata.attributes.get('link_no_propagate',[]),
-      node_copy=moddata.attributes.get('node_copy',[]))
 
 '''
 paths: adjust system paths, replacing package: and topology: prefixes

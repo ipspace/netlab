@@ -93,8 +93,7 @@ bgp:
         true_value: 1
 
     node:
-      gtsm:
-        copy: global
+      gtsm.copy: global
 ```
 
 ### Merging Device Features
