@@ -1,3 +1,4 @@
+import copy
 import typing
 
 from box import Box
@@ -46,7 +47,7 @@ def copy_routing_attributes(topology: Box) -> None:
   for ns in ('node','link','interface'):                    # Iterate over interesting namespaces
     for kw in ctrl_set.get(ns,[]):                          # ... and copy select routing policy attributes
       if kw in src_attr:                                    # ... assuming they exist
-        dst_attr[ns][kw] = src_attr[kw]                     # ... into the target namespace of BGP attributes
+        dst_attr[ns][kw] = copy.deepcopy(src_attr[kw])      # ... into the target namespace of BGP attributes
 
 """
 copy_device_features: copy device routing policy SET features to BGP features to the plugin to check
