@@ -43,6 +43,7 @@ SR-MPLS is implemented on the following platforms:
 
 * Juniper vMX and vSRX are not tested
 
+(sr-mpls-global-params)=
 ## Global Parameters
 
 You can use IS-IS or OSPFv2 as the IGP with SR-MPLS. Specify the lab-wide SR-MPLS protocol(s) with the **sr.protocol** global parameter. The default value is **isis**, valid values are **isis** and **ospfv2**. You can also specify a list of IGP protocols to support more complex scenarios[^MPU].
@@ -60,6 +61,7 @@ You can also control which address families participate in SR-MPLS with the glob
 * **sr.af.ipv4** (boolean) -- Enable or disable SR-MPLS for IPv4
 * **sr.af.ipv6** (boolean) -- Enable or disable SR-MPLS for IPv6
 
+(sr-mpls-srgb)=
 ## Device Parameters
 
 Some devices have a configurable Segment Routing Global Block (SRGB). The SRGB can be configured with these device- or node attributes:
@@ -75,6 +77,7 @@ You can set these parameters as node attributes or change device [defaults](topo
 defaults.devices.srsim.sr.srgb.start: 200000
 ```
 
+(sr-mpls-node-params)=
 ## Node Parameters
 
 The SR-MPLS-enabled nodes inherit the **sr.protocol** settings from the lab topology. You can overwrite that setting with the node **sr.protocol** attribute.

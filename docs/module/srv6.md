@@ -44,6 +44,7 @@ The following table describes the per-platform support of SRv6 features:
 
 [^L3V]: Using SRv6 next hops for L3VPN routes. VPNv4 and VPNv6 address families are enabled on IPv6 IBGP sessions.
 
+(srv6-global-parameters)=
 ## Configurable Global and Node Parameters
 
 * **addressing.srv6_locator** -- global address pool[^poolname] for allocation of SRv6 locator prefixes, the default prefix is defined in `topology.defaults.srv6.locator_pool` (5F00::/16, the IANA reserved range defined by [RFC9602](https://datatracker.ietf.org/doc/rfc9602/)
