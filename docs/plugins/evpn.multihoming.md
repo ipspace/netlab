@@ -44,6 +44,7 @@ It is also possible to manually define ESI values for your *Ethernet Segments*. 
 
 **NOTE**: EVPN Multihoming, for ESI-LAG, requires that all LAG interfaces belonging to the same *ethernet segment* share the same (unique) LACP System ID. This can be achieved using the `lag.lacp_system_id` attribute - which can accept a "real" mac address value or an integer (*1-65535*) value: in that case it will generate a mac value in the format `02:xx:yy:xx:yy:00` (i.e., `1` will become `02:00:01:00:01:00`).
 
+(evpn-multihoming-attributes)=
 ### Supported attributes
 
 The plugin adds the following attributes defined at topology level:
