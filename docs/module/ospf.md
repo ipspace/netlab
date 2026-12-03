@@ -135,6 +135,7 @@ VRF OSPF instances are implemented on these devices:
 
 You can specify most node parameters as global values (top-level topology elements) or within individual nodes (see [example](#example) for details).
 
+(ospf-vrf-parameters)=
 ## VRF Parameters
 
 * You can use most OSPF node parameters (for example, **area**, **digest**, **gr**, **password**, or **timers**) in VRF definitions to change the VRF OSPF instance configuration.
