@@ -55,12 +55,14 @@ MSTP/RSTP ports fall back to regular STP upon receiving a plain STP BPDU.
 * You cannot enable STP on a layer-3 interface.
 ```
 
+(module-stp-node-params)=
 ## Node Parameters (global or per VLAN)
 
 * **stp.protocol** (one of `stp`, `mstp`, `rstp` or `pvrst`) -- STP flavor for this node (overrides global setting)
 * **stp.priority** (int 0..61440 in increments of 4096) -- STP priority for root election, by default, all nodes have equal priority 32656.  In case of equal priority, the bridge with the lowest MAC address becomes root; note that MAC addresses are assigned randomly in Netlab
 * **stp.port_type** (one of `normal`, `edge`, `network` or `auto`) -- STP port type for all interfaces connected to this node
 
+(module-stp-intf-params)=
 ## Interface Parameters
 
 * **stp.port_priority** (int 0..15) -- STP port priority for selecting between multiple ports; ports are blocked based on priority (lower value = higher priority). The priority is sent over the wire (4 bits) as the most significant part of the port ID; it is used by the node *receiving* it (!) to decide which port(s) to unblock. Note that on many platforms, the value that ends up in the configuration is a multiple (x16) of this attribute

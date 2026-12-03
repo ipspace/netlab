@@ -42,6 +42,10 @@ The following parameters can be set on individual links:
 * **lag.ifindex**: Optional parameter that controls the naming of the LAG (bonding, port-channel) interface.
 * **lag.mlag**: Optional dictionary with peer link parameters; see [below](lag-mlag)
 
+The following parameter can be set on individual interfaces:
+
+* **lag.lacp_system_id**: LACP system ID (a MAC address or an integer between 1 and 65535). Used with [EVPN multihoming](plugin-evpn-multihoming) when the LAG interfaces of several devices have to use the same LACP system ID.
+
 This configuration module creates a virtual link with the link type set to **lag** between the **lag.members** and appends the links described in the **lag.members** list to the topology **links** list.
 
 ## Example

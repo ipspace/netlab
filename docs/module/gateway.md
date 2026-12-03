@@ -70,6 +70,7 @@ The *gateway* configuration module supports IPv4 anycast gateways, which use MAC
 * Arista EOS uses the same shared MAC address on all interfaces. Do not set the link-level **gateway.anycast.mac** parameter in topologies using Arista EOS.
 * Arista vEOS cannot use VRRP MAC address as a shared MAC address (default recommended by Cumulus Linux)
 
+(gateway-anycast-params)=
 ### Anycast Parameters
 
 Anycast implementation of shared first-hop IPv4 address supports these parameters that can be specified globally or on individual links or interfaces.
@@ -93,6 +94,7 @@ More complex topologies, such as multiple VRRPv3 instances *on the same subnet*,
 
 [^VDM]: That would require a completely different data model. You'll have to use custom configuration templates to implement something along those lines.
 
+(gateway-vrrp-params)=
 ### VRRP Parameters
 
 *netlab* supports these VRRP parameters that can be specified globally or on individual nodes, links, or interfaces.
