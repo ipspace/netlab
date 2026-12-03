@@ -48,6 +48,7 @@ def copy_routing_attributes(topology: Box) -> None:
     for kw in ctrl_set.get(ns,[]):                          # ... and copy select routing policy attributes
       if kw in src_attr:                                    # ... assuming they exist
         dst_attr[ns][kw] = copy.deepcopy(src_attr[kw])      # ... into the target namespace of BGP attributes
+        dst_attr[ns][kw]._doc_url = 'plugins/bgp.policy/#plugin-bgp-policy-attributes'
 
 """
 copy_device_features: copy device routing policy SET features to BGP features to the plugin to check
