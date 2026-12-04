@@ -1,1 +1,77 @@
-{% include 'vjunos-switch.j2' %}
+{# VLAN-based MAC-VRF bridge domains. #}
+{% if vlans is defined and vxlan is defined %}
+routing-instances {
+{%   for vname,vdata in vlans.items() if vdata.evpn.evi is defined and vdata.evpn.bundle is not defined %}
+  vlan_{{ vname }} {
+    bridge-domains {
+      {{ vname }} {
+        vlan-id {{ vdata.id }};
+{%     for ifdata in interfaces if ifdata.type == 'vlan_member' and ifdata.vlan.access|default('') == vname %}
+        interface {{ ifdata.ifname }};
+{%     endfor %}
+        vxlan {
+          vni {{ vdata.vni }};
+        }
+      }
+    }
+  }
+{%   endfor %}
+}
+{% endif %}
+
+{# Enable EVPN signaling on the BGP neighbors selected by netlab. #}
+protocols {
+  bgp {
+{% for af in ['ipv4'] if bgp[af] is defined and loopback[af] is defined %}
+    group ibgp-peers-{{ af }} {
+{%   for neighbor in bgp.neighbors if neighbor[af] is defined and neighbor.type == 'ibgp' and neighbor.evpn|default(false) %}
+      neighbor {{ neighbor[af] }} {
+        delete: shutdown;
+        family evpn {
+          signaling;
+        }
+      }
+{%   endfor %}
+    }
+{% endfor %}
+    group ebgp-peers {
+{% for neighbor in bgp.neighbors if neighbor.type == 'ebgp' and neighbor.evpn|default(false) %}
+{%   set peer = neighbor.ipv4 if neighbor.ipv4 is string else neighbor.local_if|default(neighbor.ipv6) %}
+      neighbor {{ peer }} {
+        delete: shutdown;
+        accept-remote-nexthop;
+        multihop no-nexthop-change;
+        family evpn {
+          signaling;
+        }
+      }
+{% endfor %}
+    }
+  }
+}
+
+{# VLAN-based MAC-VRF control-plane data. #}
+{% if vlans is defined and vxlan is defined and not evpn._cp_only|default(False) %}
+routing-instances {
+{% for vname,vdata in vlans.items() if vdata.evpn.evi is defined and vdata.evpn.bundle is not defined %}
+  vlan_{{ vname }} {
+    instance-type mac-vrf;
+    service-type vlan-based;
+    vtep-source-interface {{ vxlan.vtep_interface }};
+    route-distinguisher {{ vdata.evpn.rd }};
+{%   if vdata.evpn.import|default([])|length == 1 %}
+    vrf-target import target:{{ vdata.evpn.import[0] }};
+{%   endif %}
+{%   if vdata.evpn.export|default([])|length == 1 %}
+    vrf-target export target:{{ vdata.evpn.export[0] }};
+{%   endif %}
+    protocols {
+      evpn {
+        encapsulation vxlan;
+        default-gateway no-gateway-community;
+      }
+    }
+  }
+{% endfor %}
+}
+{% endif %}

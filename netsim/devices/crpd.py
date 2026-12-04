@@ -34,6 +34,24 @@ def check_vrrp_subinterfaces(node: Box) -> None:
       doc_url='caveats/#caveats-crpd')
 
 
+def check_evpn_untagged_interfaces(node: Box) -> None:
+  evpn_vlans = set(node.get('evpn.vlans',[]))
+  for intf in node.get('interfaces',[]):
+    vlan_names = [
+      intf.get('vlan.access',None),
+      intf.get('vlan.native',None)
+    ]
+    if not evpn_vlans.intersection(v for v in vlan_names if v):
+      continue
+    if intf.get('type') == 'vlan_member':
+      continue
+    report_quirk(
+      text=f'cRPD EVPN requires tagged VLAN members; untagged VLAN traffic is unsupported '
+           f'(node {node.name} interface {intf.ifname})',
+      node=node,
+      category=log.IncorrectValue)
+
+
 def check_irb_mtu(node: Box) -> None:
   interfaces = node.get('interfaces',[])
   bridged_parents = {
@@ -88,3 +106,4 @@ class CRPD(_Quirks):
     vpnv6_data_plane(node)
     check_irb_mtu(node)
     check_vrrp_subinterfaces(node)
+    check_evpn_untagged_interfaces(node)
