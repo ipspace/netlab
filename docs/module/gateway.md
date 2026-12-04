@@ -39,6 +39,8 @@ The module supports the following global parameters:
 
 The Gateway configuration module is enabled on all links that have the **gateway** attribute set to *True* or to a dictionary of valid parameters. You can change most global parameters on a per-link basis.
 
+Use **gateway: False** to turn off the Gateway configuration module on a link. Setting **gateway.protocol** or **gateway.id** to *False* does not turn off the first-hop gateway; it results in an error.
+
 (gateway-intf)=
 ## Interface Parameters
 
