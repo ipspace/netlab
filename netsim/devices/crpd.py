@@ -35,6 +35,8 @@ def check_vrrp_subinterfaces(node: Box) -> None:
 
 
 def check_evpn_untagged_interfaces(node: Box) -> None:
+  if node.get('evpn.transport') == 'mpls':
+    return
   evpn_vlans = set(node.get('evpn.vlans',[]))
   for intf in node.get('interfaces',[]):
     vlan_names = [
@@ -49,7 +51,34 @@ def check_evpn_untagged_interfaces(node: Box) -> None:
       text=f'cRPD EVPN requires tagged VLAN members; untagged VLAN traffic is unsupported '
            f'(node {node.name} interface {intf.ifname})',
       node=node,
-      category=log.IncorrectValue)
+      category=log.IncorrectValue,
+      quirk='evpn_untagged',
+      doc_url='caveats/#caveats-crpd')
+
+
+def check_ipv6_vxlan(node: Box, topology: Box) -> None:
+  if not topology.get('vxlan.use_v6_vtep',False):
+    return
+  if 'vxlan' not in node.get('module',[]):
+    return
+  report_quirk(
+    text=f'cRPD does not support VXLAN over IPv6 VTEPs (node {node.name})',
+    node=node,
+    category=log.IncorrectValue,
+    doc_url='caveats/#caveats-crpd')
+
+
+def check_mpls_l2_evpn(node: Box) -> None:
+  if node.get('evpn.transport') != 'mpls':
+    return
+  if not node.get('evpn.vlans',[]):
+    return
+  report_quirk(
+    text=f'cRPD supports EVPN/MPLS for IP-VRF type-5 routes, not MAC-VRF L2 services '
+         f'(node {node.name})',
+    node=node,
+    category=log.IncorrectValue,
+    doc_url='caveats/#caveats-crpd')
 
 
 def check_irb_mtu(node: Box) -> None:
@@ -103,7 +132,10 @@ class CRPD(_Quirks):
     junos.community_set_quirk(node,topology)
     junos.default_originate_check(node,topology)
     junos.build_bgp_import_export_policy_chain(node,topology)
+    junos.macvrf_unique_rd_for_vlan_bundle(node,topology)
     vpnv6_data_plane(node)
     check_irb_mtu(node)
     check_vrrp_subinterfaces(node)
     check_evpn_untagged_interfaces(node)
+    check_ipv6_vxlan(node,topology)
+    check_mpls_l2_evpn(node)

@@ -622,7 +622,8 @@ Implementation limitations in import/export route filters (reported as errors th
 * VRRPv3 for IPv4 implementation uses the [checksum calculation that is incompatible with most other VRRP implementations](https://blog.ipspace.net/2025/01/sturgeon-law-vrrp-edition/). The `checksum-without-pseudoheader` configuration command does not seem to be available.
 * VRRP on IRB or routed VLAN subinterfaces does not work correctly: cRPD binds VRRP to the parent interface instead of the logical interface. Netlab rejects these configurations.
 * EVPN MAC-VRF bridge domains require tagged `vlan-bridge` logical interfaces. Untagged access and native VLAN members can be committed with `flexible-vlan-tagging` and `unit 0 family bridge`, but cRPD does not advertise locally learned MAC addresses over EVPN. Netlab rejects untagged members in EVPN-enabled VLANs.
-* Anycast gateway is unsupported
+* VXLAN over IPv6 VTEPs does not create a working cRPD VXLAN dataplane. IPv6 BGP/EVPN signaling remains available for control-plane-only nodes such as route reflectors.
+* EVPN/MPLS is supported for IP-VRF type-5 routes and L3VPN forwarding. EVPN/MPLS MAC-VRF Layer-2 services are rejected.
 
 (caveats-csrx)=
 ## Juniper cSRX
