@@ -357,7 +357,9 @@ def build_vrf_interface_list(
       continue
     if not 'active' in node.vrfs[l.vrf][proto]:                       # Assume there are no IGP neighbors in this VRF
       node.vrfs[l.vrf][proto].active = False
-    node.vrfs[l.vrf][proto] = node[proto] + node.vrfs[l.vrf][proto]   # Add node IGP parameters to VRF IGP parameters
+    n_data = data.get_box(node[proto])                                # Get a copy of node IGP parameters
+    n_data.pop('import',None)                                         # ... without imports (they apply only to global RT)
+    node.vrfs[l.vrf][proto] = n_data + node.vrfs[l.vrf][proto]        # Add node IGP parameters to VRF IGP parameters
     data.append_to_list(
       node.vrfs[l.vrf][proto],
       list_name='interfaces',
