@@ -2,11 +2,13 @@
 The plugin goes through the '_adjust' list, checks whether the 'features'
 are supported on the specified 'nodes' and if not:
 
-* Removes everything listed in the 'remove' list
+* Removes everything listed in the 'remove' list. The last component of a
+  dotted key can contain shell-style wildcards (for example, 'validate.vrf_*')
 * Replaces everything listed in the 'replace' list (key/value pairs)
 * Adds a 'warning'
 """
 
+import fnmatch
 import typing
 
 from box import Box
@@ -133,6 +135,15 @@ def adjust_topology(a_entry: Box, topology: Box) -> None:
             log.print_verbose(f'Removing {kw}.{pool_name}.{pfx}')
 
   for rm_item in get_a_list(a_entry,'remove'):
+    if '*' in rm_item or '?' in rm_item:            # Wildcard in the last component of the key?
+      (parent,_,pattern) = rm_item.rpartition('.')
+      p_data = topology.get(parent,None) if parent else topology
+      if isinstance(p_data,Box):
+        for k in [ k for k in p_data if fnmatch.fnmatchcase(k,pattern) ]:
+          log.print_verbose(f'Removing {parent}.{k}' if parent else f'Removing {k}')
+          p_data.pop(k,None)
+      continue
+
     log.print_verbose(f'Removing {rm_item}')
     if ":" not in rm_item:
       topology.pop(rm_item,None)
