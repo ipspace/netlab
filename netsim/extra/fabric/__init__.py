@@ -4,7 +4,7 @@ from box import Box
 
 from netsim import data
 from netsim.augment.links import adjust_link_list
-from netsim.utils import strings
+from netsim.utils import log, strings
 
 _description = 'Build a leaf-and-spine fabric'
 _config_name = 'fabric'
@@ -189,6 +189,15 @@ The fabric is generated during plugin initialization phase
 def topology_expand(topology: Box) -> None:
   if not 'fabric' in topology:
     return
+
+  for k in ('fabric.leafs','fabric.spines'):                # We're running before the attribute validation, so we
+    data.types.must_be_int(                                 # ... have to check the node counters ourselves
+      parent=topology,
+      key=k,
+      path='',
+      module='fabric',
+      _doc_url='plugins/fabric/#plugin-fabric-params')
+  log.exit_on_error()
 
   l_cnt = topology.get('fabric.leafs',1)                    # Get number of leafs and spines
   s_cnt = topology.get('fabric.spines',1)                   # Missing values ==> 1, validation code will complain in a minute ;)
