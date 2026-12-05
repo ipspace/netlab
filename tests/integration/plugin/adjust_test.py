@@ -135,7 +135,7 @@ def adjust_topology(a_entry: Box, topology: Box) -> None:
             log.print_verbose(f'Removing {kw}.{pool_name}.{pfx}')
 
   for rm_item in get_a_list(a_entry,'remove'):
-    if '*' in rm_item or '?' in rm_item:            # Wildcard in the last component of the key?
+    if any(c in rm_item for c in '*?['):            # Wildcard in the last component of the key?
       (parent,_,pattern) = rm_item.rpartition('.')
       p_data = topology.get(parent,None) if parent else topology
       if isinstance(p_data,Box):
