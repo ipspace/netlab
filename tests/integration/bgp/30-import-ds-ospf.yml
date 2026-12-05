@@ -3,6 +3,9 @@ message: |
   Use this topology to test the import of OSPFv2, OSPFv3 routes, and optionally
   static routes into BGP IPv4/IPv6 AF
 
+  R2 also originates external OSPF routes. Their absence from BGP results
+  in a warning (some devices redistribute only internal OSPF routes).
+
 defaults.interfaces.mtu: 1500
 defaults.paths.prepend.plugin: [ "topology:../plugin" ]
 plugin: [ static_import, adjust_test ]
@@ -45,8 +48,14 @@ nodes:
   x1:
     bgp.as: 65100
     module: [ bgp ]
-  r2:
-    module: [ ospf ]
+  r2:                                 # R2 originates external OSPF routes (redistributed discard static routes)
+    module: [ ospf, routing ]
+    ospf.import: [ static ]
+    routing.static:
+    - ipv4: 192.168.42.0/24
+      nexthop.discard: True
+    - ipv6: 2001:db8:cafe:42::/64
+      nexthop.discard: True
 
 links:
 - dut-x1
@@ -100,3 +109,15 @@ validate:
     wait: bgp_v6_redist
     nodes: [ x1 ]
     plugin: bgp_prefix(nodes.dut.routing.static[1].ipv6,af='ipv6')
+  p_ospf_ext_v4:
+    description: Check whether R2 external OSPFv2 prefix is redistributed into BGP
+    level: warning
+    fail: DUT does not redistribute external OSPFv2 routes into BGP
+    nodes: [ x1 ]
+    plugin: bgp_prefix(nodes.r2.routing.static[0].ipv4)
+  p_ospf_ext_v6:
+    description: Check whether R2 external OSPFv3 prefix is redistributed into BGP
+    level: warning
+    fail: DUT does not redistribute external OSPFv3 routes into BGP
+    nodes: [ x1 ]
+    plugin: bgp_prefix(nodes.r2.routing.static[1].ipv6,af='ipv6')

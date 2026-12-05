@@ -4,6 +4,9 @@ message: |
   OSPFv2/OSPFv3/BGP The topology also tests redistribution of static routes into
   RIPv2 (when supported by the device-under-test)
 
+  R2 also originates external OSPF routes. Their absence from RIP results
+  in a warning (some devices redistribute only internal OSPF routes).
+
 defaults.interfaces.mtu: 1500
 
 defaults.paths.prepend.plugin: [ "topology:../plugin" ]
@@ -39,8 +42,14 @@ nodes:
   x1:
     bgp.as: 65100
     module: [ bgp ]
-  r2:
-    module: [ ospf ]
+  r2:                                 # R2 originates external OSPF routes (redistributed discard static routes)
+    module: [ ospf, routing ]
+    ospf.import: [ static ]
+    routing.static:
+    - ipv4: 192.168.42.0/24
+      nexthop.discard: True
+    - ipv6: 2001:db8:cafe:42::/64
+      nexthop.discard: True
   r3:
     module: [ ripv2 ]
 
@@ -131,3 +140,15 @@ validate:
     description: Check whether static IPv6 prefix is redistributed into RIPv2
     nodes: [ r3 ]
     plugin: rt_prefix(pfx=nodes.dut.routing.static[1].ipv6,af='ipv6',proto='rip')
+  rip_ospf_ext_v4:
+    description: Check whether R2 external OSPFv2 prefix is redistributed into RIP
+    level: warning
+    fail: DUT does not redistribute external OSPFv2 routes into RIP
+    nodes: [ r3 ]
+    plugin: rt_prefix(pfx=nodes.r2.routing.static[0].ipv4,af='ipv4',proto='rip')
+  rip_ospf_ext_v6:
+    description: Check whether R2 external OSPFv3 prefix is redistributed into RIP
+    level: warning
+    fail: DUT does not redistribute external OSPFv3 routes into RIP
+    nodes: [ r3 ]
+    plugin: rt_prefix(pfx=nodes.r2.routing.static[1].ipv6,af='ipv6',proto='rip')
