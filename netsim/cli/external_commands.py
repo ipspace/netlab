@@ -2,6 +2,7 @@
 # Run external commands from netlab CLI
 #
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -9,6 +10,7 @@ import threading
 import typing
 
 from box import Box
+from packaging import version as _pv
 
 from ..data import global_vars
 from ..utils import log, strings
@@ -167,6 +169,30 @@ def run_command(
     print(f"Error executing {stringify(cmd)}:\n  {ex}",flush=True)
     return 1 if return_exitcode else False
 
+def test_version(p : Box,quiet : bool = False) -> bool:
+  """
+  Version probe: execute the 'version' command and compare the first version number
+  in its printout with the 'minimum' value
+  """
+  output = run_command(p.version,check_result=True,ignore_errors=True,return_stdout=True)
+  if output is True:                                        # The command was not executed (dry run)
+    return True
+
+  found = re.search(r'\d+(\.\d+)+',output) if isinstance(output,str) else None
+  if found and _pv.Version(found.group()) >= _pv.Version(str(p.minimum)):
+    return True
+
+  if not quiet:
+    if found:
+      log.fatal(
+        f'Software is too old: found version {found.group()}, need {p.minimum} or later',
+        more_hints=p.get('upgrade',None),
+        doc_url=p.get('doc_url',None))
+    else:
+      log.fatal(f'Cannot determine the version using {stringify(p.version)}',doc_url=p.get('doc_url',None))
+
+  return False
+
 def test_probe(p : typing.Union[str,list,Box],quiet : bool = False) -> bool:
   if isinstance(p,str):
     return bool(run_command(p,check_result=True,ignore_errors=quiet))
@@ -178,6 +204,9 @@ def test_probe(p : typing.Union[str,list,Box],quiet : bool = False) -> bool:
     return True
 
   elif isinstance(p,Box):
+    if 'version' in p:
+      return test_version(p,quiet)
+
     OK = bool(run_command(p.cmd,check_result=True,ignore_errors=True))
     if not OK and not quiet:
       log.fatal(p.err,more_hints=p.get('more',None),doc_url=p.get('doc_url',None))
