@@ -98,7 +98,8 @@ def send_script(
       f'{cfg_item} configuration script failed on {n_data.name} (exit code {rc})',
       category=log.FatalError,
       skip_header=True,
-      module='netmiko')
+      module='netmiko',
+      doc_url='netlab/initial/#netlab-initial-debug')
     if output or errors:                                    # Print script outputs when available
       strings.print_colored_text(txt=output+errors,color='bright_black')
 
@@ -140,7 +141,11 @@ def deploy(n_data: Box,topology: Box,n_deploy: list) -> None:
       continue
     cfg_file = f'node_files/{n_data.name}/{cfg_item}'
     if not os.path.exists(cfg_file):
-      log.error(f'Skipping {cfg_item} config on {n_data.name}; cannot find {cfg_file}',category=log.FatalError,module='netmiko')
+      log.error(
+        f'Skipping {cfg_item} config on {n_data.name}; cannot find {cfg_file}',
+        category=log.FatalError,
+        module='netmiko',
+        doc_url='netlab/initial/#netlab-initial-debug')
       append_to_list(n_data._deploy,'failed',cfg_item)
       continue
     try:
@@ -154,7 +159,8 @@ def deploy(n_data: Box,topology: Box,n_deploy: list) -> None:
         f'{cfg_item} configuration failed on {n_data.name}',
         more_data=str(ex),
         more_hints=f'Inspect the session log file {session_log} for more details',
-        module='netmiko')
+        module='netmiko',
+        doc_url='netlab/initial/#netlab-initial-debug')
 
     if not OK:
       append_to_list(n_data._deploy,'failed',cfg_item)
