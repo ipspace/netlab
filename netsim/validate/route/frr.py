@@ -40,6 +40,9 @@ def valid_rt_prefix(
     else:
       raise Exception(result_text)
   
+  if state == 'missing':
+    raise Exception(f'The prefix {pfx} should not be in {af} routing table')
+
   p_data = _result[pfx][0]
   result_text = f'Found prefix {pfx} in the {af} routing table'
 
