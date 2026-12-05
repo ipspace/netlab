@@ -5,9 +5,11 @@ message: |
   under test.
 
   This scenario tests IS-IS in VRF, redistribution of connected subnets into
-  IS-IS and two-way IS-IS-to-BGP redistribution.
+  IS-IS and two-way IS-IS-to-BGP redistribution. The blue VRF uses an explicit
+  IS-IS import list (only BGP routes).
 
   * r1 and r2 should be able to ping each other
+  * r3 should not get the DUT-r4 subnet from DUT
   * r3 and r4 should be able to ping each other
   * r1 should not be able to reach r3
 
@@ -37,6 +39,7 @@ vrfs:
     links: [ dut-r1, dut-r2 ]
   blue:
     links: [ dut-r3, dut-r4 ]
+    isis.import: [ bgp ]              # Redistribute only BGP routes into IS-IS
 
 nodes:
   dut:
@@ -143,14 +146,50 @@ validate:
   red_p_isis6:
     description: Check for reachability of IPv6 connected routes in IS-IS
     nodes: [ r2 ]
-    plugin: ping(nodes.r1.interfaces[0].ipv4,af='ipv4')
+    plugin: ping(nodes.r1.interfaces[0].ipv6,af='ipv6')
+  blue_bgp_isis4:
+    description: Check for IPv4 BGP prefix in IS-IS on R3 (explicit VRF import)
+    wait_msg: Waiting for BGP and IS-IS convergence
+    fail: BGP is not redistributed into IS-IS
+    wait: isis_redist
+    nodes: [ r3 ]
+    plugin: isis_prefix(pfx=nodes.r4.loopback.ipv4,af='ipv4',level='2')
+  blue_bgp_isis6:
+    description: Check for IPv6 BGP prefix in IS-IS on R3 (explicit VRF import)
+    wait_msg: Waiting for BGP and IS-IS convergence
+    fail: BGP is not redistributed into IS-IS
+    wait: isis_redist
+    nodes: [ r3 ]
+    plugin: isis_prefix(pfx=nodes.r4.loopback.ipv6,af='ipv6',level='2')
+  blue_c_isis4:                       # Connected subnets would be redistributed before BGP routes, no need to wait
+    description: Connected IPv4 subnet should not be in IS-IS (not in VRF import list)
+    fail: DUT is redistributing connected subnets into IS-IS even though they are not in the VRF import list
+    nodes: [ r3 ]
+    plugin: isis_prefix(pfx=nodes.r4.interfaces[0].ipv4,af='ipv4',level='2',present=False)
+  blue_c_isis6:
+    description: Connected IPv6 subnet should not be in IS-IS (not in VRF import list)
+    fail: DUT is redistributing connected subnets into IS-IS even though they are not in the VRF import list
+    nodes: [ r3 ]
+    plugin: isis_prefix(pfx=nodes.r4.interfaces[0].ipv6,af='ipv6',level='2',present=False)
+  blue_isis_bgp4:
+    description: Check for IS-IS IPv4 prefix in BGP in VRF blue
+    wait_msg: Waiting for IS-IS and BGP convergence
+    fail: IS-IS IPv4 prefixes are not redistributed into BGP
+    wait: bgp_v4_redist
+    nodes: [ r4 ]
+    plugin: bgp_prefix(nodes.r3.loopback.ipv4,af='ipv4')
+  blue_isis_bgp6:
+    description: Check for IS-IS IPv6 prefix in BGP in VRF blue
+    wait_msg: Waiting for IS-IS and BGP convergence
+    fail: IS-IS IPv6 prefixes are not redistributed into BGP
+    wait: bgp_v6_redist
+    nodes: [ r4 ]
+    plugin: bgp_prefix(nodes.r3.loopback.ipv6,af='ipv6')
   blue_lb_ping4:
     description: Loopback-to-loopback IPv4 reachability test in VRF blue
-    wait: ping_long
     nodes: [ r3 ]
     plugin: ping('r4',src=nodes.r3.loopback.ipv4,af='ipv4')
   blue_lb_ping6:
     description: Loopback-to-loopback IPv6 reachability test in VRF blue
-    wait: ping_long
     nodes: [ r3 ]
     plugin: ping(nodes.r4.loopback.ipv6,src=nodes.r3.loopback.ipv6,af='ipv6')

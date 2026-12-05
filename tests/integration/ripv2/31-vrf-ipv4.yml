@@ -5,9 +5,11 @@ message: |
   device under test.
 
   This scenario tests RIPv2 in VRF, redistribution of connected subnets
-  into RIPv2 and two-way RIPv2-to-BGP redistribution.
+  into RIPv2 and two-way RIPv2-to-BGP redistribution. The blue VRF uses
+  an explicit RIPv2 import list (only BGP routes).
 
   * r1 and r2 should be able to ping each other
+  * r3 should not get the DUT-r4 subnet from DUT
   * r3 and r4 should be able to ping each other
   * r1 should not be able to reach r3
 
@@ -33,6 +35,7 @@ vrfs:
     links: [ dut-r1, dut-r2 ]
   blue:
     links: [ dut-r3, dut-r4 ]
+    ripv2.import: [ bgp ]             # Redistribute only BGP routes into RIPv2
 
 nodes:
   dut:
@@ -82,9 +85,27 @@ validate:
     description: Check for reachability of connected routes in RIPv2
     nodes: [ r2 ]
     plugin: ping('r1')
+  blue_bgp_rip:
+    description: Check for BGP prefix in RIPv2 on R3 (explicit VRF import)
+    wait_msg: Waiting for BGP and RIPv2 convergence
+    fail: BGP is not redistributed into RIPv2
+    wait: rip_update
+    nodes: [ r3 ]
+    plugin: rt_prefix(nodes.r4.loopback.ipv4,af='ipv4',proto='rip')
+  blue_c_rip:                         # Connected subnets would be redistributed before BGP routes, no need to wait
+    description: Connected subnet should not be in RIPv2 (not in VRF import list)
+    fail: DUT is redistributing connected subnets into RIPv2 even though they are not in the VRF import list
+    nodes: [ r3 ]
+    plugin: rt_prefix(nodes.r4.interfaces[0].ipv4,af='ipv4',proto='rip',state='missing')
+  blue_rip_bgp:
+    description: Check for RIPv2 prefix in BGP in VRF blue
+    wait_msg: Waiting for RIPv2 and BGP convergence
+    fail: RIPv2 is not redistributed into BGP
+    wait: bgp_v4_redist
+    nodes: [ r4 ]
+    plugin: bgp_prefix(nodes.r3.loopback.ipv4)
   blue_lb_ping:
     description: Loopback-to-loopback reachability test in VRF blue
-    wait: ping_long
     nodes: [ r3 ]
     plugin: ping('r4',src=nodes.r3.loopback.ipv4)
   inter_vrf:
