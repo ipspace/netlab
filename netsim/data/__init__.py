@@ -84,6 +84,19 @@ def dict_to_key_list(BX: Box, key: str) -> None:
     BX[key] = key_list(BX[key],'')
 
 """
+flatten_attributes -- convert a nested dictionary into a dictionary of dotted keys and leaf values.
+Empty dictionaries and lists are leaf values.
+"""
+def flatten_attributes(d: dict, prefix: str = '') -> dict:
+  result: dict = {}
+  for k,v in d.items():
+    if isinstance(v,dict) and v:                    # Non-empty dictionary => nested dotted name
+      result.update(flatten_attributes(v,f'{prefix}{k}.'))
+    else:
+      result[f'{prefix}{k}'] = v
+  return result
+
+"""
 Check whether attributes were removed in the specified attribute path
 """
 def removed_attributes(data: Box, path: str) -> bool:
