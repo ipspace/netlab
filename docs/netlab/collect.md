@@ -10,6 +10,7 @@ After collecting the device configurations, you can save them in a tar archive w
 ```{tip}
 * Apart from the *netmiko*-based configuration collection, the **netlab collect** command is just a thin wrapper around an Ansible playbook which uses the Ansible inventory created by the **netlab create** or **netlab up** command.
 * When executed with the `-i` option, **‌netlab collect** switches to the lab directory to execute the Ansible playbook, but stores the results within the directory from which it was executed.
+* Some devices (for example, FRRouting) use **netlab connect** commands to collect their configurations. When **‌netlab collect** cannot collect the configuration of a device with *netmiko* or a **‌netlab connect** command (for example, because the device is not reachable or the command fails), it reports an error. Use **netlab connect** to check whether you can log into the device.
 ```
 
 ## Usage

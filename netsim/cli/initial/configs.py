@@ -24,7 +24,7 @@ def cleanup_config_dir(output_path: Path, args: argparse.Namespace) -> None:
 
   cur_dir = Path('.').resolve()                     # Check if the output path is within current directory
   if output_path == cur_dir:
-    error_and_exit('Cannot cleanup current directory')
+    error_and_exit('Cannot cleanup current directory',doc_url='netlab/initial/#netlab-initial-debug')
 
   try:
     output_path.relative_to(cur_dir)                # Is it relative to .?
@@ -172,7 +172,7 @@ def run(topology: Box, args: argparse.Namespace, cwd: str) -> None:
   #
   nodeset = _nodeset.from_args(args,topology,skip_unprovisioned=True)
   if not nodeset:
-    error_and_exit('The specified nodeset is empty, there are no nodes to configure')
+    error_and_exit('The specified nodeset is empty, there are no nodes to configure',doc_url='netlab/inspect/#netlab-inspect-node')
 
   abs_path = Path(cwd,args.output).resolve()                # Output directory is relative to starting directory
   if args.clean:                                            # Try to clean it up if asked to do so

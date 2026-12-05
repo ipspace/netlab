@@ -33,6 +33,13 @@ Device configurations prepared by the **netlab create**/**netlab up** commands, 
 * When run with the **-v** parameter, the command displays device configurations before deploying them.
 ```
 
+```eval_rst
+.. contents:: Table of Contents
+   :depth: 2
+   :local:
+   :backlinks: none
+```
+
 ## Usage
 
 ```text
@@ -161,11 +168,16 @@ All unrecognized parameters are passed to the internal `initial-config.ansible` 
 
 [^vx]: The Ansible playbook uses **vtysh** on Cumulus Linux or FRR to deploy the FRR-related configuration changes from a file. The dry run will not display the configuration changes.
 
+(netlab-initial-debug)=
 ## Debugging Initial Configurations
 
-The initial device configurations are created in per-node subdirectories of the `node_files` directory. Use **netlab create** or **netlab initial -o**[^oval] to create the device configurations without deploying them.
+The initial device configurations are created in per-node subdirectories of the `node_files` directory. Use **netlab create** or **netlab initial -o**[^oval] to create the device configurations without deploying them. The `--clean` option removes the output directory before creating the configurations; it cannot remove the current directory or a directory outside of the lab directory.
 
-You can also use the `-v` flag (multiple times) to display internal and Ansible logging messages.
+When the configuration deployment fails on one or more devices, **netlab initial** reports the failed configuration snippets (and the device responses when available) and stops. You can:
+
+* Use the `-v` flag (multiple times) to display internal and Ansible logging messages.
+* Inspect the *netmiko* session log (`node_files/<node>/netmiko.log`) on devices configured with *netmiko* ([more details](platform-config-mode)).
+* Check the configuration snippets in the `node_files/<node>` directory. If a snippet is missing, recreate the configurations with **netlab create** or **netlab up**.
 
 [^oval]: The optional value of `-o` parameter specifies the output directory name (default: `config`)
 
