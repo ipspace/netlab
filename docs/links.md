@@ -467,6 +467,7 @@ A lab device could be a networking device or a host[^HOST]. Links with attached 
 * If the link **role** is not defined in the topology file, it's set to **stub**  to turn the attached router interfaces into *passive* interfaces[^NOPASS].
 * If the link **gateway** attribute is not defined (for example, by the [gateway module](module-gateway)), it's set to the IP address of the first attached non-host device. You can set the link **gateway** to any value you wish; the value is not checked.
 * The link **gateway** attribute is copied into the interface data of host nodes and is used to create static routes pointing to the default gateway during the initial device configuration.
+* A host cannot use a router interface without an IP address (an unnumbered interface) as its default gateway. _netlab_ generates a warning when a host is attached only to subnets on which all routers have unnumbered interfaces.
 
 [^HOST]: Host devices are identified by **role: host** node attribute. **linux** is the only built-in host device available at the moment.
 

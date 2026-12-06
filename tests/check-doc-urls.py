@@ -37,6 +37,7 @@ EXPANSIONS: typing.Dict[str, typing.List[str]] = {
 # the generic values)
 URL_EXPANSIONS: typing.Dict[str, typing.Dict[str, typing.List[str]]] = {
   'module/{proto}/#{proto}-interface-support': { 'proto': [ 'ospf' ] },  # Only OSPF has optional intf attributes
+  'module/{proto}/#{proto}-default': { 'proto': [ 'ospf' ] },            # Only OSPF has default route origination
 }
 
 def find_urls() -> typing.List[typing.Tuple[str, int, str]]:

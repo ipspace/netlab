@@ -63,6 +63,10 @@ The RIPv2/RIPng configuration module supports these node parameters:
 
 RIPv2 also supports [](routing_passive) and [](routing_external).
 
+```{tip}
+The RIPv2 configuration module is automatically removed from a node that does not run RIPv2/RIPng on any non-loopback interface or VRF. In that case, _netlab_ generates a warning that can be turned off by setting **‌defaults.ripv2.warnings.inactive** to **‌False**.
+```
+
 (rip-vrf)=
 ## VRF Parameters
 

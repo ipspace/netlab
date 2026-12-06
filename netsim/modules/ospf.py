@@ -184,7 +184,8 @@ class OSPF(_Module):
           log.error(
             f'{node.name} uses strict BFD with OSPF without enabling the "bfd" module',
             log.IncorrectValue,
-            'ospf')
+            'ospf',
+            doc_url='module/ospf/#ospf-node-parameters')
       else:
         log.error(
           f'{node.name} uses strict BFD with OSPF which is not supported by {node.device} device',
@@ -201,7 +202,12 @@ class OSPF(_Module):
         _routing.passive(intf,'ospf',topology)              # Set passive flag on other OSPF interfaces
         err = _routing.network_type(intf,'ospf',['point-to-point','point-to-multipoint','broadcast','non-broadcast'])
         if err:
-          log.error(err,more_data=f'node {node.name} link {intf}')
+          log.error(
+            err,
+            more_data=f'node {node.name} interface {intf.ifname} ({intf.name})',
+            category=log.IncorrectValue,
+            module='ospf',
+            doc_url='module/ospf/#ospf-link-parameters')
 
     if not ospf_unnumbered(node,features):
       return

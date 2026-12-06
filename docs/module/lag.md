@@ -39,7 +39,7 @@ The following parameters can be set globally, per node or link aggregation group
 The following parameters can be set on individual links:
 
 * **lag.members**: Mandatory list of links that form the LAG. It uses the [same format as the topology **links** list](link-formats). Each member link must connect two different nodes, and all member links of a non-MLAG LAG must connect the same pair of nodes. Configure the LAG attributes on the LAG link, not on the member links.
-* **lag.ifindex**: Optional parameter that controls the naming of the LAG (bonding, port-channel) interface.
+* **lag.ifindex**: Optional parameter that controls the naming of the LAG (bonding, port-channel) interface. Some devices reserve a range of LAG interface numbers (for example, Dell OS10 reserves port-channel 1000); you cannot use those values.
 * **lag.mlag**: Optional dictionary with peer link parameters; see [below](lag-mlag)
 
 The following parameter can be set on individual interfaces:

@@ -321,7 +321,8 @@ def validate_vrf_route_leaking(node : Box, features: Box) -> None:
       log.error(
         f"VRF {vname} on {node.name} uses inter-VRF route leaking, but there's no BGP AS configured on the node",
         log.MissingValue,
-        'vrf')
+        'vrf',
+        doc_url='module/vrf/#module-vrf-parameters')
 
 # If we have an in-VRF loopback, fix parent interface for VRF IPv4 unnumbered interfaces
 #
@@ -575,7 +576,8 @@ class VRF(_Module):
         text=f"Node {node.name} uses no VRFs, removing 'vrf' from node modules",
         module='vrf',
         flag='inactive',
-        hint='inactive')
+        hint='inactive',
+        doc_url='module/vrf/#module-vrf-parameters')
 
       # Remove VRF module from the node if the node has no VRFs, unless the vrf.keep_module flag is set
       if not features.get('vrf.keep_module',False):

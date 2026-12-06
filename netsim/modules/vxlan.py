@@ -39,7 +39,8 @@ def validate_vxlan_list(toponode: Box, obj_path: str, topology: Box) -> None:
     list_name='vxlan.vlans',
     reference_dictionary='vlans',
     reference_name='VLAN',
-    module='vxlan')
+    module='vxlan',
+    doc_url='module/vxlan/#vxlan-params')
 
 """
 assign_vni -- Assign VNIs to VLANs listed in vxlan.vlans (or all VLANs if vxlan.vlans is missing)
@@ -64,7 +65,8 @@ def assign_vni(toponode: Box, obj_path: str, topology: Box) -> None:
         log.error(
           f'Cannot redefine VXLAN VNI for a global VLAN {vname} within node {toponode.name} VLAN data',
           log.IncorrectType,
-          'vxlan')
+          'vxlan',
+          doc_url='module/vxlan/#vxlan-params')
       continue
 
     if 'vni' in vlan_data:
@@ -198,7 +200,8 @@ class VXLAN(_Module):
         log.error(
           f'VXLAN-enabled node {name} should be connected to at least one link',
           log.MissingValue,
-          'vxlan')
+          'vxlan',
+          doc_url='module/vxlan/#vxlan-vtep')
         continue
 
       # Build the final per-node VXLAN list -- all VLANs with VNI attribute are VXLAN-enabled in one way or another

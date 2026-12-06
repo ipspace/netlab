@@ -60,7 +60,8 @@ def node_adjust_ldp(node: Box, topology: Box, features: Box) -> None:
         log.error(
           f'Device {node.device} does not support MPLS CsC (LDP in VRF) configured on {node.name}',
           log.IncorrectValue,
-          'mpls')
+          'mpls',
+          doc_url='module/mpls/#mpls-platform')
         continue
 
     inter_as = _routing.external(intf,'ldp')                      # Is this an external (usually inter-AS) link?

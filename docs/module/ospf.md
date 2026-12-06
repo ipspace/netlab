@@ -121,7 +121,7 @@ VRF OSPF instances are implemented on these devices:
 * **ospf.af** -- [OSPF address families](routing_af), usually set by the data transformation code. Configures OSPFv2 when **ospf.af.ipv4** is set to `True` and OSPFv3 (on devices that support OSPFv3) when **ospf.af.ipv6** is set to `True`. 
 * **ospf.area** -- default OSPF area (default: 0.0.0.0). Used on links/interfaces (including the loopback interface) without an explicit OSPF area.
 * **ospf.bfd** -- enable BFD for OSPF (default: False)
-* **ospf.bfd.strict** enables RFC9355 BFD Strict-Mode (default: False)
+* **ospf.bfd.strict** enables RFC9355 BFD Strict-Mode (default: False). The nodes using it must also use the **bfd** configuration module.
 * **ospf.gr** -- OSPF graceful restart settings. **ospf.gr.restart** can be `true` (enable GR with default settings) or a dictionary with **grace_period** (1–1800 seconds). **ospf.gr.helper** can be `true` (enable GR helper with default settings) or a dictionary with **grace_period** (10–1800 seconds). You can also set **ospf.gr** to a boolean value as a shortcut for **ospf.gr.restart**.
 * **ospf.default** -- External default route origination ([more details](ospf-default))
 * **ospf.digest** -- default OSPFv2 digest authentication parameters. Applies to all interfaces without an explicit **ospf.digest** setting.
@@ -205,6 +205,7 @@ The **ospf.default** parameter specifies that the device should originate an ext
 * **ospf.default.always**: set to *True* when you want the device to originate an OSPF default route, even when it does not have a default route itself.
 * **ospf.default.cost**: set the cost of the originated default route
 * **ospf.default.type**: the OSPF type of the external default route (`e1` or `e2`).
+* **ospf.default.policy**: the [routing policy](generic-routing-policies) (route map) used to originate the default route. Only a few devices support it; _netlab_ reports an error when you use it on other devices.
 
 ## Example
 

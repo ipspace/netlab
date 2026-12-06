@@ -38,6 +38,7 @@ The following table describes the per-platform support of individual MPLS label 
 * LDP is enabled on all non-VRF intra-AS interfaces with IPv4 addresses.
 * No platform implements the **mpls.ldp.advertise** attribute.
 * To disable LDP on an intra-AS interface or enable it on an inter-AS or VRF interface, use the **mpls.ldp** link/interface parameter.
+* No platform supports LDP on VRF interfaces (MPLS Carrier's Carrier).
 
 ### BGP Labeled Unicast (BGP-LU)
 
