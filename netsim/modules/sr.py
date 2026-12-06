@@ -11,15 +11,18 @@ from . import _Module, _routing
 
 
 class SR(_Module):
-  def pre_default(self, topology: Box) -> None:
+  def module_normalize(self, topology: Box) -> None:   # Executed before global parameters are copied into nodes
     if 'sr' not in topology:
       return
-    validate.legacy_attributes(
-      t_object=topology,
-      topology=topology,
-      o_path=f'',
-      module='sr',
-      attr_namespace='global')
+    try:                                                    # The data has not been validated yet
+      validate.legacy_attributes(
+        t_object=topology,
+        topology=topology,
+        o_path=f'',
+        module='sr',
+        attr_namespace='global')
+    except Exception:                                       # ... ignore errors, attribute validation
+      pass                                                  # ... will report invalid data structures
 
   def node_pre_default(self, node: Box, topology: Box) -> None:
     if 'sr' not in node:
