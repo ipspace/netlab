@@ -148,7 +148,8 @@ def check_node_support(ndata: Box,topology: Box) -> bool:
                 node=ndata,
                 topology=topology,
                 attribute='ospf.areas',
-                check_mode=devices.FC_MODE.BLACKLIST)
+                check_mode=devices.FC_MODE.BLACKLIST,
+                doc_url='plugins/ospf.areas/#plugin-ospf-areas-platform')
       if stat.value < OK.value:
         OK = stat
       if stat == devices.FC_MODE.ERR_ATTR:

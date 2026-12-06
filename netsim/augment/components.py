@@ -127,7 +127,8 @@ def include_nodes(n_name: str, c_data: Box, topology: Box) -> None:
         log.fatal(
           f'Exceeded maximum node limit while adding node {node_name}',
           module='components',
-          header=True)
+          header=True,
+          doc_url='nodes/#node-augment')
 
 def include_links(n_name: str, c_data: Box, topology: Box) -> None:
   for l_data in c_data.links:

@@ -127,7 +127,9 @@ def augment_mgmt_if(node: Box, defaults: Box, addrs: typing.Optional[Box]) -> No
     if not mgmt_if:
       ifname_format = devices.get_device_attribute(node,'interface_name',defaults)
       if not isinstance(ifname_format,str):
-        log.fatal("Missing interface name template for device type %s" % node.device)
+        log.fatal(
+          "Missing interface name template for device type %s" % node.device,
+          doc_url='dev/devices/#dev-device-parameters')
         return
 
       ifindex_offset = devices.get_device_attribute(node,'ifindex_offset',defaults)

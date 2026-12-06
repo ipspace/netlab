@@ -105,7 +105,8 @@ def adjust_interface_list(iflist: list, link: Box, nodes: Box) -> list:
         log.error(                        # ... it's not, get lost
           f'Interface {link._linkname}.interfaces.{intf_cnt} refers to an unknown node {n}',
           log.IncorrectValue,
-          'links')
+          'links',
+          doc_url='links/#link-formats')
         continue
       n = data.get_box({ 'node': n })
       link_intf.append(n)
@@ -380,7 +381,9 @@ def get_device_ifname(node: Box, devtype: str, ifdata: Box, defaults: Box) -> ty
   if iff is None or isinstance(iff,str):                    # Missing interface name format, or a simple string
     return iff                                              # Just return it
   if not isinstance(iff,Box):                               # Otherwise, it must be a box -- complain very loudly if needed
-    log.fatal(f'defaults.devices.{node.device}.{devtype}_interface_name has invalid value (expected string or dict), aborting')
+    log.fatal(
+      f'defaults.devices.{node.device}.{devtype}_interface_name has invalid value (expected string or dict), aborting',
+      doc_url='dev/devices/#dev-device-parameters')
   if_mode = ifdata.get(f'{devtype}.mode',None)              # Try to get the iftype-specific mode (for example, tunnel.mode)
   if not if_mode:                                           # Not set on this interface?
     return iff.get('default',None)                          # ... return the "default" iftype-specific ifname
@@ -1282,7 +1285,8 @@ def process_link_ra(link: Box, nodes: Box, defaults: Box) -> None:
   if 'ra' in link and not rtr_list:                         # Link RA attribute with no hosts attached
     log.warning(                                            # ... doesn't make much sense either
       text=f'Cannot use link IPv6 RA attributes on link {link._linkname} with no routers',
-      module='links',flag='ra_useless')
+      module='links',flag='ra_useless',
+      doc_url='links/#links-ra')
     return
 
   if 'ra' not in link and not link.get('prefix.ipv6',None): # Processing RAs makes sense only if
@@ -1398,7 +1402,8 @@ def expand_groups(topology: Box) -> None:
       log.error(                                 # Make sure 'members' is a list
         f'Group link {link._linkname} has no members',
         log.MissingValue,
-        'links')
+        'links',
+        doc_url='links/#link-groups')
       continue                                      # Report error and skip otherwise
 
     copy_group_data = data.get_box(link)            # We'll copy all group data into member links

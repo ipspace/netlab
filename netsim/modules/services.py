@@ -71,7 +71,8 @@ def check_feature_support(ndata: Box, svc_data: Box, topology: Box, mod_attr: Bo
           node=ndata,
           topology=topology,
           attribute=f'services.{kw}',
-          check_mode=devices.FC_MODE.BLACKLIST)
+          check_mode=devices.FC_MODE.BLACKLIST,
+          doc_url='module/services/#services-platform')
     if is_server and kw in svc_data.server:
       devices.check_optional_features(
         data=svc_data.server[kw],
@@ -79,7 +80,8 @@ def check_feature_support(ndata: Box, svc_data: Box, topology: Box, mod_attr: Bo
         node=ndata,
         topology=topology,
         attribute=f'services.server.{kw}',
-        check_mode=devices.FC_MODE.BLACKLIST)
+        check_mode=devices.FC_MODE.BLACKLIST,
+        doc_url='module/services/#services-platform')
 
 def print_client_server_errors(svc_cache: Box, mod_attr: Box) -> None:
   for kw in mod_attr.clients:

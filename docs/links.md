@@ -23,7 +23,7 @@ You can add structure to the list of links by formatting it as a dictionary, wit
 (link-formats)=
 ## Sample Link Formats
 
-The following simple topology file contains typical link format variants. For more details, read the extensive [link definition examples](example/link-definition.md)
+The following simple topology file contains typical link format variants. For more details, read the extensive [link definition examples](example/link-definition.md). Every node connected to a link must be defined in the [**nodes**](topo-nodes) dictionary or list, or be created by a [component include](topo-components).
 
 ```yaml
 ---
@@ -383,7 +383,7 @@ You can use the **ra** link- or interface dictionary to control the contents of 
 * **ra.onlink** -- set *on-link* flag on the link prefix when set to True or missing. Set **ra.onlink** to False to disable direct host-to-host communication.
 * **ra.dhcp** -- set *other configuration* flag when set to **other** or *managed configuration* flag when set to **all**. No DHCPv6-related flag is set by default.
 
-While you can set **ra** parameters on individual interfaces (node-to-link attachments), it's best to set them as link parameters to have a consistent set of parameters applied to all attached routers.
+While you can set **ra** parameters on individual interfaces (node-to-link attachments), it's best to set them as link parameters to have a consistent set of parameters applied to all attached routers. _netlab_ reports a warning when you set the **ra** parameters on a link with no attached routers, or on an interface of a host or a bridge.
 
 (links-mtu)=
 ## Changing MTU

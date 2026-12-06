@@ -99,7 +99,8 @@ def adjust_global_parameters(topology: Box) -> None:
     log.fatal(
       'Virtualization provider is not defined in either "provider" or "defaults.provider" elements',
       module='topology',
-      header=True)
+      header=True,
+      doc_url='providers/#providers')
 
   if not must_be_string(topology,'provider','',module='topology'):
     log.exit_on_error()
@@ -110,7 +111,8 @@ def adjust_global_parameters(topology: Box) -> None:
     log.fatal(
       f'Unknown virtualization provider {topology.provider}. Supported providers are: {plist}',
       module='topology',
-      header=True)
+      header=True,
+      doc_url='providers/#providers')
 
   # Adjust defaults with provider-specific defaults
   #
