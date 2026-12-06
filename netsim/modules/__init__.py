@@ -21,7 +21,7 @@ from ..utils.callback import Callback
 no_propagate_list = [
   "attributes", "extra_attributes", "features", "feature_defaults", "hooks",
   "requires", "supported_on", "no_propagate",
-  "config_after", "transform_after", "warnings" ]
+  "config_after", "transform_after", "warnings", "doc_url" ]
 
 """
 Return the authoritative list of all modules.

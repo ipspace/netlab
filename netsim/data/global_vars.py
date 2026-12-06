@@ -67,3 +67,17 @@ def get_const(varname: str, default: typing.Any = None) -> typing.Any:
     return default
 
   return topology.defaults.const.get(varname, default)
+
+def get_doc_url(module: str, key: str) -> typing.Optional[str]:
+  """
+  Get a documentation URL from the module defaults (defaults.<module>.doc_url.<key>),
+  falling back to the platform support URL (defaults.<module>.doc_url.platform)
+  """
+  topology = get_topology()
+  if topology is None:
+    return None
+
+  urls = topology.defaults.get(f'{module}.doc_url',None)
+  if not isinstance(urls,Box):
+    return None
+  return urls.get(key,None) or urls.get('platform',None)

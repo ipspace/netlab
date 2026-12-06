@@ -33,6 +33,18 @@ The validation code passes the documentation URL to the validation of dictionary
 
 The `tests/check-doc-urls.py` script (see below) also checks the `_doc_url` values in the YAML files in the `netsim` directory.
 
+Code shared by several modules (for example, the routing protocol code in `netsim/modules/_routing.py`) should not use hard-coded tables or f-strings to build module-specific documentation URLs. Add the URLs to the **doc_url** dictionary in the module defaults (`netsim/modules/<module>.yml`) and get them with the `global_vars.get_doc_url(module,key)` function. That function returns the `doc_url.platform` value (or `None`) when the module defaults have no URL for the specified key. For example, the IS-IS module defines these URLs:
+
+```
+doc_url:
+  platform: module/isis/#isis-platform
+  import: module/isis/#isis-platform-integration
+  vrf_import: module/isis/#isis-platform-integration
+  inactive: module/isis/#isis-node
+```
+
+The `doc_url` module defaults are not copied into the lab topology, and `tests/check-doc-urls.py` checks them together with the documentation URLs in the source code.
+
 The `defaults.const.doc_url_prefix` topology default contains the _netlab_ documentation website URL (default: `https://netlab.tools/`) and can be changed by the user if they use a different website (for example, `https://ipspace.github.io/netlab/`) or an internal mirror.
 
 (dev-documentation-url-anchor)=
