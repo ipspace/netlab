@@ -23,7 +23,7 @@ You can add structure to the list of links by formatting it as a dictionary, wit
 (link-formats)=
 ## Sample Link Formats
 
-The following simple topology file contains typical link format variants. For more details, read the extensive [link definition examples](example/link-definition.md). Every node connected to a link must be defined in the [**nodes**](topo-nodes) dictionary or list.
+The following simple topology file contains typical link format variants. For more details, read the extensive [link definition examples](example/link-definition.md). Every node connected to a link must be defined in the [**nodes**](topo-nodes) dictionary or list, or be created by a [component include](topo-components).
 
 ```yaml
 ---
