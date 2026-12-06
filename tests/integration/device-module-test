@@ -248,6 +248,57 @@ def log_result(
     if warning:
       RESULTS[test]._warning = warning
 
+def test_id(test: str) -> str:
+  integration_dir = pathlib.Path(__file__).resolve().parent
+  test_path = pathlib.Path(test).resolve()
+  try:
+    relative = test_path.relative_to(integration_dir)
+  except ValueError:
+    return pathlib.Path(test).stem
+  return os.path.splitext(str(relative))[0]
+
+def remove_test_extension(test: str) -> str:
+  suffix = pathlib.Path(test).suffix
+  return test[:-len(suffix)] if suffix in ['.yml','.yaml'] else test
+
+def apply_test_override(test: str, topology: Box) -> tuple:
+  device = os.environ.get('NETLAB_DEVICE',None)
+  if not device:
+    return test,None
+
+  override_map = topology.get(f'defaults.devices.{device}.testing_override',{})
+  canonical_id = test_id(test)
+  if canonical_id not in override_map:
+    return test,None
+
+  override = override_map[canonical_id]
+  if not isinstance(override,dict) or not override.get('override',None):
+    log.fatal(
+      f'Invalid integration test override for {device}/{canonical_id}: '
+      'the override test name is missing')
+
+  replacement = remove_test_extension(str(override.override))
+  if '/' in replacement:
+    replacement_path = pathlib.Path(__file__).resolve().parent / (replacement + '.yml')
+  else:
+    replacement_path = pathlib.Path(test).resolve().parent / (replacement + '.yml')
+
+  integration_dir = pathlib.Path(__file__).resolve().parent
+  try:
+    replacement_path.resolve().relative_to(integration_dir)
+  except ValueError:
+    log.fatal(f'Integration test override for {device}/{canonical_id} is outside tests/integration')
+
+  if not replacement_path.is_file():
+    log.fatal(
+      f'Cannot find integration test override for {device}/{canonical_id}: '
+      f'{replacement_path.relative_to(integration_dir)}')
+
+  result = get_box({ 'test': replacement })
+  if override.get('reason',None):
+    result.reason = override.reason
+  return str(replacement_path),result
+
 def print_fail(step: str, fail_status: str = "FAIL", fail_color: str = "bright_red") -> None:
   _strings.print_colored_text(f"{step}({fail_status})",color=fail_color)
   print(" ",end="",flush=True)
@@ -281,8 +332,18 @@ def check_test_lab_instance(topology: Box) -> None:
     ))
   log.exit_on_error()
 
-def run_test(test: str, args: argparse.Namespace,first: bool) -> None:
-  test_path = os.path.abspath(test)
+def run_test(
+      test: str,
+      args: argparse.Namespace,
+      first: bool,
+      test_override: typing.Optional[Box] = None,
+      actual_test: typing.Optional[str] = None) -> None:
+  canonical_test = test
+  if actual_test is None:
+    actual_test = test
+  test_path = os.path.abspath(actual_test)
+  if test_override:
+    RESULTS[os.path.basename(canonical_test).split('.')[0]]._override = test_override
   os.makedirs(args.workdir,exist_ok=True)
   os.makedirs(args.logdir,exist_ok=True)
   os.chdir(args.workdir)
@@ -293,27 +354,31 @@ def run_test(test: str, args: argparse.Namespace,first: bool) -> None:
     run_cleanup(args,final=True,abort=False)
 
   c_time = time.strftime('%H:%M:%S',time.localtime())
-  print(f"{c_time} {test}:",end=" ",flush=True)
+  print(f"{c_time} {test_id(canonical_test)}:",end=" ",flush=True)
+  if test_override:
+    print(f"override: {test_override.test}",end=" ",flush=True)
+    if test_override.get('reason',None):
+      print(f"({test_override.reason})",end=" ",flush=True)
 #  os.environ['NETLAB_NETLAB_CREATE_OUTPUT_YAML_OUTPUT'] = 'netlab.snapshot.yml'
-  if execute(f"netlab create {test_path}",args,test=test,log="create",err="create").returncode == 0:
+  if execute(f"netlab create {test_path}",args,test=canonical_test,log="create",err="create").returncode == 0:
     warnings = extract_warning(test,args,step='create')
     if warnings:
       print_fail("create",fail_status='WARNING',fail_color="bright_yellow")
     else:
       print("create(ok)",end=" ",flush=True)
-    log_result(test,'create',{ 'warning': warnings } if warnings else True)
+    log_result(canonical_test,'create',{ 'warning': warnings } if warnings else True)
 #    shutil.copyfile(src="netlab.snapshot.yml",dst=f"{args.logdir}/{os.path.basename(test)}-snapshot.yml")
   else:
     print_fail("create",fail_color="bright_cyan")
     print("",flush=True)
-    log_result(test,'create',False)
+    log_result(canonical_test,'create',False)
     return
 
   topology = _read.load_pickled_data("netlab.snapshot.pickle")
   if not topology:
     print_fail("read",fail_color="red")
     print("",flush=True)
-    log_result(test,'create',False)
+    log_result(canonical_test,'create',False)
     return
 
   test_def = topology.defaults.netlab.integration
@@ -323,13 +388,13 @@ def run_test(test: str, args: argparse.Namespace,first: bool) -> None:
   up_cmd = test_def.get("up",f"netlab up --snapshot --no-config")
   if "up" not in args.steps or "up" in test_skip:
     print("up(skip)",end=" ",flush=True)
-  elif execute(up_cmd,args,test=test,log="up",err="up").returncode == 0:
+  elif execute(up_cmd,args,test=canonical_test,log="up",err="up").returncode == 0:
     print("up(ok)",end=" ",flush=True)
-    log_result(test,'up',True,image=args.image)
+    log_result(canonical_test,'up',True,image=args.image)
     test_exec.append("up")
   else:
     print_fail("up")
-    log_result(test,'up',False)
+    log_result(canonical_test,'up',False)
     run_cleanup(args)
     return
 
@@ -340,13 +405,13 @@ def run_test(test: str, args: argparse.Namespace,first: bool) -> None:
     cmd  = "netlab initial" if 'up' in test_exec else "netlab initial -o config"
     stat = "config(ok)" if 'up' in test_exec else "config(files)"
     cmd  = test_def.get("initial",cmd)
-    if execute(cmd,args,test=test,log="initial",err="initial").returncode == 0:
+    if execute(cmd,args,test=canonical_test,log="initial",err="initial").returncode == 0:
       print(stat,end=" ",flush=True)
-      log_result(test,'config',True)
+      log_result(canonical_test,'config',True)
       test_exec.append("initial")
     else:
       print_fail("config")
-      log_result(test,'config',False)
+      log_result(canonical_test,'config',False)
       run_cleanup(args)
       return
 
@@ -368,19 +433,19 @@ def run_test(test: str, args: argparse.Namespace,first: bool) -> None:
 
   valid_capture = "validate" if args.quiet or args.batch else None
   valid_cmd = test_def.get("validate",valid_cmd)
-  valid = execute(valid_cmd,args,test=test,log=valid_capture,err=valid_capture)
+  valid = execute(valid_cmd,args,test=canonical_test,log=valid_capture,err=valid_capture)
   if valid.returncode == 0:
-    log_result(test,'validate',True)
+    log_result(canonical_test,'validate',True)
     print_ok("validate")
   elif valid.returncode == 2:
     print("validate(SKIPPED)",end=" ",flush=True)
   elif valid.returncode == 3:
-    log_result(test,'validate',{'warning': extract_warning(test=test,args=args)})
+    log_result(canonical_test,'validate',{'warning': extract_warning(test=canonical_test,args=args)})
     print_fail("validate",fail_status='WARNING',fail_color="bright_yellow")
   else:
     if args.quiet or args.batch:
       print_fail("validate")
-    log_result(test,'validate',False)
+    log_result(canonical_test,'validate',False)
     if os.environ.get('NETLAB_TEST_INTERACTIVE',None):
       _strings.confirm('Validation failed, do you want to continue',blank_line=True)
     run_cleanup(args)
@@ -434,11 +499,12 @@ def main() -> None:
           shutil.rmtree(args.logdir)
         log_clean = True
 
+      actual_test,test_override = apply_test_override(test,topology)
       log_result(test,None)                       # Clean up the results from previous test runs
       try:
         if first_test and "up" in args.steps:
           check_test_lab_instance(topology)
-        run_test(test,args,first_test)
+        run_test(test,args,first_test,test_override,actual_test)
         first_test = False
       except KeyboardInterrupt:
         print()
