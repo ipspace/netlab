@@ -296,7 +296,8 @@ def route_aggregation(ndata: Box, topology: Box) -> None:
                 node=ndata,
                 topology=topology,
                 attribute='bgp.aggregate',
-                check_mode=devices.FC_MODE.BLACKLIST)
+                check_mode=devices.FC_MODE.BLACKLIST,
+                doc_url='plugins/bgp.policy/#plugin-bgp-policy-platform')
       if stat == devices.FC_MODE.ERR_ATTR:
         break
       for policy_kw in ['suppress_policy','attributes']:    # Finally, two attributes use routing policies

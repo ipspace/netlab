@@ -122,7 +122,8 @@ def load_plugin_from_path(path: str, plugin: str, topology: Box) -> typing.Optio
     log.fatal(
       f'Failed to load plugin {module_name} from {module_path}',
       'plugin',
-      more_data=[ 'Error reported by module loader:', str(ex) ])
+      more_data=[ 'Error reported by module loader:', str(ex) ],
+      doc_url='dev/plugins/#dev-plugins')
 
   r_module = handle_plugin_redirects(pymodule,plugin,topology)
   if r_module:
@@ -334,7 +335,7 @@ def plugin_requires_check(plugin: object, topology: Box) -> None:
 
   pname = getattr(plugin,'_config_name','plugin')             # Get plugin name for error messages
   if not isinstance(rq,list):                                 # _requires metadata must be a list
-    log.error('plugin _requires metadata must be list',log.IncorrectType,pname)
+    log.error('plugin _requires metadata must be list',log.IncorrectType,pname,doc_url='dev/plugins/#dev-plugin-metadata')
     delattr(plugin,'_requires')                               # Remove the _requires metadata so it won't crash code using it
     return
 
