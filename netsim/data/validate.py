@@ -388,6 +388,7 @@ def validate_alt_type(data: typing.Any, data_type: Box) -> dict:
     return { '_valid': True }                           # Got it, no need for more complex validation
 
   v_alt_err: list = []
+  alt_value = False                                     # Did an alt type accept the value type but not the value?
 
   for at in alt_types:                                  # Iterate over alt-types
     at_data_type = get_box(transform_validation_shortcuts(at))
@@ -405,6 +406,8 @@ def validate_alt_type(data: typing.Any, data_type: Box) -> dict:
     if v_result.get('_valid',False):
       v_result['_data_type'] = at_data_type             # Return the matching alt type (needed for subtype validation)
       return v_result
+    if '_value' in v_result:                            # Right type, wrong value
+      alt_value = True
     if v_result.get('_value',None) == 'Invalid value':  # Report the alt type for invalid values
       if isinstance(at,str):                            # ... using its name
         v_alt_err.append(at)
@@ -414,7 +417,9 @@ def validate_alt_type(data: typing.Any, data_type: Box) -> dict:
     else:
       v_alt_err.append(v_result.get('_value','') or v_result.get('_type',''))
 
-  return { '_alt_types': v_alt_err or alt_types }       # No alt data type matched, return the collected error messages
+  return {                                              # No alt data type matched, return the collected error messages
+    '_alt_types': v_alt_err or alt_types,
+    '_alt_value': alt_value }
 
 
 def validate_value(
@@ -720,11 +725,13 @@ def validate_item(
         return value or True                                          # Return rewritten value or True
       elif alt_result.get('_alt_types',[]):                           # ... alt type check failed, copy expected types
         alt_context['_alt_types'] = alt_result['_alt_types']
+        alt_context['_alt_value'] = alt_result['_alt_value']
 
   # Copy data type into validation attributes, skipping validation attributes and data type name
   validation_attr = context | get_validation_attr(data_type)
   if '_alt_types' in alt_context:
     validation_attr['_alt_types'] = alt_context['_alt_types']
+    validation_attr['_alt_value'] = alt_context.get('_alt_value',False)
 
   dt_name = data_type['type']
   validation_function = getattr(_tv,f'must_be_{dt_name}',None)        # Try to get validation function
