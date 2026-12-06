@@ -174,11 +174,14 @@ def test_version(p : Box,quiet : bool = False) -> bool:
   Version probe: execute the 'version' command and compare the first version number
   in its printout with the 'minimum' value
   """
-  output = run_command(p.version,check_result=True,ignore_errors=True,return_stdout=True)
+  if not p.version or (isinstance(p.version,str) and not p.version.strip()):
+    output : typing.Union[bool,int,str] = False             # An empty command would 'succeed' without running
+  else:
+    output = run_command(p.version,check_result=True,ignore_errors=True,return_stdout=True)
   if output is True:                                        # The command was not executed (dry run)
     return True
 
-  found = re.search(r'\d+(\.\d+)+',output) if isinstance(output,str) else None
+  found = re.search(r'\d+(\.\d+)+(-?(rc|alpha|beta|dev|a|b)\.?\d*(?![A-Za-z]))?',output) if isinstance(output,str) else None
   if found and _pv.Version(found.group()) >= _pv.Version(str(p.minimum)):
     return True
 

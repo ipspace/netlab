@@ -29,6 +29,9 @@ def run_probe(quiet: bool = True) -> bool:
   ('0.100.0',True),
   ('1.0',True),
   ('    version: 0.84.0\n     commit: 1a2b3c4d\n',True),
+  ('0.83.0-rc1',False),                                     # A prerelease does not meet the minimum
+  ('0.83.1-rc1',True),
+  ('0.84.0-amd64',True),                                    # A platform suffix is not a prerelease
   ('0.82.99',False),
   ('0.9.0',False),
   ('no version number here',False),
@@ -37,6 +40,11 @@ def run_probe(quiet: bool = True) -> bool:
 def test_version_probe(monkeypatch: pytest.MonkeyPatch, output: typing.Union[str,bool], result: bool) -> None:
   mock_output(monkeypatch,output)
   assert run_probe() == result
+
+@pytest.mark.parametrize('command',['','   ',[]])
+def test_version_probe_empty_command(command: typing.Union[str,list]) -> None:
+  probe = { **PROBE, 'version': command }                   # Empty command must not count as a skipped probe
+  assert not external_commands.test_probe(Box(probe),True)
 
 def test_version_probe_dry_run(monkeypatch: pytest.MonkeyPatch) -> None:
   mock_output(monkeypatch,True)                             # run_command returns True when it does not run the command
