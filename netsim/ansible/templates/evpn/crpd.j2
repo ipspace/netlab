@@ -1,1 +1,206 @@
-{% include 'vjunos-switch.j2' %}
+{# VLAN-based MAC-VRF bridge domains. #}
+{% if vlans is defined and vxlan is defined %}
+routing-instances {
+{%   for vname,vdata in vlans.items() if vdata.evpn.evi is defined and vdata.evpn.bundle is not defined %}
+  vlan_{{ vname }} {
+    bridge-domains {
+      {{ vname }} {
+        vlan-id {{ vdata.id }};
+{%     for ifdata in interfaces if ifdata.type == 'vlan_member' and ifdata.vlan.access|default('') == vname %}
+        interface {{ ifdata.ifname }};
+{%     endfor %}
+{%     if vdata.mode == 'irb' %}
+        routing-interface irb.{{ vdata.id }};
+{%     endif %}
+        vxlan {
+          vni {{ vdata.vni }};
+        }
+      }
+    }
+  }
+{%   endfor %}
+}
+{% endif %}
+
+{# VLAN-aware bundle bridge domains. #}
+{% if vrfs is defined and vxlan is defined %}
+routing-instances {
+{%   for vrf_name,vrf_data in vrfs.items() if vrf_data.evpn.vlans is defined %}
+  vlan_aware_{{ vrf_name }} {
+    bridge-domains {
+{%     for vname in vrf_data.evpn.vlans %}
+{%       set vdata = vlans[vname] %}
+      {{ vname }} {
+        vlan-id {{ vdata.id }};
+{%       for ifdata in interfaces if ifdata.type == 'vlan_member' and ifdata.vlan.access|default('') == vname %}
+        interface {{ ifdata.ifname }};
+{%       endfor %}
+{%       if vdata.mode == 'irb' %}
+        routing-interface irb.{{ vdata.id }};
+{%       endif %}
+        vxlan {
+          vni {{ vdata.vni }};
+        }
+      }
+{%     endfor %}
+    }
+  }
+{%   endfor %}
+}
+{% endif %}
+
+{# Enable EVPN signaling on the BGP neighbors selected by netlab. #}
+protocols {
+  bgp {
+{% for af in ['ipv4','ipv6'] if bgp[af] is defined and loopback[af] is defined %}
+    group ibgp-peers-{{ af }} {
+{%   for neighbor in bgp.neighbors if neighbor[af] is defined and neighbor.type == 'ibgp' and neighbor.evpn|default('') == af %}
+      neighbor {{ neighbor[af] }} {
+        delete: shutdown;
+        family evpn {
+          signaling;
+        }
+      }
+{%   endfor %}
+    }
+{% endfor %}
+    group ebgp-peers {
+{% for neighbor in bgp.neighbors if neighbor.type == 'ebgp' and neighbor.evpn|default(false) %}
+{%   set peer = neighbor[neighbor.evpn] if neighbor[neighbor.evpn] is string else neighbor.local_if|default(neighbor.ipv6) %}
+      neighbor {{ peer }} {
+        delete: shutdown;
+        accept-remote-nexthop;
+        multihop no-nexthop-change;
+        family evpn {
+          signaling;
+        }
+      }
+{% endfor %}
+    }
+  }
+}
+
+{% if vlans is defined %}
+{# Multi-target import and export policies. #}
+policy-options {
+{%   for vname,vdata in vlans.items() %}
+{%     if vdata.evpn.export|default([])|length > 1 %}
+  delete: policy-statement evpn-vlan-{{ vname }}-export;
+  community evpn-vlan-{{ vname }}-export members [ target:{{ " target:".join(vdata.evpn.export) }} ];
+  policy-statement evpn-vlan-{{ vname }}-export {
+    then {
+      community add evpn-vlan-{{ vname }}-export;
+      accept;
+    }
+  }
+{%     endif %}
+{%     if vdata.evpn.import|default([])|length > 1 %}
+  delete: policy-statement evpn-vlan-{{ vname }}-import;
+{%       for target in vdata.evpn.import %}
+  community evpn-vlan-{{ vname }}-import-{{ loop.index }} members [ target:{{ target }} ];
+{%       endfor %}
+  policy-statement evpn-vlan-{{ vname }}-import {
+{%       for target in vdata.evpn.import %}
+    term import-{{ loop.index }} {
+      from community evpn-vlan-{{ vname }}-import-{{ loop.index }};
+      then accept;
+    }
+{%       endfor %}
+  }
+{%     endif %}
+{%   endfor %}
+}
+{% endif %}
+
+{# VLAN-based MAC-VRF control-plane data. #}
+{% if vlans is defined and vxlan is defined and not evpn._cp_only|default(False) %}
+routing-instances {
+{% for vname,vdata in vlans.items() if vdata.evpn.evi is defined and vdata.evpn.bundle is not defined %}
+  vlan_{{ vname }} {
+    instance-type mac-vrf;
+    service-type vlan-based;
+    vtep-source-interface {{ vxlan.vtep_interface }};
+    route-distinguisher {{ vdata.evpn.rd }};
+{%   if vdata.evpn.import|default([])|length == 1 %}
+    vrf-target import target:{{ vdata.evpn.import[0] }};
+{%   elif vdata.evpn.import|default([])|length > 1 %}
+    vrf-import evpn-vlan-{{ vname }}-import;
+{%   endif %}
+{%   if vdata.evpn.export|default([])|length == 1 %}
+    vrf-target export target:{{ vdata.evpn.export[0] }};
+{%   elif vdata.evpn.export|default([])|length > 1 %}
+    vrf-export evpn-vlan-{{ vname }}-export;
+{%   endif %}
+    protocols {
+      evpn {
+        encapsulation vxlan;
+        default-gateway {{ 'do-not-advertise' if vdata.mode|default('') == 'irb' and vdata.gateway|default(false) else 'no-gateway-community' }};
+      }
+    }
+  }
+{% endfor %}
+}
+{% endif %}
+
+{# VLAN-aware MAC-VRF control-plane data. #}
+{% if vrfs is defined and vxlan is defined and not evpn._cp_only|default(False) %}
+routing-instances {
+{%   for vrf_name,vrf_data in vrfs.items() if vrf_data.evpn.vlans is defined %}
+  vlan_aware_{{ vrf_name }} {
+    instance-type mac-vrf;
+    service-type vlan-aware;
+    vtep-source-interface {{ vxlan.vtep_interface }};
+    route-distinguisher {{ vrf_data._junos_l2vrf_rd }};
+{%     for direction in ['import','export'] %}
+{%       set target_count = vrf_data[direction]|default([])|length %}
+{%       if target_count == 1 %}
+    vrf-target {{ direction }} target:{{ vrf_data[direction][0] }};
+{%       elif target_count > 1 %}
+    vrf-{{ direction }} vrf-{{ vrf_name }}-rt-{{ direction }};
+{%       endif %}
+{%     endfor %}
+    protocols {
+      evpn {
+        encapsulation vxlan;
+        default-gateway no-gateway-community;
+      }
+    }
+  }
+{%   endfor %}
+}
+{% endif %}
+
+{# Symmetric EVPN IRB and transit VNI configuration. #}
+{% if vrfs is defined %}
+routing-instances {
+{%   for vname,vdata in vrfs.items() if vdata.af is defined and vdata.evpn is defined and (vdata.evpn.transit_vni is defined or evpn.transport|default('vxlan') == 'mpls') %}
+  {{ vname }} {
+{%     if evpn.transport|default('vxlan') == 'mpls' %}
+    vrf-table-label;
+{%     endif %}
+    protocols {
+      evpn {
+{%     if evpn.transport|default('vxlan') == 'mpls' %}
+        ip-prefix-routes {
+          advertise direct-nexthop;
+          encapsulation mpls;
+          export [ bgp-{{ vname }}-redistribute bgp-final ];
+        }
+{%     else %}
+        irb-symmetric-routing {
+          vni {{ vdata.evpn.transit_vni }};
+        }
+        ip-prefix-routes {
+          advertise direct-nexthop;
+          encapsulation vxlan;
+          vni {{ vdata.evpn.transit_vni }};
+          export [ bgp-{{ vname }}-redistribute bgp-final ];
+        }
+{%     endif %}
+      }
+    }
+    route-distinguisher {{ vdata.evpn.rd }};
+  }
+{%   endfor %}
+}
+{% endif %}
