@@ -994,6 +994,7 @@ def legacy_attributes(
 
   mod_path = module +'.' if module else ''
   msg_path = o_path or 'topology'
+  doc_url = attrs.get('_doc_url',None)            # Point the users to the documentation of the current attributes
 
   for a_name, a_msg in attrs.get('_obsolete',{}).items():
     if not a_name in mod_settings:
@@ -1002,7 +1003,8 @@ def legacy_attributes(
       text=f"{attr_namespace} attribute {mod_path}{a_name} used in {msg_path} is obsolete",
       module=module,
       flag='obsolete',
-      more_hints = [ a_msg ])
+      more_hints = [ a_msg ],
+      doc_url=doc_url)
     mod_settings.pop(a_name)
 
   for a_name, a_rename in attrs.get('_migrate',{}).items():
@@ -1012,12 +1014,14 @@ def legacy_attributes(
       text=f"{attr_namespace} attribute {mod_path}{a_name} used in {msg_path} "+\
            f"has been renamed to {mod_path}{a_rename}",
       module=module,
-      flag='migrated')
+      flag='migrated',
+      doc_url=doc_url)
     if a_rename in mod_settings:
       log.error(
         f"{msg_path} has duplicate attributes {mod_path}{a_name} and {mod_path}{a_rename}",
         category=log.IncorrectAttr,
-        module=module)
+        module=module,
+        doc_url=doc_url)
     else:
       mod_settings[a_rename] = mod_settings[a_name]
     mod_settings.pop(a_name)
