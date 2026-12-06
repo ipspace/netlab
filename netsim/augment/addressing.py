@@ -56,7 +56,7 @@ import netaddr
 from box import Box
 
 # Related modules
-from ..data import get_box, get_empty_box, global_vars, null_to_string
+from ..data import get_box, get_empty_box, global_vars, is_true_int, null_to_string
 from ..data.validate import validate_attributes
 from ..utils import log, strings
 
@@ -186,26 +186,12 @@ def validate_pools(addrs: Box, topology: Box) -> None:
           category=log.MissingValue,
           module='addressing',
           doc_url='addressing/#address-pool-specs')
-      else:
-        if not isinstance(pfx['prefix'],int):
-          log.error(
-            "IPv4 prefix length in '%s' addressing pool is not an integer" % pool,
-            category=log.IncorrectValue,
-            module='addressing',
-            doc_url='addressing/#address-pool-specs')
-        else:
-          if pfx.prefix > 32 or pfx.prefix < 1:
-            log.error(
-              "IPv4 subnet prefix length in '%s' addressing pool is not between 1 and 32" % pool,
-              category=log.IncorrectValue,
-              module='addressing',
-              doc_url='addressing/#address-pool-specs')
-          if pfx.prefix < pfx.ipv4_pfx.prefixlen:
-            log.error(
-              "IPv4 subnet prefix length in '%s' addressing pool is not longer than pool prefix" % pool,
-              category=log.IncorrectValue,
-              module='addressing',
-              doc_url='addressing/#address-pool-specs')
+      elif is_true_int(pfx.prefix) and pfx.prefix < pfx.ipv4_pfx.prefixlen:   # Type and range are checked by validate_pools
+        log.error(
+          "IPv4 subnet prefix length in '%s' addressing pool is not longer than pool prefix" % pool,
+          category=log.IncorrectValue,
+          module='addressing',
+          doc_url='addressing/#address-pool-specs')
 
     if 'ipv6' in pfx and 'ipv6_pfx' in pfx:
       if pfx.ipv6_pfx.prefixlen > 56 and pool != 'mgmt':

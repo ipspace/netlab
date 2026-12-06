@@ -107,13 +107,6 @@ def validate_acl_address_entry(p_entry: Box, ctx: validation_context) -> None:
   UDP = 17
   TCP = 6
 
-  if ctx.protocol < 0 or ctx.protocol > 255:
-    log.error(
-      f"ACL {ctx.p_name} entry {ctx.idx} protocol number out of IANA range [0,255]",
-      category=log.IncorrectAttr,
-      doc_url='module/routing/#routing-acl-entries',
-    )
-
   if ctx.established and ctx.protocol != TCP:
     log.error(
       f"ACL {ctx.p_name} entry {ctx.idx} established keyword is only valid with TCP protocol",
