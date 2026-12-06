@@ -83,6 +83,12 @@ The following features are only supported on a subset of platforms:
     bgp['import']
   caveats: |
     bgp.caveats['import']
+```
+
+(bgp-platform-vrf)=
+These platforms support [BGP in VRFs](bgp-vrf) (used by the [VRF](module-vrf) and [EVPN](module-evpn) modules) and the configurable import of other routing protocols into VRF BGP instances:
+
+```{features}
 - title: BGP in VRF
   enabled: vrf.bgp
 - title: VRF Route<br>import

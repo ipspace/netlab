@@ -652,6 +652,15 @@ def node_add_routing_policy(r_policy: typing.Any, node: Box, topology: Box) -> N
   if import_routing_policy(r_policy,'policy',node,topology):          # Did we import the requested policy?
     check_routing_policy(r_policy,'policy',node,topology)             # ... if so, it's time for a sanity check
 
+IMPORT_DOC_URL = {                                                          # Route import platform support
+  'isis': 'module/isis/#isis-platform-integration'                         # ... default: module/<proto>/#<proto>-platform
+}
+
+VRF_IMPORT_DOC_URL = {                                                      # VRF route import platform support
+  'bgp': 'module/bgp/#bgp-platform-vrf',
+  'isis': 'module/isis/#isis-platform-integration'
+}
+
 """
 check_import_request: Check whether a route import request is valid
 
@@ -672,7 +681,7 @@ def check_import_request(
       f'Device {node.device} (node {node.name}) does not support route import into {proto}',
       category=log.IncorrectValue,
       module=proto,
-      doc_url=f'module/{proto}/#{proto}-platform')
+      doc_url=IMPORT_DOC_URL.get(proto,f'module/{proto}/#{proto}-platform'))
     return
 
   i_dict = rdata['import']                                  # Use a temporary variable to shorten the code
@@ -682,7 +691,7 @@ def check_import_request(
         f'Device {node.device} (node {node.name}) cannot import {s_proto} routes into {proto}',
         category=log.IncorrectValue,
         module=proto,
-        doc_url=f'module/{proto}/#{proto}-platform')
+        doc_url=IMPORT_DOC_URL.get(proto,f'module/{proto}/#{proto}-platform'))
       continue
     i_data = i_dict[s_proto]
     if i_data is False:                                     # Remove requests to disable route import 
@@ -765,7 +774,7 @@ def process_imports(node: Box, proto: str, topology: Box, vrf_list: list) -> Non
           f'Route import to {proto} on node {node.name} (device {node.device}) is not VRF-aware',
           category=log.IncorrectValue,
           module=proto,
-          doc_url=f'module/{proto}/#{proto}-platform')
+          doc_url=VRF_IMPORT_DOC_URL.get(proto,f'module/{proto}/#{proto}-platform'))
 
 """
 remove_vrf_imports: remove incorrect VRF imports

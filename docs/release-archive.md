@@ -81,7 +81,7 @@ This release [fixes an annoying bug](bug-fixes-1.9.2-post1) affecting users of A
 **[Release 1.9.1](release-1.9.1) (2024-10-05)**
 
 * [**netlab capture**](netlab-capture) command implements packet capture on VM- or container interfaces
-* IS-IS [route import](isis-node) ([redistribution](routing_import)) and [IS-IS VRF instances](isis-platform)
+* IS-IS [route import](isis-node) ([redistribution](routing_import)) and [IS-IS VRF instances](isis-platform-integration)
 * RIPv2/Ripng [route import](rip-params) and [VRF instances](rip-vrf)
 * [Configurable RIPv2/RIPng protocol timers](rip-timers)
 * Support for [Cisco IOSv layer-2 image](https://developer.cisco.com/docs/modeling-labs/iosvl2/#iosvl2)

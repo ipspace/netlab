@@ -109,7 +109,7 @@ We also had to make a few breaking changes:
 * Support for global BGP routes with SRv6 next hops on FRR and IOS XR
 * Support for Juniper cSRX container
 * Streamline and speed up the FortiOS initial device configuration
-* Junos OSPF/IS-IS [route redistribution](routing_import), VRF [IS-IS instances](isis-platform), and OSPF interface parameters
+* Junos OSPF/IS-IS [route redistribution](routing_import), VRF [IS-IS instances](isis-platform-integration), and OSPF interface parameters
 * We changed the minimum supported Python version to 3.10. New _netlab_ versions will thus no longer run on Ubuntu 20.04.
 * You can [define scripts](dev-cli-hooks) (for example, device license management) that are executed at various points in the `netlab up` and `netlab down` processes.
 

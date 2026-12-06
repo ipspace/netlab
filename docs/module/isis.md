@@ -36,6 +36,12 @@ The following table describes IS-IS support by platform. All IS-IS implementatio
 - title: Unnumbered<br>interfaces
   enabled: isis.unnumbered
   caveats: isis.unnumbered.caveats
+```
+
+(isis-platform-integration)=
+The following table describes the IS-IS integration with other routing features: [route import](routing_import) (redistribution), [VRF instances](vrf-routing-params), and [BFD](module-bfd):
+
+```{features}
 - title: Route<br>import
   enabled: isis.get('import')
 - title: VRF<br>instances
