@@ -65,6 +65,12 @@ The following parameters can be set globally or per node:
 * **vrf.loopback** (bool): Create loopback interfaces for all VRFs used on this node
 * **vrf.as**: The default AS number used in RD/RT values when **bgp.as** is not set ([more details](default-vrf-values)). The system default for **vrf.as** is 65000.
 
+Inter-VRF route leaking requires a BGP AS number on most devices. _netlab_ uses the node **vrf.as** value as the BGP AS number on nodes without **bgp.as**, and reports an error when neither is set.
+
+```{tip}
+The VRF configuration module is automatically removed from a node that does not use any VRFs. In that case, _netlab_ generates a warning that can be turned off by setting **‌defaults.vrf.warnings.inactive** to **‌False**.
+```
+
 (module-vrf-definition)=
 ## VRF Definition
 

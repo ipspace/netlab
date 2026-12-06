@@ -414,6 +414,13 @@ def remove_unaddressed_intf(node: Box, proto: str) -> None:
 #
 # remove_unused_igp -- remove IGP module if it's not configured on any interface
 #
+INACTIVE_IGP_DOC_URL = {                                                    # Documentation of automatic IGP module removal
+  'ospf': 'module/ospf/#ospf-link-parameters',
+  'isis': 'module/isis/#isis-node',
+  'eigrp': 'module/eigrp/#eigrp-node-params',
+  'ripv2': 'module/ripv2/#rip-params'
+}
+
 def remove_unused_igp(node: Box, proto: str, remove_module: bool = True) -> bool:
   if 'loopback' in node and node.loopback.get(proto) is False:              # Deal with IGP disabled on the loopback interface
     node.loopback.pop(proto,None)
@@ -438,7 +445,8 @@ def remove_unused_igp(node: Box, proto: str, remove_module: bool = True) -> bool
     text=f'{node.name} does not use {proto} on any non-loopback interface or VRF',
     more_hints=f'It has been removed from the list of modules active on {node.name}',
     flag='inactive',
-    module=proto)
+    module=proto,
+    doc_url=INACTIVE_IGP_DOC_URL.get(proto,None))
     
   return True
 
@@ -832,7 +840,8 @@ def default_route_adjust(
       log.error(
         f'Device {node.device} (node {node.name}) cannot use a route-map when originating {proto} default route in {vname}',
         category=log.IncorrectValue,
-        module=proto)
+        module=proto,
+        doc_url=f'module/{proto}/#{proto}-default')
 
 
 def process_default_route(node: Box, proto: str, topology: Box) -> None:

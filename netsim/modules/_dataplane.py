@@ -123,7 +123,8 @@ def validate_object_reference_list(
       create_default: bool = True,
       default_filter: typing.Callable = lambda x: True,
       merge_topology: bool = True,
-      module: str = 'dataplane') -> bool:
+      module: str = 'dataplane',
+      doc_url: typing.Optional[str] = None) -> bool:
 
   """
   validate_object_reference_list
@@ -141,6 +142,7 @@ def validate_object_reference_list(
   * create_default -- do we have to create a default list
   * merge_topology -- do we have to merge topology-level list with local default list
   * module -- calling module (used in error messages)
+  * doc_url -- documentation URL describing the reference list (used in error messages)
   """
   if parent is None:
     parent = topology
@@ -181,7 +183,8 @@ def validate_object_reference_list(
     log.error(
       f'{list_name} refers to invalid {reference_name} {obj_name} in {parent_path}',
       log.IncorrectValue,
-      module)
+      module,
+      doc_url=doc_url)
     list_ok = False
 
   return list_ok
@@ -207,6 +210,7 @@ def validate_link_module_usage(
     module=module,
     flag='link_no_nodes',
     category=category,
-    more_hints=[f'At least one node attached to the link {t_should} use {module} module'])
+    more_hints=[f'At least one node attached to the link {t_should} use {module} module'],
+    doc_url='modules/#modules-specify')
 
   append_to_list(link,'_warning_extra_mod',module)  # Remember we generated a warning about this module

@@ -313,7 +313,8 @@ def merge_global_module_params(topology: Box) -> None:
       log.error(
         f"Unknown module {m} (we found no system defaults for it)",
         log.IncorrectValue,
-        'module')
+        'module',
+        doc_url='modules/#modules-specify')
       continue                                                  # Nope. Weird, but doesn't matter right now.
     mod_def = topology.defaults[m]
     if not isinstance(mod_def,dict):                            # Are module defaults a dict?
@@ -551,7 +552,8 @@ def check_extra_modules(l: Box, mod_list: dict, topology: Box, topo_mods: list) 
           f'but no attached nodes use these module(s)',
     flag='no_nodes',
     module='modules',
-    more_hints=['A module attribute on a link makes sense only when an attached node uses that module'])
+    more_hints=['A module attribute on a link makes sense only when an attached node uses that module'],
+    doc_url='modules/#modules-specify')
 
   # ... and remember what warnings we already generated
   data.append_to_list(l,'_warning_extra_mod',extra_mod,flatten=True)

@@ -31,6 +31,7 @@ module: [ ospf ]
 * The global list of configuration modules is inherited by all **[router](node-role-router)**, **[bridge](node-role-bridge)**, or **[daemon](platform-daemons)** nodes in the network topology.
 * **[Host](node-role-host)** nodes do not inherit the global configuration modules. If you want to use configuration modules on hosts, you have to define them in the node **module** attribute.
 * You could change the per-node list of configuration modules with the node-specific **module** element. The per-node definition of configuration modules overrides the global one; they are not merged.
+* You can use module attributes (for example, **ospf.cost**) on a link or an interface only when at least one node attached to the link uses that module. _netlab_ reports a warning (or an error) when none of the attached nodes uses the module.
 
 ### Example
 

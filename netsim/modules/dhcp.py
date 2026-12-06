@@ -332,7 +332,8 @@ def check_dynamic_routing(intf: Box, node: Box, topology: Box) -> bool:
     log.error(
       f'You cannot run EBGP over DHCP client interfaces (node {node.name} interface {intf.name})',
       category=log.IncorrectValue,
-      module='dhcp')
+      module='dhcp',
+      doc_url='module/dhcp/#dhcp-parameters-intf')
     intf.pop('bgp',None)
     return False
 

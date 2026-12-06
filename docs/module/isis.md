@@ -23,7 +23,7 @@ This configuration module configures the IS-IS routing process, and supports the
 (isis-platform)=
 ## Platform Support
 
-The following table describes IS-IS support by platform. All IS-IS implementations support wide IS-IS metrics, IPv6 address family, and IS-IS circuit type. A few platforms do not support the point-to-point network type. See device caveats for details.
+The following table describes IS-IS support by platform. All IS-IS implementations support wide IS-IS metrics and IPv6 address family. A few platforms do not support the point-to-point network type. See device caveats for details.
 
 ```{features}
 - title: Core<br>IS-IS
@@ -31,6 +31,8 @@ The following table describes IS-IS support by platform. All IS-IS implementatio
   caveats: isis.caveats
 - title: IPv6<br>multi-topology
   enabled: isis.mt
+- title: Circuit<br>type
+  enabled: isis.circuit_type
 - title: Unnumbered<br>interfaces
   enabled: isis.unnumbered
   caveats: isis.unnumbered.caveats

@@ -124,7 +124,7 @@ EVPN-related VLAN parameters are set on the **vlans** dictionary. You can set th
 
 * **evpn.evi**: EVPN Instance identifier (an integer between 1 and 65535).
 * **evpn.rd**: EVPN Instance route distinguisher. Default: **bgp.router_id**:**evpn.evi**
-* **evpn.import** and **evpn.export**: Import and export route targets (not currently checked).
+* **evpn.import** and **evpn.export**: Import and export route targets (not currently checked). Most devices support a single import and export route target per VLAN (see below).
 
 EVPN configuration module sets the following default EVI/RD/RT values for EVPN-enabled VLANs that are not part of a bundle service:
 
@@ -133,6 +133,13 @@ EVPN configuration module sets the following default EVI/RD/RT values for EVPN-e
 * **evpn.import** and **evpn.export**: `as:vlan-id` (according to Section 7.10 of RFC 7432 and Section 5.1.2.1 of RFC 8365)[^EAS]
 
 [^EAS]: The AS number used in EVPN route targets is described in [](evpn-global-parameters).
+
+These devices support multiple import or export route targets per VLAN:
+
+```{features}
+- title: Multiple VLAN<br>route targets
+  enabled: evpn.multi_rt
+```
 
 (evpn-bundle-service)=
 ### EVPN Bundle Services
@@ -160,6 +167,7 @@ IRB is configured whenever EVPN-enabled VLANs in a VRF contain IPv4 or IPv6 addr
 * Asymmetric IRB requires no extra parameters (see [](evpn-asymmetric-irb) section for more details)
 * Symmetric IRB used with VXLAN transport needs a transit VNI that has to be set with the **evpn.transit_vni** parameter.
 * You can set the VRF EVI value with **evpn.evi** parameter.
+* You can set the EVPN VRF parameters only in global VRF definitions; node VRF definitions cannot have **evpn** attributes.
 
 The **evpn.transit_vni** parameter must specify a globally unique VNI value. It could be set to:
 

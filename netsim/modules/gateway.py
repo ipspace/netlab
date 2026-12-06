@@ -299,6 +299,7 @@ class FHRP(_Module):
     log.warning(
       text=f"Node {node.name} does not use any FHRP technology, removing 'gateway' from node modules",
       flag='inactive',
-      module='gateway')
+      module='gateway',
+      doc_url='module/gateway/#gateway-link')
 
     remove_module(node,'gateway')

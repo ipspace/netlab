@@ -131,7 +131,7 @@ The plugin applies BGP session attributes to EBGP sessions -- either all EBGP se
 
 If you want to apply BGP session attributes to IBGP sessions, you must set the **bgp.session.apply** global/node parameter -- a list or a dictionary of BGP neighbor types to which the BGP session attributes are applied. The default behavior is equivalent to `bgp.session.apply: [ ebgp ]`; if you want to apply the session attributes to IBGP and EBGP sessions, specify `bgp.session.apply: [ ibgp, ebgp ]` as a global or node attribute.
 
-IBGP sessions are not associated with links/interfaces and, therefore, cannot inherit the BGP session parameters specified on links or interfaces -- only the parameters specified on the global or node level are applied to IBGP sessions. For example, to use MD5 password `secret` on all IBGP and EBGP sessions in your lab, use the following global settings:
+IBGP sessions are not associated with links/interfaces and, therefore, cannot inherit the BGP session parameters specified on links or interfaces -- only the parameters specified on the global or node level are applied to IBGP sessions. _netlab_ generates a warning when you use BGP session parameters on links or interfaces without EBGP sessions ([more details](bgp-link-params)). For example, to use MD5 password `secret` on all IBGP and EBGP sessions in your lab, use the following global settings:
 
 ```
 bgp.session.apply: [ ibgp, ebgp ]
