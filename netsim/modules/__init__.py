@@ -232,7 +232,13 @@ def merge_node_module_params(topology: Box) -> None:
       for m in n.module:
         if not m in topology.defaults:      # Cannot propagate parameters of unknown module
           continue                          # ... error will be reported later
-        if m in topology:
+        if m in n and n[m] is None:         # Module key without a value == no module settings
+          n[m] = data.get_empty_box()
+        if m in n and not isinstance(n[m],Box):
+          continue                          # Invalid node module settings, attribute validation will report them
+        if m in topology and topology[m] is None:
+          topology[m] = data.get_empty_box()
+        if m in topology and isinstance(topology[m],Box):
           global_settings = get_propagated_global_module_params(m,topology.get(m,{}),topology.defaults[m])
           if global_settings:
             n[m] = global_settings + n[m]
@@ -328,6 +334,10 @@ def merge_global_module_params(topology: Box) -> None:
     for remove_key in no_propagate:                             # We got the list of unwanted attributes.
       default_copy.pop(remove_key,None)                         # ... remove them with extreme prejudice
 
+    if m in topology and topology[m] is None:    # Module key without a value == no module settings
+      topology[m] = data.get_empty_box()
+    if m in topology and not isinstance(topology[m],Box):
+      continue                                   # Invalid global module settings, attribute validation will report them
     if len(default_copy):                        # Anything left? Let's merge it with existing settings
       topology[m] = default_copy + topology[m]   # Have to use this convoluted way to prevent generating empty dict
 
