@@ -991,6 +991,8 @@ def legacy_attributes(
   else:
     attrs = topology.defaults.attributes[attr_namespace]
   mod_settings = t_object.get(module,{}) if module else t_object
+  if not isinstance(mod_settings,Box):            # Invalid data structure, attribute validation will report it
+    return
 
   mod_path = module +'.' if module else ''
   msg_path = o_path or 'topology'
