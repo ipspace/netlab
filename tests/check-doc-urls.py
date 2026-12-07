@@ -6,8 +6,9 @@
 # Usage: check-doc-urls.py <html-build-directory>
 #
 # The script finds all relative documentation URLs (string literals like
-# 'module/bgp/#bgp-platform') in the netsim source code and the _doc_url values in
-# the netsim YAML files (attribute definitions), and checks that the target
+# 'module/bgp/#bgp-platform') in the netsim source code, the _doc_url values in
+# the netsim YAML files (attribute definitions), and the values of the doc_url
+# dictionaries in module defaults, and checks that the target
 # page exists and contains an element with the anchor ID. Sphinx replaces underscores
 # in MyST anchors with hyphens, so a URL pointing to (routing_router_id)= anchor
 # must use #routing-router-id
@@ -16,6 +17,8 @@ import re
 import sys
 import typing
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -27,7 +30,6 @@ YAML_URL_RE = re.compile(r"""\b_doc_url:\s*(['"]?)([^\s'",}]+)\1""")
 
 # Values used to expand variables in f-string URLs
 EXPANSIONS: typing.Dict[str, typing.List[str]] = {
-  'proto': [ 'ospf', 'isis', 'bgp', 'ripv2', 'eigrp' ],
   'f_name': [ 'gre', 'wireguard' ],
   'provider': [ 'clab', 'libvirt' ],
   'args.command': [ 'enable', 'disable', 'show', 'set' ],
@@ -36,7 +38,6 @@ EXPANSIONS: typing.Dict[str, typing.List[str]] = {
 # URL-specific expansion values (for URLs used in code that is called for a subset of
 # the generic values)
 URL_EXPANSIONS: typing.Dict[str, typing.Dict[str, typing.List[str]]] = {
-  'module/{proto}/#{proto}-interface-support': { 'proto': [ 'ospf' ] },  # Only OSPF has optional intf attributes
 }
 
 def find_urls() -> typing.List[typing.Tuple[str, int, str]]:
@@ -50,6 +51,11 @@ def find_urls() -> typing.List[typing.Tuple[str, int, str]]:
     src = f.read_text()
     for m in YAML_URL_RE.finditer(src):
       result.append((str(f.relative_to(ROOT)), src.count('\n', 0, m.start()) + 1, m.group(2)))
+  for f in sorted((ROOT / 'netsim' / 'modules').glob('*.yml')):   # doc_url dictionaries in module defaults
+    src = f.read_text()
+    doc_urls = (yaml.safe_load(src) or {}).get('doc_url', {})
+    for key, url in doc_urls.items():
+      result.append((str(f.relative_to(ROOT)), src.count('\n', 0, src.find(f'\n  {key}:')) + 2, url))
   return result
 
 def expand_url(url: str) -> typing.Tuple[typing.List[str], typing.Optional[str]]:

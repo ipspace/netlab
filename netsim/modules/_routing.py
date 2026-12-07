@@ -108,7 +108,7 @@ def check_af_feature(
       f'{n_name} cannot run {proto} on {af}',
       log.IncorrectValue,
       proto,
-      doc_url=f'module/{proto}/#{proto}-platform' if af != 'ipv6' else 'platforms/#platform-ipv6-support')
+      doc_url=global_vars.get_doc_url(proto,'platform') if af != 'ipv6' else 'platforms/#platform-ipv6-support')
 
 # After parsing/building the IGP AF structure and offloading VRF interfaces into VRF data
 # structure, recheck the interface status. If there's no match between interface AF and IGP AF,
@@ -213,7 +213,7 @@ def passive(
           f'Device {ndata.device} (node {ndata.name}) does not support passive {proto} interfaces',
           log.IncorrectType,
           proto,
-          doc_url=f'module/{proto}/#{proto}-platform')
+          doc_url=global_vars.get_doc_url(proto,'platform'))
     return
 
   role = intf.get('role',"")
@@ -357,7 +357,9 @@ def build_vrf_interface_list(
       continue
     if not 'active' in node.vrfs[l.vrf][proto]:                       # Assume there are no IGP neighbors in this VRF
       node.vrfs[l.vrf][proto].active = False
-    node.vrfs[l.vrf][proto] = node[proto] + node.vrfs[l.vrf][proto]   # Add node IGP parameters to VRF IGP parameters
+    n_data = data.get_box(node[proto])                                # Get a copy of node IGP parameters
+    n_data.pop('import',None)                                         # ... without imports (they apply only to global RT)
+    node.vrfs[l.vrf][proto] = n_data + node.vrfs[l.vrf][proto]        # Add node IGP parameters to VRF IGP parameters
     data.append_to_list(
       node.vrfs[l.vrf][proto],
       list_name='interfaces',
@@ -436,7 +438,8 @@ def remove_unused_igp(node: Box, proto: str, remove_module: bool = True) -> bool
     text=f'{node.name} does not use {proto} on any non-loopback interface or VRF',
     more_hints=f'It has been removed from the list of modules active on {node.name}',
     flag='inactive',
-    module=proto)
+    module=proto,
+    doc_url=global_vars.get_doc_url(proto,'inactive'))
     
   return True
 
@@ -522,7 +525,7 @@ def check_intf_support(node: Box, proto: str, topology: Box) -> bool:
       category=log.IncorrectAttr,
       module=proto,
       more_data=err_list[kw],                     # ... together with the list of interfaces where it was found
-      doc_url=f'module/{proto}/#{proto}-interface-support')
+      doc_url=global_vars.get_doc_url(proto,'interface'))
 
   return False
 
@@ -662,7 +665,7 @@ def check_import_request(
       f'Device {node.device} (node {node.name}) does not support route import into {proto}',
       category=log.IncorrectValue,
       module=proto,
-      doc_url=f'module/{proto}/#{proto}-platform')
+      doc_url=global_vars.get_doc_url(proto,'import'))
     return
 
   i_dict = rdata['import']                                  # Use a temporary variable to shorten the code
@@ -672,7 +675,7 @@ def check_import_request(
         f'Device {node.device} (node {node.name}) cannot import {s_proto} routes into {proto}',
         category=log.IncorrectValue,
         module=proto,
-        doc_url=f'module/{proto}/#{proto}-platform')
+        doc_url=global_vars.get_doc_url(proto,'import'))
       continue
     i_data = i_dict[s_proto]
     if i_data is False:                                     # Remove requests to disable route import 
@@ -755,7 +758,7 @@ def process_imports(node: Box, proto: str, topology: Box, vrf_list: list) -> Non
           f'Route import to {proto} on node {node.name} (device {node.device}) is not VRF-aware',
           category=log.IncorrectValue,
           module=proto,
-          doc_url=f'module/{proto}/#{proto}-platform')
+          doc_url=global_vars.get_doc_url(proto,'vrf_import'))
 
 """
 remove_vrf_imports: remove incorrect VRF imports
@@ -820,7 +823,7 @@ def default_route_adjust(
       f'Device {node.device} (node {node.name}) cannot originate {proto} default route in {vname}',
       category=log.IncorrectValue,
       module=proto,
-      doc_url=f'module/{proto}/#{proto}-platform')
+      doc_url=global_vars.get_doc_url(proto,'platform'))
     return
   
   if 'policy' in vdata[proto].default:            # Add default route origination routing policy if needed
@@ -830,7 +833,8 @@ def default_route_adjust(
       log.error(
         f'Device {node.device} (node {node.name}) cannot use a route-map when originating {proto} default route in {vname}',
         category=log.IncorrectValue,
-        module=proto)
+        module=proto,
+        doc_url=global_vars.get_doc_url(proto,'default'))
 
 
 def process_default_route(node: Box, proto: str, topology: Box) -> None:

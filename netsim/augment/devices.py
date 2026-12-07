@@ -161,12 +161,14 @@ def optional_features_error(
       attribute: str,
       path: str,
       module: str,
-      category: typing.Optional[typing.Union[typing.Type[Warning],typing.Type[Exception]]] = None) -> None:
+      category: typing.Optional[typing.Union[typing.Type[Warning],typing.Type[Exception]]] = None,
+      doc_url: typing.Optional[str] = None) -> None:
 
   log.error(
     f'Device {node.device} does not support {attribute} used in {path}',
     category=log.IncorrectAttr if category is None else category,
-    module=module)
+    module=module,
+    doc_url=doc_url)
 
 def check_optional_features(
         data: Box,                  # The lab topology data to check
@@ -176,7 +178,8 @@ def check_optional_features(
         attribute: str,             # Path to the feature to check
         check_mode: FC_MODE = FC_MODE.WHITELIST,
         category: typing.Optional[typing.Union[typing.Type[Warning],typing.Type[Exception]]] = None,
-        features: typing.Optional[Box] = None) -> FC_MODE:
+        features: typing.Optional[Box] = None,
+        doc_url: typing.Optional[str] = None) -> FC_MODE:   # Platform support documentation (used in error messages)
 
   module = attribute.split('.')[0]
   if features is None:              # Fetch the initial device features (we'll set the value in recursive calls)
@@ -187,7 +190,7 @@ def check_optional_features(
     return FC_MODE.OK
 
   if features is False:             # The device has no idea about the required feature, get out of here
-    optional_features_error(node,attribute,path,module,category)
+    optional_features_error(node,attribute,path,module,category,doc_url)
     return FC_MODE.ERR_OPTIONAL if category is Warning else FC_MODE.ERR_ATTR
 
   if isinstance(features,str):      # Custom error message
@@ -195,7 +198,8 @@ def check_optional_features(
       features,
       category=Warning if category is None else category,
       more_data=f'Used in {path}',
-      module=module)
+      module=module,
+      doc_url=doc_url)
     return FC_MODE.ERR_OPTIONAL if category is None or category is Warning else FC_MODE.ERR_ATTR
 
   if isinstance(data,Box) and isinstance(features,Box):
@@ -204,13 +208,13 @@ def check_optional_features(
       if kw in features:            # Subfeature is mentioned, do a recursive check
         stat = check_optional_features(
                   data[kw],f'{path}.{kw}',node,topology,
-                  f'{attribute}.{kw}',check_mode,category,features[kw])
+                  f'{attribute}.{kw}',check_mode,category,features[kw],doc_url)
         if stat.value < OK.value:
           OK = stat
         continue                    # ... and move to the next feature
       if check_mode == FC_MODE.BLACKLIST:
         continue                    # Subfeature is not mentioned, we're in blacklist mode == > OK
-      optional_features_error(node,f'{attribute}.{kw}',f'{path}.{kw}',module,category)
+      optional_features_error(node,f'{attribute}.{kw}',f'{path}.{kw}',module,category,doc_url)
       OK = FC_MODE.ERR_ATTR         # In whitelisting mode a missing subfeature is an error
 
     return OK                       # Return the final result
@@ -290,7 +294,8 @@ def process_child_provider(pname: str, topology: Box, processed: list) -> None:
       log.error(
         f'Settings of device {dname} for provider {p_parent} (defaults.devices.{dname}.{p_parent}) must be a dictionary',
         category=log.IncorrectType,
-        module='providers')
+        module='providers',
+        doc_url='dev/devices/#dev-devices-provider-inheritance')
       ddata.pop(p_parent,None)                              # Report the error only once for all child providers
       continue
     try:
@@ -301,7 +306,8 @@ def process_child_provider(pname: str, topology: Box, processed: list) -> None:
         f'Cannot merge settings of device {dname} for provider {pname} with provider {p_parent}',
         more_data=str(ex),
         category=log.IncorrectValue,
-        module='providers')
+        module='providers',
+        doc_url='dev/devices/#dev-devices-provider-inheritance')
 
 def process_provider_inheritance(topology: Box) -> None:
   validate.list_of_providers = list(topology.defaults.providers.keys())   # Needed by must_be_provider
@@ -506,6 +512,7 @@ def augment_device_settings(topology: Box) -> None:
         log.error(
           f'Device {dname} defined in defaults.devices.{dname} does not have {kw} attribute',
           log.IncorrectValue,
-          'devices')
+          'devices',
+          doc_url='dev/devices/#dev-device-parameters')
 
   log.exit_on_error()

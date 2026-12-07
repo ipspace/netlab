@@ -93,6 +93,8 @@ See [BGP Policies Test Results](https://release.netlab.tools/_html/coverage.bgp.
 * Arista EOS and Aruba CX do not support node-level default local preference. Node-level **bgp.locpref** attribute (if specified) is thus applied to all interfaces that do not have an explicit **bgp.locpref** attribute. That might interfere with the **bgp.policy** interface attributes.
 * FRR implements BGP Roles starting with release 8.4. BIRD implements them starting with release 2.0.11. On BIRD, BGP roles are rendered into the BGP module configuration file (`daemons/bird/bgp.j2`).
 
+The link- and interface-level BGP policy attributes are applied only to EBGP sessions. _netlab_ generates a warning when you use them on links or interfaces without EBGP sessions ([more details](bgp-link-params)).
+
 (plugin-bgp-policy-apply)=
 ## Applying Routing Policies to EBGP Neighbors
 

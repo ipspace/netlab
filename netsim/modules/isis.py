@@ -114,7 +114,12 @@ class ISIS(_Module):
         _routing.passive(l,'isis',topology)
         err = _routing.network_type(l,'isis',['point-to-point'])
         if err:
-          log.error(err,more_data=[f'node {node.name} interface {l.ifname} ({l.name})'],category=log.IncorrectValue,module='isis')
+          log.error(
+            err,
+            more_data=[f'node {node.name} interface {l.ifname} ({l.name})'],
+            category=log.IncorrectValue,
+            module='isis',
+            doc_url='module/isis/#isis-link-params')
 
         # Normalize isis.cost into isis.metric
         if 'isis.cost' in l:
@@ -122,7 +127,8 @@ class ISIS(_Module):
             log.warning(
               text=f'metric and cost specified on the same interface; cost is ignored',
               more_data=[f'node {node.name} interface {l.ifname} ({l.name})'],
-              module='isis')
+              module='isis',
+              doc_url='module/isis/#isis-link-params')
           else:
             l.isis.metric = l.isis.cost
           l.isis.pop('cost',None)
@@ -137,7 +143,8 @@ class ISIS(_Module):
         flag='circuit_type',
         module='isis',
         more_data=f'Used on interface(s) {",".join(isis_ct_intf)}',
-        category=log.IncorrectAttr)
+        category=log.IncorrectAttr,
+        doc_url='module/isis/#isis-platform')
 
     _routing.igp_post_transform(node,topology,proto='isis',vrf_aware=True)
     bfd.multiprotocol_bfd_link_state(node,'isis')

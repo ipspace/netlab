@@ -351,6 +351,7 @@ def resolve_gateway_nexthop(sr_data: Box, node: Box, topology: Box, create_gw: b
         category=log.MissingValue,
         module='routing',
         flag='host_gw',
+        doc_url='links/#links-gateway',
         hint='host_gw')
       node._unnum_warning = True
 

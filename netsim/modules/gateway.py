@@ -249,12 +249,14 @@ class FHRP(_Module):
         intf.pop('gateway',None)
       return
     else:                                       # Otherwise merge global defaults with links settings (because we usually don't do that)
-      link.gateway = global_gateway + link.gateway
+      data.merge_with_removed_attributes(       # ... without bringing back the attributes the user removed (set to False)
+        d_to=link.gateway,
+        d_with=global_gateway)
 
     for k in ('id','protocol'):
       if not k in link.gateway or not link.gateway[k]:
         log.error(
-          f'Gateway attribute {k} is missing in {link._linkname}',
+          f'Gateway attribute {k} is missing or set to False in {link._linkname}',
           log.MissingValue,
           'gateway',
           more_data=strings.format_structured_dict(link),
@@ -297,6 +299,7 @@ class FHRP(_Module):
     log.warning(
       text=f"Node {node.name} does not use any FHRP technology, removing 'gateway' from node modules",
       flag='inactive',
-      module='gateway')
+      module='gateway',
+      doc_url='module/gateway/#gateway-link')
 
     remove_module(node,'gateway')

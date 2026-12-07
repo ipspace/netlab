@@ -128,9 +128,24 @@ links:
     ipv4: 172.16.1.0/24
   role: stub
   type: stub
+- _linkname: links[7]
+  bridge: input_7
+  interfaces:
+  - ifindex: 1
+    ifname: eth1
+    ipv4: 172.16.2.5/24
+    node: r4
+    vrf: green
+  linkindex: 7
+  node_count: 1
+  prefix:
+    ipv4: 172.16.2.0/24
+  role: stub
+  type: stub
 module:
 - isis
 - ospf
+- ripv2
 - bgp
 - vrf
 name: input
@@ -237,6 +252,8 @@ nodes:
         ipv4: true
         ipv6: true
       area: '49.0001'
+      import:
+        bgp: {}
       instance: Gandalf
       net: 49.0001.0000.0000.0001.00
       system_id: 0000.0000.0001
@@ -290,10 +307,7 @@ nodes:
             ipv4: true
           area: '49.0001'
           import:
-            bgp:
-              auto: true
-            connected:
-              auto: true
+            connected: {}
           instance: blue
           interfaces:
           - _parent_intf: Loopback1
@@ -568,10 +582,7 @@ nodes:
             ipv4: true
           area: '49.0001'
           import:
-            bgp:
-              auto: true
-            connected:
-              auto: true
+            connected: {}
           instance: blue
           interfaces:
           - _parent_intf: Loopback1
@@ -849,6 +860,8 @@ nodes:
       - _area_int: 1
         area: 0.0.0.1
         kind: regular
+      import:
+        connected: {}
       router_id: 10.0.0.4
     vrf:
       as: 65000
@@ -900,9 +913,79 @@ nodes:
         - '65000:1'
         rd: '65000:1'
         vrfidx: 100
+  r4:
+    af:
+      ipv4: true
+      vpnv4: true
+    box: none
+    device: none
+    hostname: clab-input-r4
+    id: 5
+    interfaces:
+    - bridge: input_7
+      ifindex: 1
+      ifname: eth1
+      ipv4: 172.16.2.5/24
+      linkindex: 7
+      name: r4 -> stub
+      neighbors: []
+      role: stub
+      type: stub
+      vrf: green
+    loopback:
+      ifindex: 0
+      ifname: Loopback0
+      ipv4: 10.0.0.5/32
+      neighbors: []
+      type: loopback
+      virtual_interface: true
+    mgmt:
+      ifname: eth0
+      ipv4: 192.168.121.105
+      mac: ca:fe:00:05:00:00
+    module:
+    - vrf
+    - ripv2
+    name: r4
+    vrf:
+      as: 65000
+    vrfs:
+      green:
+        af:
+          ipv4: true
+        export:
+        - '65000:6'
+        id: 6
+        import:
+        - '65000:6'
+        rd: '65000:6'
+        ripv2:
+          active: true
+          af:
+            ipv4: true
+          import:
+            connected: {}
+          interfaces:
+          - bridge: input_7
+            ifindex: 1
+            ifname: eth1
+            ipv4: 172.16.2.5/24
+            linkindex: 7
+            name: r4 -> stub
+            neighbors: []
+            ripv2:
+              passive: true
+            role: stub
+            type: stub
+            vrf: green
+          router_id: 10.0.0.5
+          version: 2
+        vrfidx: 100
 ospf:
   area: 0.0.0.0
 provider: clab
+ripv2:
+  version: 2
 vrf:
   as: 65000
 vrfs:
@@ -915,6 +998,8 @@ vrfs:
     isis:
       af:
         ipv4: true
+      import:
+        connected: true
     loopback: true
     ospf:
       area: 0.0.0.2

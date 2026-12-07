@@ -23,7 +23,7 @@ You can add structure to the list of links by formatting it as a dictionary, wit
 (link-formats)=
 ## Sample Link Formats
 
-The following simple topology file contains typical link format variants. For more details, read the extensive [link definition examples](example/link-definition.md)
+The following simple topology file contains typical link format variants. For more details, read the extensive [link definition examples](example/link-definition.md). Every node connected to a link must be defined in the [**nodes**](topo-nodes) dictionary or list, or be created by a [component include](topo-components).
 
 ```yaml
 ---
@@ -383,7 +383,7 @@ You can use the **ra** link- or interface dictionary to control the contents of 
 * **ra.onlink** -- set *on-link* flag on the link prefix when set to True or missing. Set **ra.onlink** to False to disable direct host-to-host communication.
 * **ra.dhcp** -- set *other configuration* flag when set to **other** or *managed configuration* flag when set to **all**. No DHCPv6-related flag is set by default.
 
-While you can set **ra** parameters on individual interfaces (node-to-link attachments), it's best to set them as link parameters to have a consistent set of parameters applied to all attached routers.
+While you can set **ra** parameters on individual interfaces (node-to-link attachments), it's best to set them as link parameters to have a consistent set of parameters applied to all attached routers. _netlab_ reports a warning when you set the **ra** parameters on a link with no attached routers, or on an interface of a host or a bridge.
 
 (links-mtu)=
 ## Changing MTU
@@ -467,6 +467,7 @@ A lab device could be a networking device or a host[^HOST]. Links with attached 
 * If the link **role** is not defined in the topology file, it's set to **stub**  to turn the attached router interfaces into *passive* interfaces[^NOPASS].
 * If the link **gateway** attribute is not defined (for example, by the [gateway module](module-gateway)), it's set to the IP address of the first attached non-host device. You can set the link **gateway** to any value you wish; the value is not checked.
 * The link **gateway** attribute is copied into the interface data of host nodes and is used to create static routes pointing to the default gateway during the initial device configuration.
+* A host cannot use a router interface without an IP address (an unnumbered interface) as its default gateway. _netlab_ generates a warning when a host is attached only to subnets on which all routers have unnumbered interfaces.
 
 [^HOST]: Host devices are identified by **role: host** node attribute. **linux** is the only built-in host device available at the moment.
 

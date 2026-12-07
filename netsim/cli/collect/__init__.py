@@ -100,7 +100,8 @@ def run_internal(args: argparse.Namespace, topology: Box, output_path: str, node
         log.error(
           f'Failed to collect configuration from {n} using {method}',
           more_data=str(ex),
-          module='collect')
+          module='collect',
+          doc_url='netlab/collect/#netlab-collect')
 
   suffix = '.' + (args.suffix or 'cfg')
   with concurrent.futures.ThreadPoolExecutor() as executor:

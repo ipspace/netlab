@@ -62,8 +62,7 @@ _netlab_ supports these  BGP features on [all platforms supporting BGP configura
 * BGP route reflectors
 * Next-hop-self control on IBGP sessions
 * BGP community propagation
-* Configurable activation of default address families
-* Configurable link prefix and routing table advertisement
+* Configurable link prefix advertisement
 * Additional (dummy) prefix advertisement
 * Static router-id and cluster-id
 
@@ -73,11 +72,23 @@ The following features are only supported on a subset of platforms:
 - title: BGP<br>confederations
   enabled: |
     bgp.confederation
+- title: Configurable<br>AF activation
+  enabled: |
+    bgp.activate_af
+- title: Routing table<br>advertisement[^BGPADV]
+  enabled: |
+    bgp.advertise
 - title: Route<br>import
   enabled: |
     bgp['import']
   caveats: |
     bgp.caveats['import']
+```
+
+(bgp-platform-vrf)=
+These platforms support [BGP in VRFs](bgp-vrf) (used by the [VRF](module-vrf) and [EVPN](module-evpn) modules) and the configurable import of other routing protocols into VRF BGP instances:
+
+```{features}
 - title: BGP in VRF
   enabled: vrf.bgp
 - title: VRF Route<br>import
@@ -122,6 +133,8 @@ These devices support BGP local-AS functionality to build EBGP or IBGP sessions:
 * See [BGP Integration Tests Results](https://release.netlab.tools/_html/coverage.bgp) for more details.
 * Use the `netlab show modules -m bgp` command to display the route types that can be imported into BGP.
 ```
+
+[^BGPADV]: The **[bgp.advertise](bgp-node-params)** node/VRF attribute (advertising prefixes from the IP routing table)
 
 [^INTv4]: IPv4 address family activated on an EBGP session established between IPv6 LLA interfaces and using IPv6 next hop for IPv4 prefixes according to RFC 8950
 
@@ -259,6 +272,8 @@ You can also use these link-level parameters to influence the BGP prefix adverti
 * **bgp.advertise** -- The BGP process will advertise the link IP prefix.
 
 You can also [turn off all EBGP sessions on a link](routing_disable).
+
+The [](plugin-bgp-session) and [](plugin-bgp-policy) plugins add link- and interface-level BGP attributes that apply to EBGP sessions (for example, **bgp.password** or **bgp.locpref**). IBGP sessions are not associated with links, so these attributes make no sense on intra-AS links (or VLANs). _netlab_ generates a warning when you use them on a link without EBGP sessions; set **defaults.bgp.warnings.intra_as_attr** to **False** to hide it. See the [BGP session plugin](bgp-session-apply) documentation for details on applying session attributes to IBGP sessions.
 
 See [examples](#more-examples) for sample usage guidelines.
 

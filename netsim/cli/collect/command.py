@@ -41,7 +41,8 @@ def collect(node: str, output: str, suffix: str, topology: Box) -> typing.Option
           skip_header=True,
           module='collect',
           category=log.ErrorAbort,
-          more_hints=f"Command: {cmd}")
+          more_hints=f"Command: {cmd}",
+          doc_url='netlab/collect/#netlab-collect')
         return None
       if not result:                              # ... nothing collected? Move on
         log.info(f'{action} configuration on {node} is empty; skipping')
@@ -63,5 +64,6 @@ def collect(node: str, output: str, suffix: str, topology: Box) -> typing.Option
       category=log.ErrorAbort,
       skip_header=True,
       module='collect',
-      more_data=str(ex))
+      more_data=str(ex),
+      doc_url='netlab/collect/#netlab-collect')
     return False

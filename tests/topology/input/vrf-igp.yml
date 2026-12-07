@@ -9,12 +9,14 @@ bgp.as: 65000
 vrfs:
   red:
   blue:
+    isis.import: [ connected ]  # Explicit VRF IS-IS import (global VRF data)
     ospf.area: 0.0.0.2          # Regression test for #494
     isis.af.ipv4: True          # No IPv6 IS-IS in blue VRF
     loopback: true              # ... needs a loopback to make sure loopback and phy intf are in the same OSPF area
 
 nodes:
   pe1:
+    isis.import: [ bgp ]        # Node-level imports must not leak into VRF instances
   pe2:
     vrf.loopback: true
     vrfs:
@@ -27,11 +29,18 @@ nodes:
     bgp.as: 65001
   r3:
     module: [vrf, ospf]
+    ospf.import: [ connected ]  # Node-level imports must not leak into VRF instances
     vrfs:
       yellow:
         rd: 1
       brown:
         ospf.active: true
+  r4:
+    module: [vrf, ripv2]
+    vrfs:
+      green:
+        ripv2.import: [ connected ]   # Explicit VRF RIPv2 import (node VRF data)
+        ripv2.active: true
 links:
 - pe1:
   pe2:
@@ -51,3 +60,5 @@ links:
     vrf: yellow
 - r3:
     vrf: brown
+- r4:
+    vrf: green

@@ -32,7 +32,8 @@ def validate_evpn_lists(toponode: Box, obj_path: str, topology: Box, create: boo
     create_default=create,
     merge_topology=False,
     default_filter=lambda v: 'vni' in v and v.vni,
-    module='evpn')
+    module='evpn',
+    doc_url='module/evpn/#evpn-global-parameters')
 
   _dataplane.validate_object_reference_list(
     parent=toponode if not toponode is topology else None,
@@ -40,11 +41,12 @@ def validate_evpn_lists(toponode: Box, obj_path: str, topology: Box, create: boo
     topology=topology, 
     list_name='evpn.vrfs',
     reference_dictionary='vrfs',
-    reference_name='VLAN',
+    reference_name='VRF',
     create_default=create,
     merge_topology=False,
     default_filter=lambda v: False if not isinstance(v,Box) else v.get('evpn.transit_vni',False),
-    module='evpn')
+    module='evpn',
+    doc_url='module/evpn/#evpn-global-parameters')
 
 """
 Get the transport AF used for EVPN on this node:
@@ -245,7 +247,8 @@ def validate_no_node_vrf_attributes(node: Box, topology: Box) -> None:
         f'VRF {vname} in node {node.name} cannot have evpn attributes',
         log.IncorrectValue,
         'evpn',
-        hint='node_attr')
+        hint='node_attr',
+        doc_url='module/evpn/#evpn-irb')
 
 """
 Validate transit VNI values and register them with the VNI set
@@ -531,7 +534,8 @@ def check_vlan_rt_values(node: Box, topology: Box) -> None:
       log.error(
         f'Device {node.device} (node {node.name}) does not support multiple {dir} EVPN RT (vlan {vname})',
         category=log.IncorrectValue,
-        module='evpn')
+        module='evpn',
+        doc_url='module/evpn/#evpn-vlan-service')
 
 """
 Remove unneeded in-VRF EBGP sessions between EVPN routers

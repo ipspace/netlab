@@ -1,3 +1,4 @@
+(module-bfd)=
 # Bidirectional Forwarding Detection (BFD) Configuration Module
 
 This configuration module configures the basic BFD ([RFC5880](https://datatracker.ietf.org/doc/html/rfc5880)) parameters. To configure fast failover with BFD, use the routing protocol [configuration modules](../module-reference.md). You can use BFD with [IS-IS](isis.md), [OSPF](ospf.md), and BGP (through the **[bgp.session](plugin-bgp-session)** plugin).

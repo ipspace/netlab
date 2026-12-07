@@ -139,13 +139,15 @@ def wrong_type_message(
   if '_hint' in context:
     ctxt.extend(textwrap.wrap(context['_hint']))
 
+  alt_value = False                                    # An alt type rejected the value, not its type
   if '_value' in err_stat:                             # _value contains explanation why the value is incorrect
     expected = err_stat.get('_value')                  # ... even though the type is correct
   else:
     if isinstance(context,dict) and '_alt_types' in context:
       expected += err_add_alt_types(context,exp_type)
       ctxt = []
-    expected += f', found {wrong_type}'                 # A more generic message, add wrong type
+      alt_value = bool(context.get('_alt_value',False)) and not isinstance(value,(dict,list))
+    expected += f', found {value!r}' if alt_value else f', found {wrong_type}'
 
   if 'NOATTR:' in path:                                 # Deal with values that are not attributes
     path = path.replace('NOATTR:','')
@@ -167,7 +169,7 @@ def wrong_type_message(
 
   log.error(
     text=f'{path} must be {expected}',
-    category=log.IncorrectValue if '_value' in err_stat else log.IncorrectType,
+    category=log.IncorrectValue if '_value' in err_stat or alt_value else log.IncorrectType,
     module=module or 'topology',
     more_hints=ctxt,
     more_data=err_stat.get('_more_data',None),

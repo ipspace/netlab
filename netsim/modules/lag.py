@@ -201,7 +201,8 @@ def set_lag_ifindex(bond: Box, intf: Box, topology: Box) -> bool:
       log.error(f'Selected lag.ifindex({intf_lag_ifindex}) conflicts with device specific reserved range ' +
                 f'{features.lag.reserved_ifindex_range} for node {_n.name} ({_n.device})',
         category=log.IncorrectValue,
-        module='lag')
+        module='lag',
+        doc_url='module/lag/#lag-params')
       return False
   return True
 

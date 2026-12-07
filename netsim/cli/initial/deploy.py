@@ -61,7 +61,8 @@ def deploy_internal_config(nodeset: list, topology: Box, args: argparse.Namespac
         f"Failed to deploy configuration on {n_name}",
         category=log.FatalError,
         module='initial',
-        more_data=str(ex))
+        more_data=str(ex),
+        doc_url='netlab/initial/#netlab-initial-debug')
 
   with concurrent.futures.ThreadPoolExecutor() as executor:
     executor.map(deploy_node, nodeset)
@@ -173,7 +174,7 @@ def run(
   if nodeset is None:
     nodeset = utils.get_deploy_nodeset(args,topology)
   if not nodeset:
-    error_and_exit("The specified nodeset is empty, there are no nodes to configure")
+    error_and_exit("The specified nodeset is empty, there are no nodes to configure",doc_url='netlab/inspect/#netlab-inspect-node')
 
   normalize_only = args.normalize
   normalize_list = get_normalize_list(topology,nodeset)
@@ -200,7 +201,7 @@ def run(
       print_internal_stats(topology,not used_ansible)
 
     if not status_ansible or not status_internal:
-      error_and_exit('Failed to normalize device configurations')
+      error_and_exit('Failed to normalize device configurations',doc_url='netlab/initial/#netlab-initial-debug')
 
   if normalize_only:
     if not normalize_list:
@@ -215,7 +216,7 @@ def run(
   print_internal_stats(topology,not used_ansible)
 
   if not status_internal or not status_ansible:
-    error_and_exit("Configuration deployment failed")
+    error_and_exit("Configuration deployment failed",doc_url='netlab/initial/#netlab-initial-debug')
 
   message = get_message(topology, "initial", True)
   if message and not args.no_message:

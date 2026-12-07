@@ -65,6 +65,12 @@ The following parameters can be set globally or per node:
 * **vrf.loopback** (bool): Create loopback interfaces for all VRFs used on this node
 * **vrf.as**: The default AS number used in RD/RT values when **bgp.as** is not set ([more details](default-vrf-values)). The system default for **vrf.as** is 65000.
 
+Inter-VRF route leaking requires a BGP AS number on most devices. _netlab_ uses the node **vrf.as** value as the BGP AS number on nodes without **bgp.as**, and reports an error when neither is set.
+
+```{tip}
+The VRF configuration module is automatically removed from a node that does not use any VRFs. In that case, _netlab_ generates a warning that can be turned off by setting **‌defaults.vrf.warnings.inactive** to **‌False**.
+```
+
 (module-vrf-definition)=
 ## VRF Definition
 
@@ -99,7 +105,8 @@ You can also set these parameters to influence routing protocols within a VRF.
 * **bgp.router_id** -- per-VRF BGP router ID. You have to set this parameter if you want to configure inter-VRF EBGP sessions between interfaces of the same device.[^ELB]
 * **ospf.router_id** -- per-VRF OSPF router ID. You can use this parameter for the same reasons as **bgp.router_id** or if you want consistent OSPF router IDs on Cisco IOS.
 * **_igp_.af** -- specify the [address families](routing_af) you want to use with **isis**, **ospf**, or **rip** VRF instance.
-* You can also specify OSPF route redistribution (**import**), **default** route origination, and default OSPF **password** and **timers**.
+* **isis.import**, **ospf.import**, or **ripv2.import** -- [route redistribution](routing_import) into the VRF IS-IS, OSPF, or RIP instance. By default, _netlab_ redistributes BGP and connected routes into VRF IGP instances on all network devices.
+* You can also specify OSPF **default** route origination, and default OSPF **password** and **timers**.
 
 [^ELB]: That's how some people implement inter-VRF route leaking. You don't want to know the details ;)
 

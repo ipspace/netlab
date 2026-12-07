@@ -88,17 +88,25 @@ def process_srv6_locator(node: Box, topology: Box) -> None:
 
 class SRV6(_Module):
   """
-  module_pre_default - create the default SRv6 locator address pool
+  module_normalize - check legacy global attributes before they're copied into nodes
   """
-  def module_pre_default(self, topology: Box) -> None:
-    if 'srv6' in topology:
+  def module_normalize(self, topology: Box) -> None:
+    if 'srv6' not in topology:
+      return
+    try:                                                    # The data has not been validated yet
       validate.legacy_attributes(
         t_object=topology,
         topology=topology,
         o_path=f'',
         module='srv6',
         attr_namespace='global')
+    except Exception:                                       # ... ignore errors, attribute validation
+      pass                                                  # ... will report invalid data structures
 
+  """
+  module_pre_default - create the default SRv6 locator address pool
+  """
+  def module_pre_default(self, topology: Box) -> None:
     # Defining this as _top addressing includes it in *every* topology
     POOL_NAME = get_pool_name()
     if POOL_NAME not in topology.defaults.addressing:

@@ -5,6 +5,7 @@ You can use the **ospf.areas** plugin to configure stub and NSSA areas, area ran
 
 The plugin also supports suppressing inter-area routes in stub/NSSA areas, resulting in totally stubby/NSSA areas. This feature might not be available on all supported platforms.
 
+(plugin-ospf-areas-platform)=
 ## Supported Platforms
 
 The plugin includes Jinja2 templates for the following platforms:

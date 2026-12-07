@@ -52,6 +52,8 @@ See [VXLAN Integration Tests Results](https://release.netlab.tools/_html/coverag
 
 The only supported value for **vxlan.flooding** parameter for non-EVPN deployments is **static** (statically configured ingress replication). The EVPN module changes the default **vxlan.flooding** value to **evpn**.
 
+You can set the **vni** attribute of a global VLAN only in the global VLAN definition; you cannot change it in the node VLAN data.
+
 ## Module Parameters
 
 The following default parameters influence VNI assignment:
@@ -89,7 +91,7 @@ All VLAN-specific ingress replication lists are merged into a node-level ingress
 (vxlan-vtep)=
 ## Changing the VXLAN VTEP Source interface/address
 
-_netlab_ assumes you want to use the first loopback interface/address as the VTEP source interface/address.
+_netlab_ assumes you want to use the first loopback interface/address as the VTEP source interface/address. A VXLAN-enabled node must also be connected to at least one link (the underlay network used to reach other VTEPs).
 
 If you want your node to use a different loopback interface as VXLAN VTEP, you need to define a *loopback link*, and add the **vxlan.vtep** attribute set to **true**, i.e.:
 

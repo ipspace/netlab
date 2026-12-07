@@ -21,7 +21,7 @@ from ..utils.callback import Callback
 no_propagate_list = [
   "attributes", "extra_attributes", "features", "feature_defaults", "hooks",
   "requires", "supported_on", "no_propagate",
-  "config_after", "transform_after", "warnings" ]
+  "config_after", "transform_after", "warnings", "doc_url" ]
 
 """
 Return the authoritative list of all modules.
@@ -232,7 +232,13 @@ def merge_node_module_params(topology: Box) -> None:
       for m in n.module:
         if not m in topology.defaults:      # Cannot propagate parameters of unknown module
           continue                          # ... error will be reported later
-        if m in topology:
+        if m in n and n[m] is None:         # Module key without a value == no module settings
+          n[m] = data.get_empty_box()
+        if m in n and not isinstance(n[m],Box):
+          continue                          # Invalid node module settings, attribute validation will report them
+        if m in topology and topology[m] is None:
+          topology[m] = data.get_empty_box()
+        if m in topology and isinstance(topology[m],Box):
           global_settings = get_propagated_global_module_params(m,topology.get(m,{}),topology.defaults[m])
           if global_settings:
             n[m] = global_settings + n[m]
@@ -313,7 +319,8 @@ def merge_global_module_params(topology: Box) -> None:
       log.error(
         f"Unknown module {m} (we found no system defaults for it)",
         log.IncorrectValue,
-        'module')
+        'module',
+        doc_url='modules/#modules-specify')
       continue                                                  # Nope. Weird, but doesn't matter right now.
     mod_def = topology.defaults[m]
     if not isinstance(mod_def,dict):                            # Are module defaults a dict?
@@ -327,6 +334,10 @@ def merge_global_module_params(topology: Box) -> None:
     for remove_key in no_propagate:                             # We got the list of unwanted attributes.
       default_copy.pop(remove_key,None)                         # ... remove them with extreme prejudice
 
+    if m in topology and topology[m] is None:    # Module key without a value == no module settings
+      topology[m] = data.get_empty_box()
+    if m in topology and not isinstance(topology[m],Box):
+      continue                                   # Invalid global module settings, attribute validation will report them
     if len(default_copy):                        # Anything left? Let's merge it with existing settings
       topology[m] = default_copy + topology[m]   # Have to use this convoluted way to prevent generating empty dict
 
@@ -551,7 +562,8 @@ def check_extra_modules(l: Box, mod_list: dict, topology: Box, topo_mods: list) 
           f'but no attached nodes use these module(s)',
     flag='no_nodes',
     module='modules',
-    more_hints=['A module attribute on a link makes sense only when an attached node uses that module'])
+    more_hints=['A module attribute on a link makes sense only when an attached node uses that module'],
+    doc_url='modules/#modules-specify')
 
   # ... and remember what warnings we already generated
   data.append_to_list(l,'_warning_extra_mod',extra_mod,flatten=True)

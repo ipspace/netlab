@@ -183,7 +183,8 @@ def build_ibgp_sessions(node: Box, sessions: Box, topology: Box) -> None:
       text=f'Node {node.name} has IBGP sessions but no IGP',
       module='bgp',
       flag='missing_igp',
-      more_hints=[ f'Add a supported IGP {igp_text} to the list of modules' ])
+      more_hints=[ f'Add a supported IGP {igp_text} to the list of modules' ],
+      doc_url='module/bgp/#bgp-ibgp-sessions')
 
 """
 get_interface_as -- given an interface and a node, find the real AS that would be used in an EBGP session
@@ -481,7 +482,8 @@ def build_bgp_sessions(node: Box, topology: Box) -> None:
       log.error(
         f'node {node.name} (device {node.device}) does not support configurable activation of default BGP address families',
         log.IncorrectValue,
-        'bgp')
+        'bgp',
+        doc_url='module/bgp/#bgp-platform')
       return
 
   activate = node.bgp.get('activate') or data.get_box(BGP_DEFAULT_SESSIONS)
@@ -532,7 +534,8 @@ def check_advertise_data(node: Box, topology: Box) -> None:
         text=text_msg,
         module='bgp',
         flag='advertise',
-        category=log.IncorrectAttr)
+        category=log.IncorrectAttr,
+        doc_url='module/bgp/#bgp-platform')
 
 """
 bgp_build_advertise_list: build per-VRF bgp.advertise lists from interface bgp.advertise flags
@@ -872,7 +875,8 @@ def warn_bgp_attributes(o_name: str, o_type: str, attr: Box, topology: Box) -> N
     text=f'You cannot use BGP attribute(s) {",".join(attr)} on intra-AS {o_type} {o_name}',
     more_data=m_data,
     module='bgp',
-    flag='intra_as_attr')
+    flag='intra_as_attr',
+    doc_url='module/bgp/#bgp-link-params')
 
 """
 link_ebgp_role_set -- set EBGP role for a regular link
