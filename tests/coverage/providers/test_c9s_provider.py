@@ -27,7 +27,7 @@ def test_c9s_topology_file(topology: Box, tmp_path: pathlib.Path, monkeypatch: p
   monkeypatch.chdir(tmp_path)                       # The provider creates the node files in the current directory
   get_provider_module(topology,'c9s').create(topology,'clab.yml')
   c_nodes = yaml.safe_load((tmp_path / 'clab.yml').read_text())['topology']['nodes']
-  assert not [ n_name for n_name,n_data in c_nodes.items() if 'group' in n_data or 'stages' in n_data ]
+  assert not [ n_name for n_name,n_data in c_nodes.items() if 'stages' in n_data ]
   assert c_nodes['h1']['restart-policy'] == 'always'
   assert c_nodes['h2']['restart-policy'] == 'unless-stopped'
   assert not [ b for n_data in c_nodes.values() for b in n_data.get('binds',[]) if b.endswith(':/etc/hosts') ]

@@ -12,7 +12,7 @@ from box import Box
 
 from ..augment import devices, links
 from ..cli import external_commands
-from ..data import append_to_list, get_box, get_empty_box
+from ..data import append_to_list, get_empty_box
 from ..utils import log
 from . import PRINT_LOCK, _Provider
 from .clab import Containerlab, binds, configs
@@ -120,13 +120,10 @@ class Clabernetes(Containerlab):
 
   """
   Create the containerlab topology file without the containerlab batches and stages (clabernetes
-  does not support them, so we skip the Containerlab.create method adding them) and the node
-  groups (clabernetes uses the node group as a Kubernetes label that cannot contain a list of groups)
+  does not support them, so we skip the Containerlab.create method adding them)
   """
   def create(self, topology: Box, fname: typing.Optional[str]) -> None:
-    c_topology = get_box(topology)
-    c_topology.pop('groups',None)
-    _Provider.create(self,c_topology,fname)
+    _Provider.create(self,topology,fname)
 
   """
   The lab runs in the Kubernetes cluster: there are no bridges, kernel modules, or OVS installation
