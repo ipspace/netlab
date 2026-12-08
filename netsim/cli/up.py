@@ -80,6 +80,12 @@ def up_parse_args(standalone: bool) -> argparse.ArgumentParser:
     dest='validate',
     action='store_true',
     help=argparse.SUPPRESS)
+  parser.add_argument(
+    '--phase',
+    dest='phase',
+    action='store',
+    choices=['pre-start','post-start'],
+    help='Execute only the steps before or after the provider start command')
   return parser
 
 """
@@ -200,9 +206,14 @@ def provider_probes(topology: Box) -> None:
     external_commands.run_probes(defaults,s_provider)
 
 """
-Start lab topology for a single provider
+Start lab topology for a single provider. The pre-start phase stops before the provider start command,
+the post-start phase continues after it
 """
-def start_provider_lab(topology: Box, pname: str, sname: typing.Optional[str] = None) -> None:
+def start_provider_lab(
+      topology: Box,
+      pname: str,
+      sname: typing.Optional[str] = None,
+      phase: typing.Optional[str] = None) -> None:
   p_name   = sname or pname
   p_module = providers.get_provider_module(topology,p_name)
 
@@ -211,17 +222,22 @@ def start_provider_lab(topology: Box, pname: str, sname: typing.Optional[str] = 
   else:
     p_topology = topology
 
-  status_start_provider(topology,p_name)
   defaults = topology.defaults
-  _hooks.run_cli_hooks(topology,'up',f'pre_start_{p_name}')
+  if phase != 'post-start':
+    status_start_provider(topology,p_name)
+    _hooks.run_cli_hooks(topology,'up',f'pre_start_{p_name}')
+    p_module.call('pre_start_lab',p_topology)
+  if phase == 'pre-start':                                    # Someone else will start the provider workload
+    return
 
-  p_module.call('pre_start_lab',p_topology)
   if sname is not None:
     exec_command = defaults.providers[pname][sname].start
   else:
     exec_command = defaults.providers[pname].start
 
   exec_list = exec_command if isinstance(exec_command,list) else [ exec_command ]
+  if phase == 'post-start':                                   # ... and has already started it
+    exec_list = []
   for cmd in exec_list:
     print(f"provider {p_name}: executing {cmd}",flush=True)
     if not external_commands.run_command(cmd):
@@ -231,6 +247,16 @@ def start_provider_lab(topology: Box, pname: str, sname: typing.Optional[str] = 
   _hooks.run_cli_hooks(topology,'up',f'post_start_{p_name}')
 
   lab_status_change(topology,f'{p_name} workload started')
+
+"""
+The phases split the start or stop process around the start or stop command of a single provider
+"""
+def check_lab_phase(topology: Box, command: str, doc_url: str) -> None:
+  if topology[topology.provider].providers:
+    log.fatal(
+      f'Cannot use "{command} --phase" with a lab topology that uses more than one provider',
+      module=command,
+      doc_url=doc_url)
 
 """
 Recreate secondary configuration file
@@ -353,10 +379,18 @@ def run_up(cli_args: typing.List[str]) -> None:
   (args,rest) = up_args_parser.parse_known_args(cli_args)
   if args.reload and args.no_config:
     log.fatal('Cannot combine --reload-config and --no-config',doc_url='netlab/up/#netlab-up-reload')
+  if args.phase == 'post-start' and not args.snapshot:        # The post-start phase continues with the snapshot
+    cli_args = [ *cli_args, '--snapshot' ]                    # ... of the transformed lab topology
+    (args,rest) = up_args_parser.parse_known_args(cli_args)
 
   set_dry_run(args)
   if not args.snapshot and not is_dry_run():
     check_existing_lab()
+  if args.phase == 'post-start' and not is_dry_run() and not _status.is_directory_locked():
+    log.fatal(
+      'Execute "netlab up --phase pre-start" before "netlab up --phase post-start"',
+      module='netlab up',
+      doc_url='netlab/up/#netlab-up-phase')
 
   topology = get_topology(args,cli_args)
 
@@ -368,28 +402,36 @@ def run_up(cli_args: typing.List[str]) -> None:
     os.environ["ANSIBLE_STDOUT_CALLBACK"] = "selective"
 
   external_commands.LOG_COMMANDS = True
-  _hooks.run_cli_hooks(topology,'up','pre_probe')
-  provider_probes(topology)
-  if not args.no_config:
-    process_config_sw_check(topology)
+  if args.phase:
+    check_lab_phase(topology,'netlab up','netlab/up/#netlab-up-phase')
+  if args.phase != 'post-start':
+    _hooks.run_cli_hooks(topology,'up','pre_probe')
+    if not args.phase:                                        # The probes check the tools that start the lab
+      provider_probes(topology)
+    if not args.no_config:
+      process_config_sw_check(topology)
 
   p_provider = topology.provider
   p_module = providers.get_provider_module(topology,p_provider)
   providers.mark_providers(topology)
   p_module.call('pre_output_transform',topology)
 
-  providers.validate_images(topology)
+  if args.phase != 'post-start':
+    providers.validate_images(topology)
 
-  status_start_lab(topology)
-  if 'err_conflict' in topology.defaults:
-    log.fatal(f'race condition, lab instance already running in {topology.defaults.err_conflict}')
+    status_start_lab(topology)
+    if 'err_conflict' in topology.defaults:
+      log.fatal(f'race condition, lab instance already running in {topology.defaults.err_conflict}')
 
-  if not is_dry_run():
-    _status.lock_directory()
+    if not is_dry_run():
+      _status.lock_directory()
 
-  log.section_header('Starting',f'{p_provider} nodes')
-  _hooks.run_cli_hooks(topology,'up',f'pre_start_lab')
-  start_provider_lab(topology,p_provider)
+    log.section_header('Starting',f'{p_provider} nodes')
+    _hooks.run_cli_hooks(topology,'up',f'pre_start_lab')
+
+  start_provider_lab(topology,p_provider,phase=args.phase)
+  if args.phase == 'pre-start':
+    return
 
   for s_provider in topology[p_provider].providers:
     log.section_header('Starting',f'{s_provider} nodes')

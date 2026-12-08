@@ -11,7 +11,8 @@ You can use the [CLI hooks](dev-cli-hooks) to [execute additional commands](dev-
 
 ```
 $ netlab down -h
-usage: netlab down [-h] [-v] [--cleanup] [--dry-run] [--force] [-i INSTANCE]
+usage: netlab down [-h] [-v] [--cleanup] [--dry-run] [--force]
+                   [--phase {pre-stop,post-stop}] [-i INSTANCE]
 
 Destroy the virtual lab
 
@@ -22,6 +23,9 @@ options:
   --dry-run             Print the commands that would be executed, but do not execute
                         them
   --force               Force shutdown or cleanup (use at your own risk)
+  --phase {pre-stop,post-stop}
+                        Execute only the steps before or after the provider stop
+                        command
   -i INSTANCE, --instance INSTANCE
                         Specify lab instance to shut down
 ```
@@ -39,3 +43,17 @@ Notes:
 **netlab down** command checks the _netlab_ status file (default: `~/.netlab/status.yaml`) to verify that the current lab instance (default: `default`) is not running in another directory. You can decide to proceed if you want to remove _netlab_ artifacts from the current directory, but the shutdown/cleanup process might impact the lab instance running in another directory.
 
 After a successful completion, the **netlab down** command removes the `netlab.lock` file from the current directory and all information about the lab instance from the _netlab_ status file.
+
+(netlab-down-phase)=
+## Stopping the Lab Workload with an External Tool
+
+If you started the lab workload with an external tool and **[netlab up --phase](netlab-up-phase)**, stop it in the same way:
+
+1. **netlab down --phase pre-stop** stops the external tools and executes the steps before the provider stop command.
+2. The external tool stops the lab workload.
+3. **netlab down --phase post-stop** executes the steps after the provider stop command (for example, it removes the bridges created by **netlab up**), removes the configuration files when used with the `--cleanup` flag, and removes the lab instance from the _netlab_ status file.
+
+Notes:
+
+* The pre-stop phase ignores the `--cleanup` flag; use it in the post-stop phase.
+* You cannot use the `--phase` parameter with lab topologies that use more than one virtualization provider.

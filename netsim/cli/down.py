@@ -25,7 +25,7 @@ from . import (
   set_dry_run,
   set_env_args,
 )
-from .up import provider_probes
+from .up import check_lab_phase, provider_probes
 
 
 #
@@ -57,6 +57,12 @@ def down_parse(args: typing.List[str]) -> argparse.Namespace:
     dest='force',
     action='count', default = 0,
     help='Force shutdown or cleanup (use at your own risk)')
+  parser.add_argument(
+    '--phase',
+    dest='phase',
+    action='store',
+    choices=['pre-stop','post-stop'],
+    help='Execute only the steps before or after the provider stop command')
   parser_lab_location(parser,instance=True,snapshot=True,action='shut down')
 
   return parser.parse_args(args)
@@ -95,12 +101,14 @@ def tool_cleanup(topology: Box, verbose: bool = False) -> None:
       print(f"... cleaned up {tool} data")
 
 #
-# Stop the provider-specific workloads
+# Stop the provider-specific workloads. The pre-stop phase stops before the provider stop command,
+# the post-stop phase continues after it
 #
 def stop_provider_lab(
       topology: Box,
       pname: str,
-      sname: typing.Optional[str] = None) -> None:
+      sname: typing.Optional[str] = None,
+      phase: typing.Optional[str] = None) -> None:
   p_name = sname or pname
   p_topology = providers.select_topology(topology,p_name)
   p_module   = providers.get_provider_module(topology,p_name)
@@ -109,9 +117,14 @@ def stop_provider_lab(
   if sname is not None:
     exec_command = topology.defaults.providers[pname][sname].stop
 
-  _hooks.run_cli_hooks(topology,'down',f'pre_stop_{p_name}')
-  p_module.call('pre_stop_lab',p_topology)
-  external_commands.stop_lab(topology.defaults,p_name,"netlab down",exec_command)
+  if phase != 'post-stop':
+    _hooks.run_cli_hooks(topology,'down',f'pre_stop_{p_name}')
+    p_module.call('pre_stop_lab',p_topology)
+  if phase == 'pre-stop':                                     # Someone else will stop the provider workload
+    return
+
+  if phase is None:
+    external_commands.stop_lab(topology.defaults,p_name,"netlab down",exec_command)
   p_module.call('post_stop_lab',p_topology)
   _hooks.run_cli_hooks(topology,'down',f'post_stop_{p_name}')
 
@@ -157,7 +170,7 @@ def stop_external_tools(args: argparse.Namespace, topology: Box) -> None:
   lab_status_change(topology,f'external tools stopped')
 
 def stop_all(topology: Box, args: argparse.Namespace) -> None:
-  if 'tools' in topology:
+  if 'tools' in topology and args.phase != 'post-stop':
     log.section_header('Stopping','external tools','yellow')
     stop_external_tools(args,topology)
 
@@ -166,7 +179,8 @@ def stop_all(topology: Box, args: argparse.Namespace) -> None:
   providers.mark_providers(topology)
   p_module.call('pre_output_transform',topology)
 
-  _hooks.run_cli_hooks(topology,'down','pre_stop_lab')
+  if args.phase != 'post-stop':
+    _hooks.run_cli_hooks(topology,'down','pre_stop_lab')
   for s_provider in topology[p_provider].providers:
     lab_status_change(topology,f'stopping {s_provider} provider')
     try:
@@ -178,13 +192,15 @@ def stop_all(topology: Box, args: argparse.Namespace) -> None:
     print()
 
   try:
-    lab_status_change(topology,f'stopping {p_provider} provider')
-    log.section_header('Stopping',f'{p_provider} nodes','yellow')
-    stop_provider_lab(topology,p_provider)
+    if args.phase != 'post-stop':
+      lab_status_change(topology,f'stopping {p_provider} provider')
+      log.section_header('Stopping',f'{p_provider} nodes','yellow')
+    stop_provider_lab(topology,p_provider,phase=args.phase)
   except:
     if not args.force:
       sys.exit(1)
-  _hooks.run_cli_hooks(topology,'down','post_stop_lab')
+  if args.phase != 'pre-stop':
+    _hooks.run_cli_hooks(topology,'down','post_stop_lab')
 
 def run(cli_args: typing.List[str]) -> None:
   args = down_parse(cli_args)
@@ -194,12 +210,16 @@ def run(cli_args: typing.List[str]) -> None:
   topology = load_snapshot(args,ghosts=False)
   mismatch = lab_dir_mismatch(topology,args)
   set_env_args(args,topology)
+  if args.phase:
+    check_lab_phase(topology,'netlab down','netlab/down/#netlab-down-phase')
 
   probes_OK = True
   external_commands.LOG_COMMANDS = True
-  lab_status_change(topology,f'lab shutdown requested{" in conflicting directory" if mismatch else ""}')
+  if args.phase != 'post-stop':
+    lab_status_change(topology,f'lab shutdown requested{" in conflicting directory" if mismatch else ""}')
   try:
-    provider_probes(topology)
+    if not args.phase:                                        # The probes check the tools that stop the lab
+      provider_probes(topology)
   except:
     probes_OK = False
     if not args.force:
@@ -207,6 +227,8 @@ def run(cli_args: typing.List[str]) -> None:
 
   if probes_OK:
     stop_all(topology,args)
+  if args.phase == 'pre-stop':                                # The post-stop phase cleans up after the lab
+    return
 
   if args.cleanup:
     _hooks.run_cli_hooks(topology,'down','pre_cleanup')
