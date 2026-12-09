@@ -35,3 +35,25 @@ interfaces {
 }
 {%   endif %}
 {% endfor %}
+
+{# Anycast gateway addresses and MAC on logical interfaces. #}
+{% for intf in interfaces if intf.gateway.protocol|default('none') == 'anycast' %}
+{%   if loop.first %}
+interfaces {
+{%   endif %}
+  {{ intf.ifname.split('.')[0] }} {
+    unit {{ intf.ifname.split('.')[1] if '.' in intf.ifname else '0' }} {
+{%   if intf.gateway.anycast.mac is defined %}
+      mac {{ intf.gateway.anycast.mac|ansible.utils.hwaddr('linux') }};
+{%   endif %}
+{%   for af in 'ipv4','ipv6' if af in intf.gateway %}
+      family {{ 'inet' if af == 'ipv4' else 'inet6' }} {
+        address {{ intf.gateway[af] }};
+      }
+{%   endfor %}
+    }
+  }
+{%   if loop.last %}
+}
+{%   endif %}
+{% endfor %}
