@@ -1,0 +1,106 @@
+---
+message: |
+  The devices under test are an EVPN PE-device and an EVPN route reflector. The
+  PE-device should originate EVPN routes with correct next-hop and the RR should
+  propagate EVPN AF routes between PE-devices, resulting in VXLAN-based VLAN
+  extension. However, the core routing protocol is not OSPF but EBGP faked with
+  BGP local-as settings. The overall design is thus EVPN IBGP between loopbacks
+  running over IPv4 EBGP.
+
+  * h1 and h2 should be able to ping each other
+
+  Please note it might take a while for the lab to work due to
+  STP learning phase
+
+defaults.sources.extra: [ ../wait_times.yml, ../warnings.yml ]
+plugin: [ fix_mtu ]
+
+groups:
+  _auto_create: True
+  hosts:
+    members: [ h1, h2 ]
+    device: linux
+    provider: clab
+    module: [ vlan ]
+    vlans:
+      red:
+        mode: route
+  switches:
+    members: [ dut_l1, l2 ]
+    module: [ vlan, vxlan, bgp, evpn ]
+  core:
+    members: [ dut_spine ]
+    module: [ bgp, evpn ]
+    bgp.rr: True
+  x_switches:
+    members: [ l2 ]
+    device: frr
+    provider: clab
+    module: [ vlan, vxlan, bgp, evpn ]
+    bgp.activate.ipv4: [ ibgp, ebgp ]
+
+vlans:
+  red:
+    mode: bridge
+    prefix:
+      ipv4: 172.31.1.0/24
+
+bgp.as: 65000
+bgp.activate.ipv4: [ ebgp ]
+defaults.bgp.warnings.missing_igp: False
+
+links:
+- dut_l1:
+    bgp.local_as: 65201
+  dut_spine:
+    bgp.local_as: 65100
+  mtu: 1600
+- l2:
+    bgp.local_as: 65202
+  dut_spine:
+    bgp.local_as: 65100
+  mtu: 1600
+- dut_l1:
+  h1:
+  vlan.trunk: [ red ]
+- l2:
+  h2:
+  vlan.trunk: [ red ]
+
+validate:
+  ebgp_adj:
+    description: Check EBGP adjacencies with Spine
+    wait: ebgp_session
+    nodes: [ l2 ]
+    wait_msg: Waiting for EGBP session
+    plugin: bgp_neighbor([ n for n in node.bgp.neighbors if n.type == 'ebgp'],'dut_spine')
+
+  evpn_adj:
+    description: Check EVPN/IBGP adjacencies with Spine
+    wait: ibgp_session
+    nodes: [ l2 ]
+    wait_msg: Waiting for EVPN/IBGP session
+    plugin: >-
+      bgp_neighbor(
+        [ n for n in node.bgp.neighbors if n.type == 'ibgp'],
+        'dut_spine',
+        activate='evpn')
+
+  ibgp_adj:
+    description: Check IPv4/IBGP adjacencies with Spine
+    wait: ibgp_session
+    nodes: [ l2 ]
+    wait_msg: Waiting for EVPN/IBGP session
+    plugin: >-
+      bgp_neighbor(
+        [ n for n in node.bgp.neighbors if n.type == 'ibgp'],
+        'dut_spine',
+        activate='ipv4',
+        state='missing')
+
+  ping_red:
+    description: Ping-based reachability test in VLAN red
+    wait_msg: Waiting for STP to wake up
+    wait: ping_stp
+    nodes: [ h1 ]
+    plugin: ping('h2')
