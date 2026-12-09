@@ -16,6 +16,7 @@ import typing
 from box import Box
 
 from netsim import __version__
+from netsim.augment import devices as a_devices
 from netsim.cli import external_commands, parser_add_verbose
 from netsim.data import get_a_list, get_box, get_empty_box
 from netsim.utils import files as _files
@@ -180,6 +181,13 @@ def get_device_image(topology: Box) -> typing.Optional[str]:
   box = sorted(box_list)[-1]
   return box.split(' ')[0]+":"+box.split('(')[-1].split(' ')[-1].replace(')','')
 
+def device_testing_overrides(topology: Box) -> typing.Optional[Box]:
+  node = get_box({
+            'name': 'test',
+            'device': os.environ.get('NETLAB_DEVICE'),
+            'provider': os.environ.get('NETLAB_PROVIDER')})
+  return a_devices.get_device_features(node,topology.defaults).get('testing') or None
+
 def open_stream(
       test: str,
       stream: typing.Optional[str],
@@ -281,8 +289,31 @@ def check_test_lab_instance(topology: Box) -> None:
     ))
   log.exit_on_error()
 
+def select_alternate_test(test: str, args: argparse.Namespace) -> typing.Tuple[str,bool]:
+  """
+  Return an alternate (prefixed) version of the test topology when the device
+  features.testing._suite_.prefix is set
+
+  The device features.testing dictionary is passed in the args.testing argument
+  """
+  if not args.testing:                            # No device overrides
+    return (test,False)
+
+  (test_suite,test_topo) = test.rsplit('/',1)     # Get test suite and topology
+  alt_prefix = args.testing[test_suite].get('prefix',None)
+  if not alt_prefix:                              # No device prefix overrides for this topology
+    return (test,False)
+
+  alt_name = f'{test_suite}/{alt_prefix}-{test_topo}'
+  if os.path.isfile(alt_name):                    # Do we have an override topology for this test?
+    return (alt_name,True)                        # Return it ;)
+
+  return (test,False)
+
 def run_test(test: str, args: argparse.Namespace,first: bool) -> None:
-  test_path = os.path.abspath(test)
+  (select_test,alt_test) = select_alternate_test(test,args)
+  test_basename = os.path.basename(select_test)
+  test_path = os.path.abspath(select_test)
   os.makedirs(args.workdir,exist_ok=True)
   os.makedirs(args.logdir,exist_ok=True)
   os.chdir(args.workdir)
@@ -293,12 +324,16 @@ def run_test(test: str, args: argparse.Namespace,first: bool) -> None:
     run_cleanup(args,final=True,abort=False)
 
   c_time = time.strftime('%H:%M:%S',time.localtime())
-  print(f"{c_time} {test}:",end=" ",flush=True)
+  print(f"{c_time} {select_test}:",end=" ",flush=True)
 #  os.environ['NETLAB_NETLAB_CREATE_OUTPUT_YAML_OUTPUT'] = 'netlab.snapshot.yml'
   if execute(f"netlab create {test_path}",args,test=test,log="create",err="create").returncode == 0:
     warnings = extract_warning(test,args,step='create')
     if warnings:
       print_fail("create",fail_status='WARNING',fail_color="bright_yellow")
+    elif alt_test:
+      print_fail("create",fail_status="ALT",fail_color="green")
+      warnings.append(f'Using alternate test topology {test_basename}')
+      log_result(test,'_alt_topo',test_basename)
     else:
       print("create(ok)",end=" ",flush=True)
     log_result(test,'create',{ 'warning': warnings } if warnings else True)
@@ -403,6 +438,7 @@ def main() -> None:
   args = test_parse(sys.argv[1:],topology)
   check_device_provider(args,topology)
   args.image = get_device_image(topology)
+  args.testing = device_testing_overrides(topology)
   args.limit = (args.limit or args.redo or "[0-9]") + "*.yml"
   args.steps = os.environ.get('NETLAB_INTEGRATION_STEPS',None) or args.steps
   log_clean = bool(args.redo)
