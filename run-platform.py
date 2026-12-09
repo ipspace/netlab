@@ -2,6 +2,7 @@
 #
 import argparse
 import typing
+import shlex
 import sys
 import os
 import time
@@ -115,7 +116,7 @@ def run_single_test(
   if limit:
     cmd += [ '--redo', limit ]
   if dry_run:
-    print(f'DRY RUN: {cmd}')
+    print(f'DRY RUN: {shlex.join(cmd)}')
   else:
     run_command(cmd,ignore_errors=True)
   os.chdir(pwd)
