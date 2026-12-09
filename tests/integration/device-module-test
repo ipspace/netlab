@@ -182,10 +182,15 @@ def get_device_image(topology: Box) -> typing.Optional[str]:
   return box.split(' ')[0]+":"+box.split('(')[-1].split(' ')[-1].replace(')','')
 
 def device_testing_overrides(topology: Box) -> typing.Optional[Box]:
+  device = os.environ.get('NETLAB_DEVICE')
+  provider = os.environ.get('NETLAB_PROVIDER')
+  if not device or not provider:                  # Device or provider unspecified -> no testing overrides
+    return None
+
   node = get_box({
             'name': 'test',
-            'device': os.environ.get('NETLAB_DEVICE'),
-            'provider': os.environ.get('NETLAB_PROVIDER')})
+            'device': device,
+            'provider': provider})
   return a_devices.get_device_features(node,topology.defaults).get('testing') or None
 
 def open_stream(
@@ -332,10 +337,12 @@ def run_test(test: str, args: argparse.Namespace,first: bool) -> None:
       print_fail("create",fail_status='WARNING',fail_color="bright_yellow")
     elif alt_test:
       print_fail("create",fail_status="ALT",fail_color="green")
-      warnings.append(f'Using alternate test topology {test_basename}')
-      log_result(test,'_alt_topo',test_basename)
     else:
       print("create(ok)",end=" ",flush=True)
+
+    if alt_test:
+      log_result(test,'_alt_topo',test_basename)
+      warnings.append(f'Using alternate test topology {test_basename}')
     log_result(test,'create',{ 'warning': warnings } if warnings else True)
 #    shutil.copyfile(src="netlab.snapshot.yml",dst=f"{args.logdir}/{os.path.basename(test)}-snapshot.yml")
   else:
