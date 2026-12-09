@@ -1,0 +1,120 @@
+---
+message: |
+  The device under test is a VLAN-to-VXLAN layer-3 switch between two access
+  VLANs and two VXLAN VNIs. Both PE-devices perform inter-VLAN routing,
+  resulting in asymmetrical IRB.
+
+  All hosts should be able to ping each other and all switch loopback IPs
+
+  Please note it might take a while for the lab to work due to STP learning
+  phase.
+
+defaults.sources.extra: [ ../wait_times.yml, ../warnings.yml ]
+
+plugin: [ anycast-check, fix_mtu ]
+
+groups:
+  _auto_create: True
+  hosts:
+    members: [ h1, h2, h3, h4 ]
+    device: linux
+    provider: clab
+    module: [ vlan ]
+    vlans:
+      red:
+        mode: route
+      blue:
+        mode: route
+  switches:
+    members: [ dut, s2 ]
+    module: [ vlan, vxlan, ospf, bgp, evpn, gateway ]
+  x_switches:
+    members: [ s2 ]
+    device: frr
+    provider: clab
+
+bgp.as: 65000
+gateway.protocol: anycast
+
+vlans:
+  red:
+    role: external
+    gateway: True
+  blue:
+    role: external
+    gateway: True
+
+links:
+- dut:
+  s2:
+  mtu: 1600
+- dut:
+  h1:
+  vlan.trunk: [ red ]
+- s2:
+  h2:
+  vlan.trunk: [ red ]
+- dut:
+  h3:
+  vlan.trunk: [ blue ]
+- s2:
+  h4:
+  vlan.trunk: [ blue ]
+
+validate:
+  anycast:
+    description: Placeholder to check anycast support
+    wait: 1
+
+  ospf_adj:
+    description: Check OSPF adjacencies with DUT
+    wait: ospfv2_adj_p2p
+    nodes: [ s2 ]
+    wait_msg: Waiting for OSPF adjacency process to complete
+    plugin: ospf_neighbor(nodes.dut.ospf.router_id)
+
+  ibgp_adj:
+    description: Check IBGP adjacencies with DUT
+    wait: ibgp_session
+    nodes: [ s2 ]
+    wait_msg: Waiting for IGBP session
+    plugin: bgp_neighbor(node.bgp.neighbors,'dut')
+
+  ipv4_af:
+    description: Check IPv4 AF on IBGP adjacencies with DUT
+    nodes: [ s2 ]
+    plugin: bgp_neighbor(node.bgp.neighbors,'dut',activate='ipv4')
+
+  evpn_af:
+    description: Check EVPN AF on IBGP adjacencies with DUT
+    nodes: [ s2 ]
+    plugin: bgp_neighbor(node.bgp.neighbors,'dut',activate='evpn')
+    stop_on_error: True
+
+  ping_gw_red:
+    description: Pinging default gateway in red VLAN
+    nodes: [ h1, h2 ]
+    wait: ping_stp
+    wait_msg: Waiting for STP and IRB interfaces to wake up
+    plugin: ping(nodes.h1.interfaces[-1].gateway.ipv4)
+
+  ping_gw_blue:
+    description: Pinging default gateway in blue VLAN
+    nodes: [ h3, h4 ]
+    wait: ping_irb
+    wait_msg: Waiting for STP and IRB interfaces to wake up
+    plugin: ping(nodes.h3.interfaces[-1].gateway.ipv4)
+
+  ping_h3:
+    description: Host-to-host ping-based reachability test
+    wait_msg: We might have to wait a bit longer
+    wait: ping_long
+    nodes: [ h1, h2 ]
+    plugin: ping('h3')
+
+  ping_sw:
+    description: Host-to-switch ping-based reachability test
+    wait_msg: We might have to wait a bit longer
+    wait: ping_long
+    nodes: [ h1, h2, h3, h4 ]
+    plugin: ping('dut')
