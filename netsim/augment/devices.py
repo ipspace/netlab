@@ -20,6 +20,17 @@ def get_provider(node: Box, defaults: Box) -> str:
   return provider if isinstance(provider,str) else defaults.provider   # Invalid node providers are reported in select_primary_provider
 
 """
+Get the provider and its parent providers, starting with the provider
+"""
+def get_provider_chain(provider: str, defaults: Box) -> list:
+  p_list = [ provider ]
+  while True:
+    p_parent = defaults.providers[p_list[-1]].get('parent',None)
+    if not p_parent or p_parent in p_list:                # Stop at the top provider or in a loop
+      return p_list
+    p_list.append(p_parent)
+
+"""
 Get generic device attribute:
 
 * Use node.device to find device used by the current node
@@ -285,6 +296,7 @@ def process_child_provider(pname: str, topology: Box, processed: list) -> None:
         category=log.IncorrectType,
         module='providers',
         doc_url='dev/devices/#dev-devices-provider-inheritance')
+      ddata.pop(p_parent,None)                              # Report the error only once for all child providers
       continue
     try:
       ddata[pname] = data.get_box(ddata[p_parent].to_dict()) + ddata.get(pname,{})

@@ -178,7 +178,7 @@ def test_probe(p : typing.Union[str,list,Box],quiet : bool = False) -> bool:
     return True
 
   elif isinstance(p,Box):
-    OK = bool(run_command(p.cmd,check_result=True,ignore_errors=True))
+    OK = bool(run_command(p.cmd,check_result=True,ignore_errors=True,timeout=p.get('timeout',None)))
     if not OK and not quiet:
       log.fatal(p.err,more_hints=p.get('more',None),doc_url=p.get('doc_url',None))
     return OK
