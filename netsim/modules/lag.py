@@ -229,6 +229,21 @@ def create_lag_member_links(l: Box, topology: Box) -> bool:
   return True
 
 """
+check_member_conflicts -- report LAG member attributes that would overwrite values set
+on previous members of the same LAG interface (the last value wins)
+"""
+def check_member_conflicts(seen: dict, m_atts: dict, node: str, link: Box) -> None:
+  for k,v in data.flatten_attributes(m_atts).items():
+    if k in seen and seen[k] != v:
+      log.warning(
+        text=f'Conflicting values of {k} on LAG member interfaces of node {node} in {link._linkname}',
+        more_data=f'Using {v}, ignoring {seen[k]}',
+        flag='member_conflict',
+        module='lag',
+        doc_url='module/lag/#lag-interface-attributes')
+    seen[k] = v
+
+"""
 create_lag_interfaces -- create interfaces of type "lag" for each link marked as _virtual_lag
 """
 def create_lag_interfaces(link: Box, mlag_pairs: dict, topology: Box) -> None:
@@ -271,12 +286,15 @@ def create_lag_interfaces(link: Box, mlag_pairs: dict, topology: Box) -> None:
     bond.lag.ifindex = link.get('lag.ifindex',None)
     for node in sorted(list(group)):                            # Use deterministic ordering
       ifatts = data.get_box({ 'node': node, '_type': 'lag', 'lag': {} })  # use '_type', not 'type' (!)
+      seen: dict = {}                                           # Member attributes, used to detect conflicts
       for m in members:                                         # Collect attributes from member links
         node_ifs = [ i for i in m.interfaces if i.node==node ]
         if not node_ifs:                                        # ...in which <node> is involved
           continue
         new_atts = m + node_ifs[0]                              # Take first one
-        ifatts = ifatts + { k:v for k,v in new_atts.items() if k not in skip_atts }
+        m_atts = { k:v for k,v in new_atts.items() if k not in skip_atts }
+        check_member_conflicts(seen,m_atts,node,link)
+        ifatts = ifatts + m_atts
 
       if len(group)==2:                                         # M-side of MLAG or ESI-LAG?
         if not check_mside_lag_support(node,link._linkname,topology):
@@ -359,6 +377,16 @@ def process_lag_link(link: Box, mlag_pairs: dict, topology: Box) -> bool:
       doc_url='module/lag/#lag-params')
     return False
   elif not _types.must_be_list(link.lag,'members',link._linkname,module='lag'):
+    return False
+
+  if link.get('interfaces',[]):                 # LAG link interfaces are derived from lag.members
+    log.error(
+      f'LAG link {link._linkname} cannot have nodes or interfaces, they are derived from lag.members',
+      more_hints=[ 'Configure LAG interface attributes on the lag.members interfaces' ],
+      category=log.IncorrectAttr,
+      module='lag',
+      more_data=f'Nodes: {", ".join(str(intf.get("node","?")) for intf in link.interfaces)}',
+      doc_url='module/lag/#lag-interface-attributes')
     return False
 
   peerlink_id = link.get(PEERLINK_ID_ATT,None)   # Turn internal MLAG links into p2p links

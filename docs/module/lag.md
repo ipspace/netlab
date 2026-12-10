@@ -42,7 +42,7 @@ The following parameters can be set on individual links:
 * **lag.ifindex**: Optional parameter that controls the naming of the LAG (bonding, port-channel) interface. Some devices reserve a range of LAG interface numbers (for example, Dell OS10 reserves port-channel 1000); you cannot use those values.
 * **lag.mlag**: Optional dictionary with peer link parameters; see [below](lag-mlag)
 
-The following parameter can be set on individual interfaces:
+The following parameter can be set on individual [LAG member interfaces](lag-interface-attributes):
 
 * **lag.lacp_system_id**: LACP system ID (a MAC address or an integer between 1 and 65535). Used with [EVPN multihoming](plugin-evpn-multihoming) when the LAG interfaces of several devices have to use the same LACP system ID.
 
@@ -61,9 +61,36 @@ links:
 - lag.members: [ r1-r2, r1-r2 ]
 ```
 
-You can specify any link parameter on the *lag* link.
+You can specify any link parameter on the *lag* link. A *lag* link cannot have its own nodes or interfaces; _netlab_ derives them from the **lag.members** list.
 
-If you require additional physical interface attributes on individual member links (or interfaces), use the dictionary link format in the **lag.members** list. The following example sets **ifindex** on every LAG member Ethernet interface to [change the Ethernet interface name](links-ifname).
+(lag-interface-attributes)=
+### LAG Interface Attributes
+
+_netlab_ creates a LAG interface on every node connected to the LAG member links and a physical interface for every member link. It sets their attributes as follows:
+
+* The LAG interfaces get the link attributes of the *lag* link (for example, **ospf.cost**, **vlan.access**, or **mtu**).
+* The attributes of a node's member interfaces (apart from **ifindex**) are copied into the node's LAG interface. The attributes of a member link are copied into the LAG interfaces of both nodes. These attributes override the *lag* link attributes.
+* The physical member interfaces keep only the **ifindex** attribute, and the member links get only the **mtu** and **bandwidth** attributes (from the member link or the *lag* link).
+
+Use the dictionary link format in the **lag.members** list to set node-specific LAG interface attributes. The following example sets the OSPF cost of the R1 LAG interface to 20, while the R2 LAG interface uses the OSPF cost set on the *lag* link (10):
+
+```
+module: [ lag, ospf ]
+
+nodes: [ r1, r2 ]
+
+links:
+- lag.members:
+  - r1:
+      ospf.cost: 20
+    r2:
+  - r1-r2
+  ospf.cost: 10
+```
+
+Different member interfaces of the same node can set different attributes. However, when they set different values of the same attribute, _netlab_ uses the value from the last member link and reports a warning. Set **defaults.lag.warnings.member_conflict** to **False** to hide the warning.
+
+**ifindex** is the only interface attribute that stays on the physical member interface. The following example sets **ifindex** on every LAG member Ethernet interface to [change the Ethernet interface name](links-ifname).
 
 ```
 links:
