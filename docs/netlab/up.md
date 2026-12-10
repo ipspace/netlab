@@ -36,7 +36,7 @@ You can use `netlab up` to create configuration files and start the lab, or use 
 usage: netlab up [-h] [--log] [-v] [-q] [--defaults [DEFAULTS ...]] [-d DEVICE]
                  [-p PROVIDER] [--plugin PLUGIN] [-s SETTINGS] [--no-config] [-r RELOAD]
                  [--no-tools] [--dry-run] [--fast-config] [--snapshot [SNAPSHOT]]
-                 [--phase {pre-start,post-start}] [topology]
+                 [topology]
 
 Create configuration files, start a virtual lab, and configure it
 
@@ -66,9 +66,6 @@ options:
   --fast-config         Use fast device configuration (Ansible strategy = free)
   --snapshot [SNAPSHOT]
                         Use netlab snapshot file created by a previous lab run
-  --phase {pre-start,post-start}
-                        Execute only the steps before or after the provider start
-                        command
 ```
 
 ```{tip}
@@ -126,21 +123,3 @@ _netlab_ cannot recreate the container configurations. While starting the lab, y
 ### Tasks executed after the lab creation is completed
 
 * When used with *libvirt* provider, **netlab up** sets the `group_fwd_mask` for all Vagrant-created Linux bridges to [enable LLDP passthrough](https://blog.ipspace.net/2020/12/linux-bridge-lldp.html).
-
-(netlab-up-phase)=
-## Starting the Lab Workload with an External Tool
-
-**netlab up** starts the lab workload with the provider start command (for example, `containerlab deploy`) and executes the provider-specific tasks, [CLI hooks](dev-cli-hooks), and plugin hooks before and after it. If another tool starts the lab workload (for example, a lab management system that uses the containerlab Go library), use the `--phase` parameter to execute only the steps before or after the provider start command:
-
-1. **netlab create** creates the provider configuration file (for example, `clab.yml`) and the snapshot file.
-2. **netlab up --snapshot --phase pre-start** executes the steps before the provider start command. For example, it creates the bridges needed to implement multi-access networks and loads the kernel modules needed by the lab devices.
-3. The external tool starts the lab workload from the provider configuration file.
-4. **netlab up --phase post-start** executes the steps after the provider start command, including the traffic control settings, the [initial device configuration](netlab-initial), and the external tools.
-
-Notes:
-
-* **netlab up --phase post-start** always uses the transformed lab topology from the snapshot file, and fails if the pre-start phase did not start the lab in the current directory.
-* **netlab up --phase** does not check the virtualization provider installation (the provider probes); the external tool starts the lab workload.
-* The `--no-config`, `--reload-config`, `--fast-config`, and `--no-tools` flags change what the post-start phase does. Use the `--no-config` flag in the pre-start phase, too, to skip the checks of the software needed to configure the lab devices.
-* You cannot use the `--phase` parameter with lab topologies that use more than one virtualization provider.
-* Use **[netlab down --phase](netlab-down-phase)** to stop the lab.
