@@ -4,19 +4,17 @@
 {%   if vrf %}
 ipv6 rip vrf-mode enable
 {%   endif %}
+{%   set d_metric = netlab_ripv2_default_metric|default(5) %}
 {%   if ripv2.af.ipv4|default(False) %}
 router rip
  version 2
  no auto-summary
  address-family ipv4 {{ 'vrf '+vrf if vrf else 'unicast' }}
-{%     if 'import' in ripv2 %}
-  default-metric {{ netlab_ripv2_default_metric|default(5) }}
-{%     endif %}
 {%     if 'timers' in ripv2 %}
   timers basic {{ ripv2.timers['update'] }} {{ ripv2.timers.timeout }} {{ ripv2.timers.garbage }} 1
 {%     endif %}
 {%     if ripv2.import is defined %}
-{{       redistribute.config(ripv2,af='ipv4',ospf_pid=ospf_pid)|indent(1,first=True) }}
+{{       redistribute.config(ripv2,af='ipv4',ospf_pid=ospf_pid,metric=d_metric)|indent(1,first=True) }}
 {%     endif %}
 {%     for intf in ripv2.interfaces|default(netlab_interfaces) %}
 {%       if 'ripv2' in intf and intf.ipv4|default(False) is string %}
@@ -39,7 +37,7 @@ ipv6 router rip default
   timers {{ ripv2.timers['update'] }} {{ ripv2.timers.timeout }} {{ ripv2.timers.garbage }} 1
 {%     endif %}
 {%     if ripv2.import is defined %}
-{{       redistribute.config(ripv2,af='ipv6',ospf_pid=ospf_pid)|indent(1,first=True) }}
+{{       redistribute.config(ripv2,af='ipv6',ospf_pid=ospf_pid,metric=d_metric)|indent(1,first=True) }}
 {%     endif %}
 !
 {%     for intf in ripv2.interfaces|default(netlab_interfaces) if 'ripv2' in intf and 'ipv6' in intf %}
