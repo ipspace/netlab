@@ -39,10 +39,22 @@ config system interface
 {%      endif %}
     next
 {%  endif %}
-{%  for interface in interfaces %}
-{%  if interface.ifname != mgmt_if %}
+{# Assign the unaddressed member ports to the traffic VDOM before creating the aggregate. #}
+{%  for member in interfaces if member.lag._parentindex is defined %}
+    edit "{{ member.ifname }}"
+        set vdom "{{ vdom_traffic }}"
+        set status up
+    next
+{%  endfor %}
+{%  for interface in interfaces if interface.ifname != mgmt_if and interface.lag._parentindex is not defined %}
     edit "{{ interface.ifname }}"
         set vdom "{{ vdom_traffic }}"
+{%      if interface.type == 'lag' %}
+        set type aggregate
+{%        set members = interfaces | selectattr('lag._parentindex', 'defined')
+                                   | selectattr('lag._parentindex', 'equalto', interface.lag.ifindex) %}
+        set member "{{ members | map(attribute='ifname') | join('" "') }}"
+{%      endif %}
         set status up
         set lldp-reception enable
         set lldp-transmission enable
@@ -68,7 +80,6 @@ config system interface
         end
 {%      endif %}
     next
-{%  endif %}
 {%  endfor %}
 end
 

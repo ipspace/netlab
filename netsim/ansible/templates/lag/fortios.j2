@@ -1,0 +1,26 @@
+{% set multi_vdom = netlab_vdom|default(vdom) != vdom %}
+{% set aggregates = interfaces | selectattr('type', 'equalto', 'lag') | list %}
+{% if aggregates %}
+{%   if multi_vdom %}
+config global
+{%   endif %}
+config system interface
+{%   for intf in aggregates %}
+    edit "{{ intf.ifname }}"
+{%     if intf.lag.lacp == 'off' %}
+        set lacp-mode static
+{%     else %}
+        set lacp-mode {{ intf.lag.lacp_mode }}
+        set lacp-speed {{ intf.lag.lacp }}
+{%       if intf.lag.lacp_system_id is defined %}
+        set system-id-type user
+        set system-id {{ intf.lag.lacp_system_id | ansible.utils.hwaddr('linux') }}
+{%       endif %}
+{%     endif %}
+    next
+{%   endfor %}
+end
+{%   if multi_vdom %}
+end
+{%   endif %}
+{% endif %}
