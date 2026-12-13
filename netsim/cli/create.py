@@ -160,7 +160,8 @@ def get_output_parameter(pname: str, pset: typing.Union[Box,list]) -> typing.Opt
 def run(cli_args: typing.List[str],
         cli_command: str = 'create',
         cli_describe: str = 'Create provider- and automation configuration files',
-        cli_extra_args: typing.Optional[argparse.ArgumentParser] = None ) -> Box:
+        cli_extra_args: typing.Optional[argparse.ArgumentParser] = None,
+        report_only: bool = False) -> Box:
   args = create_topology_parse(cli_args, cli_command, cli_describe, cli_extra_args)
   if not 'output' in args:
     args.output = None
@@ -183,6 +184,8 @@ def run(cli_args: typing.List[str],
       doc_url='netlab/create/#netlab-create')
 
   topology = load_topology(args)
+  if report_only:                                 # Topology will not be deployed, skip deployment-related
+    topology._input.report_only = True            # ... checks (for example, missing netmiko library)
   augment.main.transform(topology)
   log.exit_on_error()
 

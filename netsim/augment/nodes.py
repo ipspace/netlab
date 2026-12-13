@@ -281,6 +281,9 @@ def check_netmiko_config_mode(topology: Box) -> None:
       else:
         netmiko_miss_list.append(n_device)
 
+  if topology.get('_input.report_only',False):     # Transformed topology used only for reporting (netlab graph...)
+    return                                        # ... missing netmiko does not matter
+
   nm_hints = 'use "netlab install netmiko" to install Netmiko and Paramiko libraries'
   if netmiko_rq_list:
     log.error(

@@ -89,6 +89,8 @@ The *netmiko* library is not a _netlab_ dependency; the users have to install it
 * Displays a warning saying that the affected devices will be configured with Ansible playbooks.
 * Reports a fatal error (missing dependency) for devices that have the **features.netmiko.required** feature set. Use that feature when the device cannot be used without *netmiko* (for example, Extreme VOSS cannot execute commands specified in the `ssh` command line, so the [SSH readiness check](dev-ready-ssh) has to use *netmiko*).
 
+The warning and the error are not reported when the transformed topology is used only for reporting (for example, **netlab graph**, **netlab report** or **netlab inspect** executed with a topology file instead of a lab snapshot). These commands call the **run** function of the **netsim.cli.create** module with **report_only** set to `True`, which sets the **_input.report_only** topology attribute. The group variables are removed regardless of that setting to keep the transformed topology consistent.
+
 The node- and group-level **netlab_config_mode** variables are not changed; the configuration deployment for those nodes will fail if the *netmiko* library is missing.
 
 You can override the *netmiko* presence check with the **defaults.netmiko.installed** setting (or the `NETLAB_NETMIKO_INSTALLED` environment variable). The transformation and error tests set it to `True` to make their results independent of the installed Python packages.
