@@ -223,6 +223,7 @@ class Libvirt(_Provider):
 
   def post_start_lab(self, topology: Box) -> None:
     log.print_verbose('libvirt lab has started, fixing Linux bridges')
+    os.environ["LIBVIRT_DEFAULT_URI"] = "qemu:///system"            # post-start can run in another process (netlab up --phase)
     mgmt_bridge = labops.get_linux_bridge_name(topology.addressing.mgmt._network or labops.LIBVIRT_MANAGEMENT_NETWORK_NAME)
     if mgmt_bridge:
       topology.addressing.mgmt._bridge = mgmt_bridge
