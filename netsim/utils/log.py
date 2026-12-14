@@ -165,7 +165,9 @@ def print_related_doc_url(
   global _HINTS_CACHE
 
   if '://' not in doc_url:                                  # Did we get a full URL?
-    doc_url_pfx = global_vars.get_const('doc_url_prefix')   # Nope, let's try to get documentation prefix
+    doc_url_pfx = global_vars.get_const(                    # Nope, let's try to get documentation prefix
+                    'doc_url_prefix',
+                    'https://netlab.tools/')                # ... with a fallback for errors before topology is loaded
     if doc_url_pfx:                                         # Did we get something useful?
       doc_url = doc_url_pfx + doc_url                       # ... so use it
 
