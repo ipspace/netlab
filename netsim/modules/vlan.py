@@ -364,6 +364,8 @@ Validate that the interfaces in bridge/IRB mode
 """
 def check_link_interface_attributes(link: Box, intf: Box, topology: Box) -> None:
   valid_attr = list(topology.defaults.vlan.attributes.phy_ifattr) + [ 'node','_vlan_mode' ]
+  if link.get('type','') == 'vlan_member':                  # Bridged VLAN subinterfaces get VLAN MTU
+    valid_attr.remove('mtu')
   vlan_mode = get_vlan_interface_mode(intf)                 # Get interface VLAN forwarding mode
   if vlan_mode is None or vlan_mode == 'route':             # No access VLAN or routed subinterface
     return                                                  # ... interface attributes are OK
@@ -1152,16 +1154,25 @@ def rename_vlan_subinterfaces(node: Box, topology: Box) -> None:
           continue
         intf.pop(attr,None)
 
+    if not routed_subif:                                              # Bridged subinterfaces need the VLAN MTU
+      vlan_mtu = node.get(f'vlans.{intf.vlan.access}.mtu',None)       # ... to have a consistent MTU in the bridge domain
+      if vlan_mtu:
+        intf.mtu = vlan_mtu
+      elif 'mtu' in node and not features.get('initial.system_mtu',False):
+        intf.mtu = node.mtu                                           # ... falling back to node MTU (like SVI interfaces)
+
     if routed_subif and 'mtu' not in intf and 'mtu' in parent_intf:  # Routed subinterfaces without MTU get parent MTU
       intf.mtu = parent_intf.mtu                                      # ... as some devices do not inherit it
-    elif routed_subif and 'mtu' in intf:                              # Subinterface MTU cannot exceed parent MTU
+    elif 'mtu' in intf:                                               # Subinterface MTU cannot exceed parent MTU
       parent_mtu = parent_intf.get('mtu',node.get('mtu',1500))
       if intf.mtu > parent_mtu:
+        vlan_name = intf.vlan.name if routed_subif else intf.vlan.access
         log.warning(
-          text=f'MTU {intf.mtu} of routed subinterface {intf.ifname} (VLAN {intf.vlan.name}) on node {node.name}' + \
+          text=f'MTU {intf.mtu} of VLAN subinterface {intf.ifname} (VLAN {vlan_name}) on node {node.name}' + \
                f' is larger than the MTU of the parent interface {parent_intf.ifname} ({parent_mtu})',
           module='vlan',
           flag='subif_mtu',
+          category=log.IncorrectValue,
           doc_url='module/vlan/#module-vlan-mtu')
 
     if intf.vlan.access_id in parent_intf.vlan.get('trunk_id',[]):    # Remove subinterface VLAN from parent interface trunk list

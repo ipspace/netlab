@@ -292,12 +292,15 @@ links:
 (module-vlan-mtu)=
 ### VLAN MTU
 
-You can set the layer-3 MTU of VLAN interfaces with the **mtu** attribute in the global or node **vlans** dictionary:
+You can set the layer-3 MTU of VLAN interfaces with the **mtu** attribute in the global or node **vlans** dictionary. That parameter is applied to VLAN (SVI/BVI) interfaces and VLAN subinterfaces (on devices that use them):
 
 * The VLAN MTU is applied to the VLAN (SVI/BVI) interfaces of bridged and IRB VLANs.
 * On devices that do not support system MTU, VLAN interfaces of IRB VLANs without the **mtu** attribute get the node MTU.
 * The VLAN MTU of a routed access VLAN is applied to the physical interface.
 * The VLAN MTU of a routed VLAN in a VLAN trunk is applied to the routed VLAN subinterfaces. You can also set the MTU of an individual routed subinterface within the **vlan.trunk** dictionary ([more details](module-vlan-trunk-attributes)).
+* On routers[^VLAN_R], the VLAN MTU is applied to VLAN subinterfaces to ensure a consistent MTU within the bridge domain. Subinterfaces of VLANs without the **mtu** attribute get the node MTU on devices that do not support system MTU. You cannot set the MTU of these subinterfaces within the **vlan.trunk** dictionary.
+
+[^VLAN_R]: Devices that build VLANs from bridged VLAN subinterfaces connected to a bridge domain
 
 The MTU of a routed access interface or a routed VLAN subinterface is taken from (in this order):
 
@@ -310,7 +313,11 @@ The MTU of a routed access interface or a routed VLAN subinterface is taken from
 The node VLAN data is merged with the global VLAN data. When a node **vlans** dictionary contains a VLAN that has an MTU in the global **vlans** dictionary, the node VLAN MTU (inherited from the global VLAN definition) overrides the interface or **vlan.trunk** MTU, even when you did not set the MTU in the node **vlans** dictionary.
 ```
 
-The MTU of the physical interfaces in a VLAN trunk is set with the link- or interface **mtu** attribute ([more details](links-mtu)). Most devices do not allow a subinterface MTU larger than the parent interface MTU; _netlab_ reports a warning when it finds such a routed subinterface. To fix it, increase the MTU of the VLAN trunk, for example:
+The MTU of the physical interfaces in a VLAN trunk is set with the link- or interface **mtu** attribute ([more details](links-mtu)). Some devices do not allow a subinterface MTU larger than the parent interface MTU; _netlab_ reports an error[^SMTU]  when it finds such a VLAN subinterface.
+
+[^SMTU]: You can turn off this check with the **defaults.vlan.warnings.subif_mtu: False** setting.
+
+To fix it, increase the MTU of the VLAN trunk, for example:
 
 ```
 vlans:
