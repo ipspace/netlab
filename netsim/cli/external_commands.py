@@ -169,12 +169,21 @@ def run_command(
     print(f"Error executing {stringify(cmd)}:\n  {ex}",flush=True)
     return 1 if return_exitcode else False
 
-def test_version(p : Box,quiet : bool = False) -> bool:
+def test_version(p : Box,quiet : bool = False,pdata : typing.Optional[Box] = None) -> bool:
   """
   Version probe: execute the 'version' command and compare the first version number
   in its printout with the 'minimum' value. The probe fails only when it finds a
   version that is too old; a version that cannot be determined is just a warning.
+
+  A 'minimum' value that does not start with a digit is the name of the provider
+  setting with the minimum version (example: 'version' for providers.clab.version)
   """
+  minimum = str(p.minimum)
+  if not minimum[:1].isdigit():                             # Not a version number, get it from provider settings
+    minimum = str(pdata.get(minimum,'')) if pdata else ''
+    if not minimum[:1].isdigit():
+      log.fatal(f"Internal error: version probe cannot find the minimum version in provider setting '{p.minimum}'")
+
   if not p.version or (isinstance(p.version,str) and not p.version.strip()):
     if not quiet:                                           # An empty command would 'succeed' without running
       log.fatal('Version probe has no command to execute',doc_url=p.get('doc_url',None))
@@ -188,34 +197,34 @@ def test_version(p : Box,quiet : bool = False) -> bool:
   if not found:                                             # Do not reject software just because we cannot read its version
     if not quiet:
       log.warning(
-        text=f'Cannot determine the version using {stringify(p.version)}, need {p.minimum} or later',
+        text=f'Cannot determine the version using {stringify(p.version)}, need {minimum} or later',
         module='cli')
     return True
 
-  if _pv.Version(found.group()) >= _pv.Version(str(p.minimum)):
+  if _pv.Version(found.group()) >= _pv.Version(minimum):
     return True
 
   if not quiet:
     log.fatal(
-      f'Software is too old: found version {found.group()}, need {p.minimum} or later',
+      f'Software is too old: found version {found.group()}, need {minimum} or later',
       more_hints=p.get('upgrade',None),
       doc_url=p.get('doc_url',None))
 
   return False
 
-def test_probe(p : typing.Union[str,list,Box],quiet : bool = False) -> bool:
+def test_probe(p : typing.Union[str,list,Box],quiet : bool = False,pdata : typing.Optional[Box] = None) -> bool:
   if isinstance(p,str):
     return bool(run_command(p,check_result=True,ignore_errors=quiet))
 
   elif isinstance(p,list):
     for p_item in p:
-      if not test_probe(p_item,quiet):
+      if not test_probe(p_item,quiet,pdata):
         return False
     return True
 
   elif isinstance(p,Box):
     if 'version' in p:
-      return test_version(p,quiet)
+      return test_version(p,quiet,pdata)
 
     OK = bool(run_command(p.cmd,check_result=True,ignore_errors=True))
     if not OK and not quiet:
@@ -241,7 +250,7 @@ def run_probes(settings: Box, provider: str, step: int = 0) -> None:
   elif log.VERBOSE:
     print("Checking virtualization provider installation",flush=True)
   for p in settings.providers[provider].probe:
-    if not test_probe(p):
+    if not test_probe(p,pdata=settings.providers[provider]):
       log.fatal("%s failed, aborting" % p)
   if not is_dry_run() and not log.QUIET:
     log.status_success()

@@ -9,6 +9,7 @@ from box import Box
 from netsim.cli import external_commands
 from netsim.cli.show import providers
 from netsim.utils import log
+from netsim.utils import read as _read
 
 PROBE = {
   'version': 'tool version',
@@ -72,6 +73,37 @@ def test_version_probe_unknown(
   text = capsys.readouterr()
   assert 'Cannot determine the version' in text.out + text.err
   assert 'need 0.83.0 or later' in text.out + text.err
+
+# The minimum version can be the name of a provider setting
+#
+@pytest.mark.parametrize('output,result',[('0.83.0',True),('0.82.99',False)])
+def test_version_probe_provider_setting(monkeypatch: pytest.MonkeyPatch, output: str, result: bool) -> None:
+  mock_output(monkeypatch,output)
+  probe = Box({ **PROBE, 'minimum': 'version' })
+  assert external_commands.test_probe(probe,True,Box({ 'version': '0.83.0' })) == result
+  assert external_commands.test_probe([ probe ],True,Box({ 'version': '0.83.0' })) == result
+
+@pytest.mark.parametrize('pdata',[None,Box({}),Box({ 'version': 'latest' })])
+def test_version_probe_missing_setting(monkeypatch: pytest.MonkeyPatch, pdata: typing.Optional[Box]) -> None:
+  mock_output(monkeypatch,'0.83.0')
+  monkeypatch.setattr(log,'_ERROR_LOG',[])
+  with pytest.raises((SystemExit,log.ErrorAbort)):
+    external_commands.test_probe(Box({ **PROBE, 'minimum': 'version' }),True,pdata)
+
+# The containerlab probe takes the minimum version from providers.clab.version
+# and has to cope with the full 'containerlab version' printout
+#
+def test_clab_version_probe(monkeypatch: pytest.MonkeyPatch) -> None:
+  settings = _read.system_defaults()
+  pdata = settings.defaults.providers.clab
+  probe = [ p for p in pdata.probe if isinstance(p,Box) and 'version' in p ]
+  assert len(probe) == 1 and probe[0].minimum == 'version'
+  banner = '  ____ ___  _   _ _____  _    ___ _   _ _____ ____  _       _\n'
+  for delta,result in [(0,True),(-1,False)]:
+    major,minor,patch = [ int(x) for x in str(pdata.version).split('.') ]
+    printout = f'{banner}    version: {major}.{minor+delta}.{patch}\n     commit: 1a2b3c4d\n       date: 2026-01-02T03:04:05Z\n'
+    mock_output(monkeypatch,printout)
+    assert external_commands.test_probe(probe[0],True,pdata) == result
 
 def test_show_version_probe(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
   mock_output(monkeypatch,'0.83.0')

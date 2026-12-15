@@ -44,7 +44,7 @@ def get_provider_status(settings: Box, pname: str, quiet: bool) -> str:
 
       print(f"Executing: {pcmd}")
 
-    if test_probe(p,quiet):                                 # Did the probe succeed?
+    if test_probe(p,quiet,settings.providers[pname]):                                 # Did the probe succeed?
       OK_count += 1                                         # ... remember at least one probe succeeded
     else:
       return "FAIL" if OK_count else "N/A"                  # Probe failed, the provider either failed or is missing
