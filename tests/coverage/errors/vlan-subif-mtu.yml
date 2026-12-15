@@ -1,0 +1,26 @@
+message: |
+  The MTU of a VLAN subinterface cannot be larger than the MTU of
+  the parent interface
+
+defaults.device: frr
+module: [ vlan ]
+
+vlans:
+  red:
+    mtu: 9000
+  blue:
+    mode: route
+    mtu: 9000
+
+nodes: [ r1, r2 ]
+
+links:
+- interfaces: [ r1, r2 ]        # Error: bridged and routed subinterface MTU > parent MTU
+  vlan.trunk: [ red, blue ]
+- interfaces: [ r1, r2 ]        # Error: trunk MTU of a routed subinterface > parent MTU
+  mtu: 4000
+  vlan.trunk:
+    blue.mtu: 4500
+- interfaces: [ r1, r2 ]        # OK: parent MTU is large enough
+  mtu: 9000
+  vlan.trunk: [ red, blue ]
