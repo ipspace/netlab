@@ -306,6 +306,10 @@ The MTU of a routed access interface or a routed VLAN subinterface is taken from
 * The global **vlans** dictionary
 * The parent (physical) interface (routed VLAN subinterface)
 
+```{warning}
+The node VLAN data is merged with the global VLAN data. When a node **vlans** dictionary contains a VLAN that has an MTU in the global **vlans** dictionary, the node VLAN MTU (inherited from the global VLAN definition) overrides the interface or **vlan.trunk** MTU, even when you did not set the MTU in the node **vlans** dictionary.
+```
+
 The MTU of the physical interfaces in a VLAN trunk is set with the link- or interface **mtu** attribute ([more details](links-mtu)). Most devices do not allow a subinterface MTU larger than the parent interface MTU; _netlab_ reports a warning when it finds such a routed subinterface. To fix it, increase the MTU of the VLAN trunk, for example:
 
 ```
