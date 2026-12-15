@@ -202,6 +202,7 @@ def test_version(p : Box,quiet : bool = False,pdata : typing.Optional[Box] = Non
     if not quiet:
       log.warning(
         text=f'Cannot determine the version using {stringify(p.version)}, need {minimum} or later',
+        more_hints=p.get('upgrade',None),
         module='cli')
     return True
 

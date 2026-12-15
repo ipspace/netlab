@@ -68,11 +68,13 @@ def test_version_probe_unknown(
       output: typing.Union[str,bool]) -> None:
   mock_output(monkeypatch,output)
   monkeypatch.setattr(log,'_WARNING_CACHE',[])
+  monkeypatch.setattr(log,'_HINTS_CACHE',[])
   assert run_probe(quiet=False)                             # The probe passes with a warning
 
   text = capsys.readouterr()
   assert 'Cannot determine the version' in text.out + text.err
   assert 'need 0.83.0 or later' in text.out + text.err
+  assert 'sudo tool upgrade' in text.out + text.err          # ... together with the upgrade hint
 
 # The minimum version can be the name of a provider setting
 #
