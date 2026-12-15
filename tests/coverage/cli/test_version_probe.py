@@ -29,13 +29,13 @@ def run_probe(quiet: bool = True) -> bool:
   ('0.83.1',True),
   ('0.100.0',True),
   ('1.0',True),
-  ('    version: 0.84.0\n     commit: 1a2b3c4d\n',True),
   ('0.83.0-rc1',False),                                     # A prerelease does not meet the minimum
   ('0.83.1-rc1',True),
-  ('0.84.0-amd64',True),                                    # A platform suffix is not a prerelease
   ('0.82.99',False),
   ('0.9.0',False),
   ('no version number here',True),                          # Unknown version is a warning, not a failure
+  ('    version: 0.82.0\n     commit: 1a2b3c4d\n',True),     # ... the command has to print just the version
+  ('0.82.0-amd64',True),
   ('',True),
   (False,True) ])                                           # The version command failed
 def test_version_probe(monkeypatch: pytest.MonkeyPatch, output: typing.Union[str,bool], result: bool) -> None:
@@ -91,18 +91,16 @@ def test_version_probe_missing_setting(monkeypatch: pytest.MonkeyPatch, pdata: t
     external_commands.test_probe(Box({ **PROBE, 'minimum': 'version' }),True,pdata)
 
 # The containerlab probe takes the minimum version from providers.clab.version
-# and has to cope with the full 'containerlab version' printout
 #
 def test_clab_version_probe(monkeypatch: pytest.MonkeyPatch) -> None:
   settings = _read.system_defaults()
   pdata = settings.defaults.providers.clab
   probe = [ p for p in pdata.probe if isinstance(p,Box) and 'version' in p ]
   assert len(probe) == 1 and probe[0].minimum == 'version'
-  banner = '  ____ ___  _   _ _____  _    ___ _   _ _____ ____  _       _\n'
+  assert probe[0].version == 'containerlab version --short'
+  major,minor,patch = [ int(x) for x in str(pdata.version).split('.') ]
   for delta,result in [(0,True),(-1,False)]:
-    major,minor,patch = [ int(x) for x in str(pdata.version).split('.') ]
-    printout = f'{banner}    version: {major}.{minor+delta}.{patch}\n     commit: 1a2b3c4d\n       date: 2026-01-02T03:04:05Z\n'
-    mock_output(monkeypatch,printout)
+    mock_output(monkeypatch,f'{major}.{minor+delta}.{patch}\n')
     assert external_commands.test_probe(probe[0],True,pdata) == result
 
 def test_show_version_probe(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:

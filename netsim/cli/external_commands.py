@@ -2,7 +2,6 @@
 # Run external commands from netlab CLI
 #
 import os
-import re
 import shlex
 import subprocess
 import sys
@@ -171,9 +170,9 @@ def run_command(
 
 def test_version(p : Box,quiet : bool = False,pdata : typing.Optional[Box] = None) -> bool:
   """
-  Version probe: execute the 'version' command and compare the first version number
-  in its printout with the 'minimum' value. The probe fails only when it finds a
-  version that is too old; a version that cannot be determined is just a warning.
+  Version probe: execute the 'version' command (it should print just the version
+  number) and compare its printout with the 'minimum' value. The probe fails only
+  when the version is too old; a version that cannot be determined is just a warning.
 
   A 'minimum' value that does not start with a digit is the name of the provider
   setting with the minimum version (example: 'version' for providers.clab.version)
@@ -181,8 +180,11 @@ def test_version(p : Box,quiet : bool = False,pdata : typing.Optional[Box] = Non
   minimum = str(p.minimum)
   if not minimum[:1].isdigit():                             # Not a version number, get it from provider settings
     minimum = str(pdata.get(minimum,'')) if pdata else ''
-    if not minimum[:1].isdigit():
-      log.fatal(f"Internal error: version probe cannot find the minimum version in provider setting '{p.minimum}'")
+
+  try:
+    min_version = _pv.Version(minimum)
+  except _pv.InvalidVersion:
+    log.fatal(f"Internal error: invalid minimum version '{minimum}' in version probe (minimum: {p.minimum})")
 
   if not p.version or (isinstance(p.version,str) and not p.version.strip()):
     if not quiet:                                           # An empty command would 'succeed' without running
@@ -193,20 +195,22 @@ def test_version(p : Box,quiet : bool = False,pdata : typing.Optional[Box] = Non
   if output is True:                                        # The command was not executed (dry run)
     return True
 
-  found = re.search(r'\d+(\.\d+)+(-?(rc|alpha|beta|dev|a|b)\.?\d*(?![A-Za-z]))?',output) if isinstance(output,str) else None
-  if not found:                                             # Do not reject software just because we cannot read its version
+  found = output.strip() if isinstance(output,str) else ''
+  try:
+    version = _pv.Version(found)
+  except _pv.InvalidVersion:                                # Do not reject software just because we cannot read its version
     if not quiet:
       log.warning(
         text=f'Cannot determine the version using {stringify(p.version)}, need {minimum} or later',
         module='cli')
     return True
 
-  if _pv.Version(found.group()) >= _pv.Version(minimum):
+  if version >= min_version:
     return True
 
   if not quiet:
     log.fatal(
-      f'Software is too old: found version {found.group()}, need {minimum} or later',
+      f'Software is too old: found version {found}, need {minimum} or later',
       more_hints=p.get('upgrade',None),
       doc_url=p.get('doc_url',None))
 
