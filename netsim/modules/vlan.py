@@ -1145,9 +1145,24 @@ def rename_vlan_subinterfaces(node: Box, topology: Box) -> None:
           for n in intf.neighbors:
             rename_neighbor_interface(topology.nodes[n.node],node.name,old_intf.ifname,intf.ifname)
 
+    routed_subif = intf.vlan.get('mode','') == 'route'
     for attr in skip_ifattr:
       if attr in intf and not attr in keep_subif_attr:
+        if attr == 'mtu' and routed_subif:                            # Routed subinterfaces keep their MTU
+          continue
         intf.pop(attr,None)
+
+    if routed_subif and 'mtu' not in intf and 'mtu' in parent_intf:  # Routed subinterfaces without MTU get parent MTU
+      intf.mtu = parent_intf.mtu                                      # ... as some devices do not inherit it
+    elif routed_subif and 'mtu' in intf:                              # Subinterface MTU cannot exceed parent MTU
+      parent_mtu = parent_intf.get('mtu',node.get('mtu',1500))
+      if intf.mtu > parent_mtu:
+        log.warning(
+          text=f'MTU {intf.mtu} of routed subinterface {intf.ifname} (VLAN {intf.vlan.name}) on node {node.name}' + \
+               f' is larger than the MTU of the parent interface {parent_intf.ifname} ({parent_mtu})',
+          module='vlan',
+          flag='subif_mtu',
+          doc_url='module/vlan/#module-vlan-mtu')
 
     if intf.vlan.access_id in parent_intf.vlan.get('trunk_id',[]):    # Remove subinterface VLAN from parent interface trunk list
       remove_vlan_from_trunk(parent_intf,intf.vlan.access_id)
