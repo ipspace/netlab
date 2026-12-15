@@ -34,9 +34,9 @@ def run_probe(quiet: bool = True) -> bool:
   ('0.84.0-amd64',True),                                    # A platform suffix is not a prerelease
   ('0.82.99',False),
   ('0.9.0',False),
-  ('no version number here',False),
-  ('',False),
-  (False,False) ])                                          # The version command failed
+  ('no version number here',True),                          # Unknown version is a warning, not a failure
+  ('',True),
+  (False,True) ])                                           # The version command failed
 def test_version_probe(monkeypatch: pytest.MonkeyPatch, output: typing.Union[str,bool], result: bool) -> None:
   mock_output(monkeypatch,output)
   assert run_probe() == result
@@ -50,22 +50,28 @@ def test_version_probe_dry_run(monkeypatch: pytest.MonkeyPatch) -> None:
   mock_output(monkeypatch,True)                             # run_command returns True when it does not run the command
   assert run_probe()
 
-@pytest.mark.parametrize('output,message',[
-  ('0.82.0','found version 0.82.0, need 0.83.0 or later'),
-  (False,'Cannot determine the version') ])
-def test_version_probe_error(
-      monkeypatch: pytest.MonkeyPatch,
-      capsys: pytest.CaptureFixture,
-      output: typing.Union[str,bool],
-      message: str) -> None:
-  mock_output(monkeypatch,output)
+def test_version_probe_too_old(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
+  mock_output(monkeypatch,'0.82.0')
   monkeypatch.setattr(log,'_ERROR_LOG',[])
   with pytest.raises((SystemExit,log.ErrorAbort)):
     run_probe(quiet=False)
 
   text = capsys.readouterr()
-  assert message in text.out + text.err
-  assert ('sudo tool upgrade' in text.out + text.err) == bool(output)
+  assert 'found version 0.82.0, need 0.83.0 or later' in text.out + text.err
+  assert 'sudo tool upgrade' in text.out + text.err
+
+@pytest.mark.parametrize('output',['no version number here',False])
+def test_version_probe_unknown(
+      monkeypatch: pytest.MonkeyPatch,
+      capsys: pytest.CaptureFixture,
+      output: typing.Union[str,bool]) -> None:
+  mock_output(monkeypatch,output)
+  monkeypatch.setattr(log,'_WARNING_CACHE',[])
+  assert run_probe(quiet=False)                             # The probe passes with a warning
+
+  text = capsys.readouterr()
+  assert 'Cannot determine the version' in text.out + text.err
+  assert 'need 0.83.0 or later' in text.out + text.err
 
 def test_show_version_probe(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
   mock_output(monkeypatch,'0.83.0')

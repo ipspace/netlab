@@ -172,27 +172,34 @@ def run_command(
 def test_version(p : Box,quiet : bool = False) -> bool:
   """
   Version probe: execute the 'version' command and compare the first version number
-  in its printout with the 'minimum' value
+  in its printout with the 'minimum' value. The probe fails only when it finds a
+  version that is too old; a version that cannot be determined is just a warning.
   """
   if not p.version or (isinstance(p.version,str) and not p.version.strip()):
-    output : typing.Union[bool,int,str] = False             # An empty command would 'succeed' without running
-  else:
-    output = run_command(p.version,check_result=True,ignore_errors=True,return_stdout=True)
+    if not quiet:                                           # An empty command would 'succeed' without running
+      log.fatal('Version probe has no command to execute',doc_url=p.get('doc_url',None))
+    return False
+
+  output = run_command(p.version,check_result=True,ignore_errors=True,return_stdout=True)
   if output is True:                                        # The command was not executed (dry run)
     return True
 
   found = re.search(r'\d+(\.\d+)+(-?(rc|alpha|beta|dev|a|b)\.?\d*(?![A-Za-z]))?',output) if isinstance(output,str) else None
-  if found and _pv.Version(found.group()) >= _pv.Version(str(p.minimum)):
+  if not found:                                             # Do not reject software just because we cannot read its version
+    if not quiet:
+      log.warning(
+        text=f'Cannot determine the version using {stringify(p.version)}, need {p.minimum} or later',
+        module='cli')
+    return True
+
+  if _pv.Version(found.group()) >= _pv.Version(str(p.minimum)):
     return True
 
   if not quiet:
-    if found:
-      log.fatal(
-        f'Software is too old: found version {found.group()}, need {p.minimum} or later',
-        more_hints=p.get('upgrade',None),
-        doc_url=p.get('doc_url',None))
-    else:
-      log.fatal(f'Cannot determine the version using {stringify(p.version)}',doc_url=p.get('doc_url',None))
+    log.fatal(
+      f'Software is too old: found version {found.group()}, need {p.minimum} or later',
+      more_hints=p.get('upgrade',None),
+      doc_url=p.get('doc_url',None))
 
   return False
 
