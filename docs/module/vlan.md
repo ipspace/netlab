@@ -292,6 +292,8 @@ links:
 (module-vlan-mtu)=
 ### VLAN MTU
 
+**TL&DR:** MTUs are a mess. Setting them per-VLAN makes the whole thing exponentially more complex. You've been warned.
+
 You can set the layer-3 MTU of VLAN interfaces with the **mtu** attribute in the global or node **vlans** dictionary. That parameter is applied to VLAN (SVI/BVI) interfaces and VLAN subinterfaces (on devices that use them):
 
 * The VLAN MTU is applied to the VLAN (SVI/BVI) interfaces of bridged and IRB VLANs.
@@ -329,6 +331,14 @@ links:
 - interfaces: [ r1, r2 ]
   mtu: 9000
   vlan.trunk: [ jumbo ]
+```
+
+The MTU of a bridged or IRB VLAN (the VLAN **mtu** attribute, or the node MTU for VLANs without one) also cannot be larger than the MTU of the physical access or trunk interfaces carrying that VLAN; _netlab_ reports an error[^PMTU] when it finds such an interface.
+
+[^PMTU]: You can turn off this check with the **defaults.vlan.warnings.port_mtu: False** setting.
+
+```{warning}
+The MTU set in the node **vlans** dictionary is copied to the access interfaces of that node, overriding the link or interface MTU of bridged and IRB access ports.
 ```
 
 (vlan-addressing)=
