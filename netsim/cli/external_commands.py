@@ -9,6 +9,7 @@ import threading
 import typing
 
 from box import Box
+from packaging import version as _pv
 
 from ..data import global_vars
 from ..utils import log, strings
@@ -167,17 +168,90 @@ def run_command(
     print(f"Error executing {stringify(cmd)}:\n  {ex}",flush=True)
     return 1 if return_exitcode else False
 
-def test_probe(p : typing.Union[str,list,Box],quiet : bool = False) -> bool:
+def test_version(
+      p : Box,
+      quiet : bool = False,
+      pdata : typing.Optional[Box] = None,
+      p_name: typing.Optional[str] = None) -> bool:
+  """
+  Version probe: execute the 'version' command (it should print just the version
+  number) and compare its printout with the 'minimum' value. The probe fails
+  when the version is too old or cannot be determined.
+
+  A 'minimum' value that does not start with a digit is the name of the provider
+  setting with the minimum version (example: 'version' for providers.clab.version)
+  """
+  minimum = str(p.minimum)
+  if not minimum[:1].isdigit():                             # Not a version number, get it from provider settings
+    minimum = str(pdata.get(minimum,'')) if pdata else ''
+
+  if not minimum:                                           # No minimum version requirements? Fine with me...
+    return True
+
+  try:                                                      # Catch internal bloopers (yeah, they happen)
+    min_version = _pv.Version(minimum)
+  except _pv.InvalidVersion:
+    log.fatal(
+      f"Internal error: invalid minimum version '{minimum}' in version probe",
+      more_data=p.to_yaml())
+
+  if not p.version or (isinstance(p.version,str) and not p.version.strip()):
+    if not quiet:                                           # An empty command would 'succeed' without running
+      log.fatal('Version probe has no command to execute',doc_url=p.get('doc_url',None))
+    return False
+
+  output = run_command(p.version,check_result=True,ignore_errors=True,return_stdout=True)
+  if output is True:                                        # The command was not executed (dry run)
+    return True
+
+  txt_sw = str(p.get('software','software'))                # Get the software name to use in error message
+  min_flag = f'{p_name}.min_version' if p_name else 'providers.min_version'
+  found = output.strip() if isinstance(output,str) else ''  # Empty string would result in versioning error
+  try:
+    version = _pv.Version(found)
+  except _pv.InvalidVersion:                                # Do not reject software just because we cannot read its version
+    if not quiet:
+      log.warning(                                          # Generate configurable warning message
+        text=f'Cannot determine the {txt_sw} version using {stringify(p.version)}',
+        more_data=f'Need version {minimum} or later',
+        more_hints=p.get('upgrade',None),
+        category=log.IncorrectValue,
+        flag=min_flag,
+        module='cli')
+      log.exit_on_error()                                     # Stop if we actually generated an error
+      return True                                             # ... otherwise pretend life is good.
+    else:
+      return False
+
+  if version >= min_version:
+    return True
+
+  if not quiet:
+    log.fatal(
+      f'{txt_sw} version is too old: found version {found}, need {minimum} or later',
+      more_hints=p.get('upgrade',None),
+      doc_url=p.get('doc_url',None))
+
+  return False
+
+def test_probe(
+      p : typing.Union[str,list,Box],
+      quiet : bool = False,
+      pdata : typing.Optional[Box] = None,
+      p_name: typing.Optional[str] = None) -> bool:
   if isinstance(p,str):
     return bool(run_command(p,check_result=True,ignore_errors=quiet))
 
   elif isinstance(p,list):
     for p_item in p:
-      if not test_probe(p_item,quiet):
+      if not test_probe(p_item,quiet,pdata):
         return False
     return True
 
   elif isinstance(p,Box):
+    if 'version' in p:
+      return test_version(p,quiet,pdata,p_name)
+
     OK = bool(run_command(p.cmd,check_result=True,ignore_errors=True))
     if not OK and not quiet:
       log.fatal(p.err,more_hints=p.get('more',None),doc_url=p.get('doc_url',None))
@@ -202,7 +276,7 @@ def run_probes(settings: Box, provider: str, step: int = 0) -> None:
   elif log.VERBOSE:
     print("Checking virtualization provider installation",flush=True)
   for p in settings.providers[provider].probe:
-    if not test_probe(p):
+    if not test_probe(p,pdata=settings.providers[provider],p_name=provider):
       log.fatal("%s failed, aborting" % p)
   if not is_dry_run() and not log.QUIET:
     log.status_success()
