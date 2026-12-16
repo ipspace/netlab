@@ -275,7 +275,6 @@ def run_probes(settings: Box, provider: str, step: int = 0) -> None:
     print_step(step,f"Checking virtualization provider installation: {provider}",spacing = True)
   elif log.VERBOSE:
     print("Checking virtualization provider installation",flush=True)
-  settings.providers[provider]._p_name = provider           # Remember provider name in provider data
   for p in settings.providers[provider].probe:
     if not test_probe(p,pdata=settings.providers[provider],p_name=provider):
       log.fatal("%s failed, aborting" % p)
