@@ -1,0 +1,38 @@
+message: |
+  The MTU of a bridged VLAN cannot be larger than the MTU of the
+  physical access or trunk ports carrying it
+
+module: [ vlan ]
+
+vlans:
+  red:
+    mtu: 9000
+  blue:
+    mtu: 9000
+  rt:
+    mode: route
+    mtu: 9000
+
+nodes:
+  s1:
+    device: eos
+  r1:
+    device: frr
+
+links:
+- s1:                           # Error: access port MTU (s1, r1)
+    vlan.access: red
+  r1:
+    vlan.access: red
+  mtu: 1500
+- s1:                           # Error: trunk port MTU (s1)
+    mtu: 2000
+  r1:                           # OK: r1 port MTU is large enough
+  vlan.trunk: [ red, blue ]
+  vlan.native: blue
+  mtu: 9100
+- s1:                           # OK: routed access VLAN
+    vlan.access: rt
+  r1:
+    vlan.access: rt
+  mtu: 1500
