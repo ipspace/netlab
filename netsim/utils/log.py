@@ -335,9 +335,6 @@ def warning(*,
   """
 
   global _HINTS_CACHE,_WARNING_CACHE,QUIET
-  if QUIET:
-    return
-
   if text in _WARNING_CACHE:                      # Have we seen the exact same warning already?
     if once:                                      # Do we want to generate it more than once?
       return                                      # Nope? OK, we're done
@@ -366,6 +363,8 @@ def warning(*,
     kwargs['category'] = ErrorAbort
   if 'category' not in kwargs:
     kwargs['category'] = Warning
+  if QUIET and kwargs['category'] is Warning:     # Quiet mode suppresses warnings, but not errors
+    return
 
   # Add the 'this is how you disable this warning' hint
   #
