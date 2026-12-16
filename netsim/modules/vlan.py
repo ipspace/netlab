@@ -1233,9 +1233,10 @@ def check_vlan_port_mtu(node: Box, topology: Box) -> None:
       if vlan_id not in vlan_map:                                   # pragma: no cover -- should never happen
         continue
       vname,vdata = vlan_map[vlan_id]
-      if vdata.get('mtu',0) > port_mtu:
+      vlan_mtu = vdata.get('mtu',node.get('mtu',1500))              # Effective VLAN MTU (VLAN, node, or default MTU)
+      if vlan_mtu > port_mtu:
         log.warning(
-          text=f'MTU {vdata.mtu} of VLAN {vname} on node {node.name} is larger than' + \
+          text=f'MTU {vlan_mtu} of VLAN {vname} on node {node.name} is larger than' + \
                f' the MTU of interface {intf.ifname} ({port_mtu})',
           module='vlan',
           flag='port_mtu',
