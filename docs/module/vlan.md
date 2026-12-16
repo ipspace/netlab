@@ -317,6 +317,10 @@ The MTU of the physical interfaces in a VLAN trunk is set with the link- or inte
 
 [^SMTU]: You can turn off this check with the **defaults.vlan.warnings.subif_mtu: False** setting.
 
+The MTU of a bridged or IRB VLAN also cannot be larger than the MTU of the physical access or trunk interfaces carrying that VLAN; _netlab_ reports an error[^PMTU] when it finds such an interface.
+
+[^PMTU]: You can turn off this check with the **defaults.vlan.warnings.port_mtu: False** setting.
+
 To fix it, increase the MTU of the VLAN trunk, for example:
 
 ```

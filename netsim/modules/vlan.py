@@ -1213,6 +1213,36 @@ def cleanup_routed_native_vlan(node: Box, topology: Box) -> None:
       remove_vlan_from_trunk(intf,vlan_id)
 
 """
+check_vlan_port_mtu: the MTU of bridged VLANs cannot be larger than the MTU of
+physical access or trunk ports carrying them.
+
+We're working with VLAN IDs as only the bridged VLANs remain in the access_id
+and trunk_id attributes at this point.
+"""
+def check_vlan_port_mtu(node: Box, topology: Box) -> None:
+  vlan_map = { vdata.id: (vname,vdata) for vname,vdata in node.get('vlans',{}).items() if 'id' in vdata }
+  for intf in node.interfaces:
+    if intf.type in ('svi','vlan_member') or 'vlan' not in intf:    # Skip VLAN interfaces and subinterfaces
+      continue
+
+    port_mtu = intf.get('mtu',node.get('mtu',1500))
+    vlan_ids = set(intf.vlan.get('trunk_id',[]))
+    if 'access_id' in intf.vlan:
+      vlan_ids.add(intf.vlan.access_id)
+    for vlan_id in sorted(vlan_ids):
+      if vlan_id not in vlan_map:                                   # pragma: no cover -- should never happen
+        continue
+      vname,vdata = vlan_map[vlan_id]
+      if vdata.get('mtu',0) > port_mtu:
+        log.warning(
+          text=f'MTU {vdata.mtu} of VLAN {vname} on node {node.name} is larger than' + \
+               f' the MTU of interface {intf.ifname} ({port_mtu})',
+          module='vlan',
+          flag='port_mtu',
+          category=log.IncorrectValue,
+          doc_url='module/vlan/#module-vlan-mtu')
+
+"""
 After cleaning up the VLAN trunks as much as possible, it's time to check
 whether we're dealing with a mixed bridged/routed trunk.
 
@@ -1533,6 +1563,7 @@ class VLAN(_Module):
         cleanup_routed_native_vlan(n,topology)
         check_mixed_trunks(n,topology)
         check_mixed_native_trunk(n,topology)
+        check_vlan_port_mtu(n,topology)
 
     if topology.defaults.warnings.duplicate_address:
       check_vlan_duplicate_address(topology,topology)
