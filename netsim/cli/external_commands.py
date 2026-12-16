@@ -181,10 +181,15 @@ def test_version(p : Box,quiet : bool = False,pdata : typing.Optional[Box] = Non
   if not minimum[:1].isdigit():                             # Not a version number, get it from provider settings
     minimum = str(pdata.get(minimum,'')) if pdata else ''
 
-  try:
+  if not minimum:                                           # No minimum version requirements? Fine with me...
+    return True
+
+  try:                                                      # Catch internal bloopers (yeah, they happen)
     min_version = _pv.Version(minimum)
   except _pv.InvalidVersion:
-    log.fatal(f"Internal error: invalid minimum version '{minimum}' in version probe (minimum: {p.minimum})")
+    log.fatal(
+      f"Internal error: invalid minimum version '{minimum}' in version probe",
+      more_data=p.to_yaml())
 
   if not p.version or (isinstance(p.version,str) and not p.version.strip()):
     if not quiet:                                           # An empty command would 'succeed' without running
@@ -195,23 +200,28 @@ def test_version(p : Box,quiet : bool = False,pdata : typing.Optional[Box] = Non
   if output is True:                                        # The command was not executed (dry run)
     return True
 
-  found = output.strip() if isinstance(output,str) else ''
+  txt_sw = str(p.get('software','software'))                # Get the software name to use in error message
+  min_flag = f'{pdata._p_name}.min_version' if pdata else 'providers.min_version'
+  found = output.strip() if isinstance(output,str) else ''  # Empty string would result in versioning error
   try:
     version = _pv.Version(found)
   except _pv.InvalidVersion:                                # Do not reject software just because we cannot read its version
-    if not quiet:
-      log.warning(
-        text=f'Cannot determine the version using {stringify(p.version)}, need {minimum} or later',
-        more_hints=p.get('upgrade',None),
-        module='cli')
-    return True
+    log.warning(                                            # Generate configurable warning message
+      text=f'Cannot determine the {txt_sw} version using {stringify(p.version)}',
+      more_data=f'Need version {minimum} or later',
+      more_hints=p.get('upgrade',None),
+      category=log.IncorrectValue,
+      flag=min_flag,
+      module='cli')
+    log.exit_on_error()                                     # Stop if we actually generated an error
+    return True                                             # ... otherwise pretend life is good.
 
   if version >= min_version:
     return True
 
   if not quiet:
     log.fatal(
-      f'Software is too old: found version {found}, need {minimum} or later',
+      f'{txt_sw} version is too old: found version {found}, need {minimum} or later',
       more_hints=p.get('upgrade',None),
       doc_url=p.get('doc_url',None))
 
@@ -254,6 +264,7 @@ def run_probes(settings: Box, provider: str, step: int = 0) -> None:
     print_step(step,f"Checking virtualization provider installation: {provider}",spacing = True)
   elif log.VERBOSE:
     print("Checking virtualization provider installation",flush=True)
+  settings.providers[provider]._p_name = provider           # Remember provider name in provider data
   for p in settings.providers[provider].probe:
     if not test_probe(p,pdata=settings.providers[provider]):
       log.fatal("%s failed, aborting" % p)
