@@ -1528,9 +1528,22 @@ class VLAN(_Module):
       if vname not in topology.nodes[intf.node].get('vlans',{}):
         continue
       vdata = topology.nodes[intf.node].vlans[vname]
+      routed = get_vlan_interface_mode(intf) == 'route'
       for attr in topology.defaults.vlan.attributes.copy_vlan_to_intf:
-        if attr in vdata:
-          intf[attr] = vdata[attr]
+        if attr not in vdata:
+          continue
+        if routed and attr in log.AF_LIST and isinstance(vdata[attr],str):
+          log.error(                                        # Static address cannot be used on every routed VLAN link
+            f'Cannot use static {attr} address {vdata[attr]} from nodes.{intf.node}.vlans.{vname}' + \
+            f' on routed VLAN interface (link {link._linkname})',
+            category=log.IncorrectValue,
+            module='vlan',
+            more_hints=[
+              'Every routed VLAN link has a different prefix.',
+              'Set the address in the link interface data or in the vlan.trunk dictionary' ],
+            doc_url='module/vlan/#vlan-addressing-routed')
+          continue
+        intf[attr] = vdata[attr]
       
       # Finally, copy module attributes from node VLAN data to access interface data
       # These attributes will be used to populate neighbor's "neighbor" list in VLANs
