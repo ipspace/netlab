@@ -359,6 +359,8 @@ The above rule does not apply to *routed* access interfaces or virtual links. A 
 
 A unique prefix is assigned to every *routed* VLAN link (access interface or trunk link VLAN member). The prefix cannot be specified with the VLAN **prefix** attribute or on a VLAN trunk; use the **pool** VLAN attribute to specify the address pool to be used for the virtual link. You can also specify the link prefix in the **prefix** attribute of an [individual VLAN trunk member](module-vlan-trunk-attributes).
 
+As every routed VLAN link has a different prefix, you cannot use a static IPv4/IPv6 address in the node **vlans** dictionary of a routed VLAN (but you can use an integer host index). Set static addresses on individual interfaces or within the **vlan.trunk** interface dictionary.
+
 ```{note}
 * See [](example-vlan-addressing) for more details and topology examples.
 * If you want to use unnumbered VLAN member links, [define an addressing pool](address-pool-specs) that sets **‌ipv4** and/or **ipv6** to _True_ and use that pool in the VLAN **‌pool** definition.
