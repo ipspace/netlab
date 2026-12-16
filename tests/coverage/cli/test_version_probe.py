@@ -8,6 +8,7 @@ from box import Box
 
 from netsim.cli import external_commands
 from netsim.cli.show import providers
+from netsim.data import global_vars
 from netsim.utils import log
 from netsim.utils import read as _read
 
@@ -22,6 +23,10 @@ def mock_output(monkeypatch: pytest.MonkeyPatch, output: typing.Union[str,bool])
 def run_probe(quiet: bool = True) -> bool:
   return external_commands.test_probe(Box(PROBE),quiet)
 
+def clean_log(monkeypatch: pytest.MonkeyPatch) -> None:
+  for name in ('_ERROR_LOG','_WARNING_CACHE','_HINTS_CACHE'):
+    monkeypatch.setattr(log,name,[])
+
 # String comparison would get 0.100.0 and 0.9.0 wrong
 #
 @pytest.mark.parametrize('output,result',[
@@ -32,13 +37,8 @@ def run_probe(quiet: bool = True) -> bool:
   ('0.83.0-rc1',False),                                     # A prerelease does not meet the minimum
   ('0.83.1-rc1',True),
   ('0.82.99',False),
-  ('0.9.0',False),
-  ('no version number here',True),                          # Unknown version is a warning, not a failure
-  ('    version: 0.82.0\n     commit: 1a2b3c4d\n',True),     # ... the command has to print just the version
-  ('0.82.0-amd64',True),
-  ('',True),
-  (False,True) ])                                           # The version command failed
-def test_version_probe(monkeypatch: pytest.MonkeyPatch, output: typing.Union[str,bool], result: bool) -> None:
+  ('0.9.0',False) ])
+def test_version_probe(monkeypatch: pytest.MonkeyPatch, output: str, result: bool) -> None:
   mock_output(monkeypatch,output)
   assert run_probe() == result
 
@@ -53,28 +53,64 @@ def test_version_probe_dry_run(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_version_probe_too_old(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
   mock_output(monkeypatch,'0.82.0')
-  monkeypatch.setattr(log,'_ERROR_LOG',[])
+  clean_log(monkeypatch)
   with pytest.raises((SystemExit,log.ErrorAbort)):
-    run_probe(quiet=False)
+    external_commands.test_probe(Box({ **PROBE, 'software': 'tool' }),False)
 
   text = capsys.readouterr()
-  assert 'found version 0.82.0, need 0.83.0 or later' in text.out + text.err
+  assert 'tool version is too old: found version 0.82.0, need 0.83.0 or later' in text.out + text.err
   assert 'sudo tool upgrade' in text.out + text.err
 
-@pytest.mark.parametrize('output',['no version number here',False])
+# Unknown version is an error unless the user turns the check off (a quiet probe just fails).
+# The command has to print just the version, and a failed command returns False
+#
+UNKNOWN = [
+  'no version number here',
+  '    version: 0.82.0\n     commit: 1a2b3c4d\n',
+  '0.82.0-amd64',
+  '',
+  False ]
+
+@pytest.mark.parametrize('output',UNKNOWN)
 def test_version_probe_unknown(
       monkeypatch: pytest.MonkeyPatch,
       capsys: pytest.CaptureFixture,
       output: typing.Union[str,bool]) -> None:
   mock_output(monkeypatch,output)
-  monkeypatch.setattr(log,'_WARNING_CACHE',[])
-  monkeypatch.setattr(log,'_HINTS_CACHE',[])
-  assert run_probe(quiet=False)                             # The probe passes with a warning
+  clean_log(monkeypatch)
+  with pytest.raises((SystemExit,log.ErrorAbort)):
+    external_commands.test_probe(Box(PROBE),False,p_name='clab')
 
   text = capsys.readouterr()
-  assert 'Cannot determine the version' in text.out + text.err
-  assert 'need 0.83.0 or later' in text.out + text.err
+  assert 'Cannot determine the software version' in text.out + text.err
+  assert 'Need version 0.83.0 or later' in text.out + text.err
   assert 'sudo tool upgrade' in text.out + text.err          # ... together with the upgrade hint
+  assert 'defaults.warnings.clab.min_version' in text.out + text.err
+
+def test_version_probe_unknown_no_provider(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
+  mock_output(monkeypatch,'no version number here')
+  clean_log(monkeypatch)
+  with pytest.raises((SystemExit,log.ErrorAbort)):          # The provider name is not known
+    run_probe(quiet=False)
+
+  text = capsys.readouterr()
+  assert 'defaults.warnings.providers.min_version' in text.out + text.err
+
+@pytest.mark.parametrize('output',UNKNOWN)
+def test_version_probe_unknown_quiet(monkeypatch: pytest.MonkeyPatch, output: typing.Union[str,bool]) -> None:
+  mock_output(monkeypatch,output)
+  clean_log(monkeypatch)
+  assert not run_probe()                                    # A quiet probe fails without logging an error
+  assert not log.pending_errors()
+
+@pytest.mark.parametrize('output',UNKNOWN)
+def test_version_probe_unknown_disabled(monkeypatch: pytest.MonkeyPatch, output: typing.Union[str,bool]) -> None:
+  mock_output(monkeypatch,output)
+  clean_log(monkeypatch)
+  topology = Box({ 'defaults': { 'warnings': { 'clab': { 'min_version': False }}}},box_dots=True)
+  monkeypatch.setattr(global_vars,'get_topology',lambda: topology)
+  assert external_commands.test_probe(Box(PROBE),False,p_name='clab')
+  assert not log.pending_errors()
 
 # The minimum version can be the name of a provider setting
 #
@@ -85,12 +121,18 @@ def test_version_probe_provider_setting(monkeypatch: pytest.MonkeyPatch, output:
   assert external_commands.test_probe(probe,True,Box({ 'version': '0.83.0' })) == result
   assert external_commands.test_probe([ probe ],True,Box({ 'version': '0.83.0' })) == result
 
-@pytest.mark.parametrize('pdata',[None,Box({}),Box({ 'version': 'latest' })])
-def test_version_probe_missing_setting(monkeypatch: pytest.MonkeyPatch, pdata: typing.Optional[Box]) -> None:
+# No minimum version (the provider setting is missing or empty) means there is nothing to check
+#
+@pytest.mark.parametrize('pdata',[None,Box({}),Box({ 'version': '' })])
+def test_version_probe_no_minimum(monkeypatch: pytest.MonkeyPatch, pdata: typing.Optional[Box]) -> None:
+  mock_output(monkeypatch,'0.1.0')
+  assert external_commands.test_probe(Box({ **PROBE, 'minimum': 'version' }),True,pdata)
+
+def test_version_probe_invalid_minimum(monkeypatch: pytest.MonkeyPatch) -> None:
   mock_output(monkeypatch,'0.83.0')
-  monkeypatch.setattr(log,'_ERROR_LOG',[])
+  clean_log(monkeypatch)
   with pytest.raises((SystemExit,log.ErrorAbort)):
-    external_commands.test_probe(Box({ **PROBE, 'minimum': 'version' }),True,pdata)
+    external_commands.test_probe(Box({ **PROBE, 'minimum': 'version' }),True,Box({ 'version': 'latest' }))
 
 # The containerlab probe takes the minimum version from providers.clab.version
 #
