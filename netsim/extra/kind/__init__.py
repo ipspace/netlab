@@ -1,8 +1,9 @@
 
 from box import Box
 
-from netsim.augment import links
+from netsim.augment import devices, links
 from netsim.data import get_new_box
+from netsim.utils import log
 
 _description = 'Kubernetes-in-Docker (KinD) clusters in containerlab'
 _config_name = 'kind'
@@ -81,5 +82,13 @@ Expand 'kind' devices into KinD clusters before node transform starts
 def pre_node_transform(topology: Box) -> None:
   for node in list(topology.nodes.values()):
     if node.device != 'kind':
+      continue
+    if devices.get_provider(node,topology.defaults) != 'clab':
+      log.error(
+        f'KinD cluster {node.name} can be used only with the clab provider',
+        more_hints=[ 'The KinD cluster nodes are containers on the local host' ],
+        category=log.IncorrectValue,
+        module='kind',
+        doc_url='plugins/kind/#plugin-kind')
       continue
     setup_kind_cluster(node,topology)

@@ -88,9 +88,17 @@ class Clabernetes(Containerlab):
   with bridges. clabernetes supports neither, so we can use only the point-to-point links between
   managed nodes (a link to an unmanaged node becomes a stub link) and the stub links turned into
   loopbacks. The containerlab c9s runtime also changes the node names into Kubernetes names, which
-  must be unique
+  must be unique. netlab runs the external tools as containers on the local host, outside the cluster
   """
   def post_transform(self, topology: Box) -> None:
+    if topology.get('tools',None):
+      log.error(
+        f'The c9s provider cannot use external tools ({", ".join(topology.tools)})',
+        more_hints=[ 'netlab runs the external tools as containers on the local host, outside the cluster' ],
+        category=log.IncorrectValue,
+        module='c9s',
+        doc_url='labs/c9s/#c9s-limitations')
+
     for link in topology.get('links',[]):
       m_count = len([ intf for intf in link.interfaces if not topology.nodes[intf.node].get('unmanaged',False) ])
       if link.type in links.VIRTUAL_INTERFACE_TYPES or not m_count or (link.node_count == 2 and m_count == 2):
