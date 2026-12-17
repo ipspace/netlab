@@ -311,6 +311,7 @@ Additionally, you might have to execute `sudo update-crypto-policies --set LEGAC
 
 * The Cisco IOL and IOL L2 images work only as containers created with Roman Dodin's fork of [vrnetlab](https://github.com/srl-labs/vrnetlab).
 * You need Containerlab 0.59.0 or greater to run these images.
+* [Labs as Code (Part 3)](https://routerjockey.com/labs-as-code-part-3/) by Tony Mattke describes how to build the IOL and IOL L2 containers with _vrnetlab_.
 * You cannot use VLANs 1002 through 1005 with the Cisco IOL layer-2 image
 * Cisco IOS/XE does not accept VXLAN VNI values below 4096
 * Cisco IOL layer-2 image cannot configure tagged VLAN 1 in a trunk. Internal VLAN 1002 is used as a fake native VLAN on interfaces that have tagged VLAN 1 in a trunk.
@@ -689,6 +690,7 @@ See also [](caveats-junos).
 
 * You can run Juniper vJunos-switch as a container packaged by Roman Dodin's fork of [vrnetlab](https://github.com/srl-labs/vrnetlab). See [_containerlab_ documentation](https://containerlab.dev/manual/kinds/vr-vjunosswitch/) for further details.
 * Use a recent *vrnetlab* release that places the management interface into the **mgmt_junos** routing instance to avoid the conflict between [management IP subnet](clab-vrnetlab) `10.0.0.0/24` and **netlab** loopback addressing.
+* [Labs as Code (Part 3)](https://routerjockey.com/labs-as-code-part-3/) by Tony Mattke describes how to build the vJunos-router container with _vrnetlab_; the process is almost identical for vJunos-switch.
 * vJunos-switch VLAN configuration uses the so-called *Enterprise Style VLAN configuration* (which uses `family ethernet-switching` on unit 0 of interfaces).
 
 See also [](caveats-junos).
@@ -709,8 +711,9 @@ The *default macvrf* VLAN-aware EVPN configuration (using the `switch-options` o
 (caveats-vjunos-router)=
 ## vJunos-Router in Containerlab
 
-* You can run Juniper vJunos-switch as a container packaged by Roman Dodin's fork of [vrnetlab](https://github.com/srl-labs/vrnetlab). See [_containerlab_ documentation](https://containerlab.dev/manual/kinds/vr-vjunosswitch/) for further details.
+* You can run Juniper vJunos-router as a container packaged by Roman Dodin's fork of [vrnetlab](https://github.com/srl-labs/vrnetlab). See [_containerlab_ documentation](https://containerlab.dev/manual/kinds/vr-vjunosrouter/) for further details.
 * Use a recent *vrnetlab* release that places the management interface into the **mgmt_junos** routing instance to avoid the conflict between [management IP subnet](clab-vrnetlab) `10.0.0.0/24` and **netlab** loopback addressing.
+* [Labs as Code (Part 3)](https://routerjockey.com/labs-as-code-part-3/) by Tony Mattke describes how to build the vJunos-router container with _vrnetlab_.
 
 See also [](caveats-junos).
 
