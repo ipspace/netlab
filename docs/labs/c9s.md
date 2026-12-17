@@ -25,10 +25,25 @@ The **c9s** provider is a work in progress. It can create, start, and stop a lab
 To use the **c9s** provider, you need:
 
 * _containerlab_ release 0.83.0 or later
-* A Kubernetes cluster running _clabernetes_ release 0.11.0 or later (required by _containerlab_ 0.83.0). _containerlab_ stores the node data in persistent volumes (the cluster needs a default storage class) and exposes the node ports with LoadBalancer services.
+* A Kubernetes cluster running _clabernetes_ release 0.11.0 or later (required by _containerlab_ 0.83.0). Labs with Linux nodes need a release newer than 0.12.1 (see [](c9s-limitations)). _containerlab_ stores the node data in persistent volumes (the cluster needs a default storage class) and exposes the node ports with LoadBalancer services.
 * The **CLAB_KUBECONFIG** or **KUBECONFIG** environment variable pointing to the kubeconfig file of that cluster. Set the **CLAB_KUBE_CONTEXT** environment variable to use a context other than the current context of the kubeconfig file.
 
 Use `provider: c9s` in the lab topology to select the **c9s** provider.
+
+### Creating a Test Cluster
+
+You can create a single-node test cluster with [kind](https://kind.sigs.k8s.io/) (Kubernetes in Docker) on a Linux host running Docker, and install _clabernetes_ into it with [Helm](https://helm.sh/):
+
+```
+$ export KUBECONFIG=~/netlab-c9s.kubeconfig
+$ kind create cluster --name netlab
+$ helm upgrade --install --wait --create-namespace --namespace c9s \
+    clabernetes oci://ghcr.io/clabernetes/clabernetes/clabernetes
+```
+
+_kind_ writes the cluster credentials into the file specified in the **KUBECONFIG** environment variable; keep that variable set when you use _netlab_. The _kind_ cluster has a default storage class but no LoadBalancer implementation, so the lab nodes get no external addresses unless you install one (for example, MetalLB). _netlab_ does not need these addresses.
+
+Use `kind delete cluster --name netlab` to remove the test cluster.
 
 ## Using the c9s Provider
 
