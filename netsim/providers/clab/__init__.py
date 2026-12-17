@@ -73,7 +73,7 @@ class Containerlab(_Provider):
 
   def pre_start_lab(self, topology: Box) -> None:
     log.print_verbose('pre-start hook for Containerlab - create any bridges and load kernel modules')
-    labops.set_clab_runtime(topology)
+    labops.set_clab_runtime(topology,self.provider)
 
     for brname in utils.list_bridges(topology,self.provider):
       if labops.use_ovs_bridge(topology):
@@ -83,7 +83,7 @@ class Containerlab(_Provider):
     labops.load_kmods(topology,self.provider)
 
   def pre_stop_lab(self, topology: Box) -> None:
-    labops.set_clab_runtime(topology)
+    labops.set_clab_runtime(topology,self.provider)
 
   def post_stop_lab(self, topology: Box) -> None:
     log.print_verbose('post-stop hook for Containerlab, cleaning up any bridges')
@@ -99,6 +99,7 @@ class Containerlab(_Provider):
       return
     log.info(f'Waiting up to {timeout} seconds for {len(nodeset)} container(s) to become healthy',module='clab')
     containers = [ self.get_node_name(node,topology) for node in nodeset ]
+    labops.set_clab_runtime(topology,self.provider)           # 'netlab initial' does not execute the pre-start hook
     labops.health_check(containers,timeout,topology,self.provider)
 
   def get_lab_status(self,collect_status: dict) -> Box:
@@ -223,7 +224,7 @@ class Containerlab(_Provider):
     return strings.string_to_list(f'sudo ip netns exec {node_name}') + cmd
 
   def control_node(self, node: Box, topology: Box, action: str) -> bool:
-    labops.set_clab_runtime(topology)
+    labops.set_clab_runtime(topology,self.provider)
     if action in ['pause','unpause']:                         # Containerlab cannot pause containers
       cmd = [ 'docker', action, self.get_node_name(node.name,topology) ]
     else:

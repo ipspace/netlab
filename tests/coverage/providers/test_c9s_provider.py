@@ -1,3 +1,4 @@
+import os
 import pathlib
 
 import pytest
@@ -7,6 +8,7 @@ from box import Box
 from netsim import augment
 from netsim.providers import get_provider_module
 from netsim.providers.c9s import kubernetes_name
+from netsim.providers.clab import labops
 from netsim.utils import log, templates
 from netsim.utils import read as _read
 
@@ -48,3 +50,11 @@ def test_c9s_config_templates(topology: Box, tmp_path: pathlib.Path) -> None:
 def test_c9s_kubernetes_names() -> None:
   names = [ 'R_1', 'a__b', '_r2', 'r1_', '_1r', 'Lab-X' ]
   assert [ kubernetes_name(n) for n in names ] == [ 'r-1', 'a-b', 'r2', 'r1', 'clab-1r', 'lab-x' ]
+
+# 'netlab initial' does not execute the pre-start hook that sets the containerlab runtime
+#
+def test_c9s_health_check_runtime(topology: Box, monkeypatch: pytest.MonkeyPatch) -> None:
+  monkeypatch.setenv('CLAB_RUNTIME','docker')
+  monkeypatch.setattr(labops,'health_check',lambda *args,**kwargs: None)
+  get_provider_module(topology,'c9s').call('health_check',['h1'],topology)
+  assert os.environ['CLAB_RUNTIME'] == 'c9s'

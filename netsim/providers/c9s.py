@@ -4,7 +4,6 @@
 #
 import argparse
 import json
-import os
 import re
 import typing
 
@@ -15,7 +14,7 @@ from ..cli import external_commands
 from ..data import append_to_list, get_empty_box
 from ..utils import log
 from . import PRINT_LOCK, _Provider
-from .clab import Containerlab, binds, configs
+from .clab import Containerlab, binds, configs, labops
 
 RUNTIME_FILES: typing.Final[typing.List[str]] = [ '/etc/hosts', '/etc/hostname', '/etc/resolv.conf' ]
 SUPPORTED_HINT: typing.Final[str] = \
@@ -141,10 +140,7 @@ class Clabernetes(Containerlab):
   check) have to use the c9s runtime
   """
   def pre_start_lab(self, topology: Box) -> None:
-    os.environ['CLAB_RUNTIME'] = 'c9s'
-
-  def pre_stop_lab(self, topology: Box) -> None:
-    os.environ['CLAB_RUNTIME'] = 'c9s'
+    labops.set_clab_runtime(topology,self.provider)
 
   def post_stop_lab(self, topology: Box) -> None:
     pass

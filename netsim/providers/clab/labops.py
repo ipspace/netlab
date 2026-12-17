@@ -159,8 +159,8 @@ def load_kmods(topology: Box, provider: str) -> None:
 
   log.exit_on_error()
 
-def set_clab_runtime(topology: Box) -> None:
-  runtime = topology.get('defaults.providers.clab.runtime',None)
+def set_clab_runtime(topology: Box, provider: str) -> None:
+  runtime = topology.defaults.providers[provider].get('runtime',None)
   if not runtime:
     return
 
