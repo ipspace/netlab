@@ -4,9 +4,9 @@
 [Containerlab](https://containerlab.dev/) is a Linux-based container orchestration system that creates virtual network topologies using containers as network devices. To use it:
 
 * Use **[netlab install containerlab](../netlab/install.md)** on Ubuntu, or follow the [containerlab installation guide](https://containerlab.dev/install/) on other Linux distributions.
-* Install network device container images
-* Create [lab topology file](../topology-overview.md). Use `provider: clab` in lab topology to select the *containerlab* virtualization provider.
-* Start the lab with **[netlab up](../netlab/up.md)**
+* Install network device container images or build vrnetlab containers from the device VM (VMware/qcow2/GNS3) images (see [](clab-images) for details).
+* Create [lab topology file](topology-overview). Use `provider: clab` in the lab topology to select the *containerlab* virtualization provider.
+* Start the lab with **[netlab up](netlab-up)**
 
 ```{warning}
 You have to be a member of the `clab_admins` group to start a _containerlab_ lab, and a member of the `docker` group to use Docker containers. If you used **netlab install containerlab**, these group memberships are configured automatically; use the **sudo usermod -aG _group_ _user_** command to add additional users to these groups.
@@ -28,7 +28,7 @@ If needed, use ```sudo containerlab version upgrade``` to upgrade to the latest 
 (clab-images)=
 ## Container Images
 
-Lab topology file created by **[netlab up](netlab-up)** or **[netlab create](netlab-create)** command uses these container images (use **netlab show images** to display the actual system settings). The images without a build recipe are automatically downloaded from a public registry.
+The lab topology file created by the **[netlab up](netlab-up)** or **[netlab create](netlab-create)** command uses these container images (use **netlab show images** to display the actual system settings). The images without a build recipe are automatically downloaded from a public registry.
 
 ```{features}
 device:
@@ -47,9 +47,13 @@ features:
 * The Arista cEOS image has to be [downloaded and installed manually](ceos.md).
 * Nokia SR OS and SR-SIM container images require a license; see also [vrnetlab instructions](https://containerlab.dev/manual/vrnetlab/).
 * Follow Cisco's documentation to [install the IOS XRd container](build-iosxr-clab) (you have to change topology defaults to use Cisco IOS XRd vRouter), making sure the container image name matches the one _netlab_ uses (alternatively, [change the default image name](default-device-image) for the IOS XRd container).
-* Cisco 8000v containerlab image (once you manage to get it) has to be [installed](https://containerlab.dev/manual/kinds/c8000/#getting-cisco-8000-containerlab-docker-images) with the **docker image load** command.
+* The Cisco 8000v containerlab image (once you manage to get it) has to be [installed](https://containerlab.dev/manual/kinds/c8000/#getting-cisco-8000-containerlab-docker-images) with the **docker image load** command.
 
-You can also use [vrnetlab](https://github.com/srl-labs/vrnetlab) to build VM-in-container images for Catalyst 8000v, Cisco CSR 1000v, Cisco IOSv, Cisco IOS on Linux (including layer-2 image), Nexus 9300v, IOS XR, Mikrotik RouterOS, Arista vEOS, IP Infusion OcNOS, Juniper vMX, vPTX, vQFX, and a few other devices.
+Use [vrnetlab](https://github.com/srl-labs/vrnetlab) to [build VM-in-container images](clab-vrnetlab) for Catalyst 8000v, Cisco CSR 1000v, Cisco IOSv, Cisco IOS on Linux (including layer-2 image), Nexus 9300v, IOS XR, MikroTik RouterOS, Arista vEOS, IP Infusion OcNOS, Juniper vMX, vPTX, vQFX, and a few other devices.
+
+```{tip}
+[Labs as Code (Part 3)](https://routerjockey.com/labs-as-code-part-3/) by Tony Mattke is a step-by-step tutorial on building Cisco IOL and Juniper vJunos-router containers with _vrnetlab_.
+```
 
 ```{warning}
 * You might have to change the default loopback address pool when using _vrnetlab_ images. See [](clab-vrnetlab) for details.
@@ -201,10 +205,10 @@ nodes:
 
 [_vrnetlab_](https://containerlab.dev/manual/vrnetlab/) is an open-source project that packages network device virtual machines into containers. The resulting containers have a launch process that starts **qemu** (KVM) to spin up a virtual machine. Running *vrnetlab* containers on a VM, therefore, requires nested virtualization.
 
-Follow the [containerlab instructions](https://containerlab.dev/manual/vrnetlab/) to [build containers](https://containerlab.dev/manual/vrnetlab/#building-vrnetlab-images) from virtual machine images.
+Follow the [containerlab instructions](https://containerlab.dev/manual/vrnetlab/) to [build containers](https://containerlab.dev/manual/vrnetlab/#building-vrnetlab-images) from virtual machine images. You might also want to read the [step-by-step vrnetlab image-building tutorial](https://routerjockey.com/labs-as-code-part-3/) by Tony Mattke.
 
 ```{warning}
-* Do not create device containers using the original _vrnetlab_ project. _netlab_ has been tested with the [vrnetlab fork](https://github.com/srl-labs/vrnetlab) supported by _containerlab_ (see [containerlab documentation](https://containerlab.dev/manual/vrnetlab/) for more details).
+* Do not create device containers using the original _vrnetlab_ project. _netlab_ is using _containerlab_ and thus needs images built with the [_containerlab vrnetlab_ fork](https://github.com/srl-labs/vrnetlab) (see [containerlab documentation](https://containerlab.dev/manual/vrnetlab/) for more details).
 * _vrnetlab_ is an independent open-source project. If it fails to produce a working container image ([example](https://github.com/srl-labs/vrnetlab/issues/231)), please contact them.
 ```
 

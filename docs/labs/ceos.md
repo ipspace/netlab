@@ -3,6 +3,10 @@
 
 To use Arista EOS with containerlab you need to register for a free account on [Arista's website](https://www.arista.com/en/login).  You then have two options to download the EOS container.
 
+```{tip}
+[Labs as Code (Part 2)](https://routerjockey.com/labs-as-code-part-2/) by Tony Mattke walks you through the cEOS image import and uses it in a multi-area OSPF and BGP lab.
+```
+
 ## Option 1: Download the Container from Arista's Website
 
 * Download cEOS from [Arista Software Download page](https://www.arista.com/en/support/software-download) (registration/login required)

@@ -28,6 +28,8 @@ These instructions and tutorials cover some of the usual early hurdles:
 Not sure how to get started? These tutorials walk you through the _netlab_ installation:
 
 * [Labs as Code (Part 1): Install netlab, Build a Lab in Five Minutes](https://routerjockey.com/labs-as-code-part-1/) by Tony Mattke
+* [Labs as Code (Part 2): Real Images, Real Topology](https://routerjockey.com/labs-as-code-part-2/) by Tony Mattke (importing Arista cEOS, multi-area OSPF and BGP lab)
+* [Labs as Code (Part 3): Build Cisco IOL and Juniper vJunos Images](https://routerjockey.com/labs-as-code-part-3/) by Tony Mattke
 * [Netlab: The Fastest Way to Build Network Labs](https://www.packetswitch.co.uk/netlab-the-fastest-way-to-build-network-labs/) by Suresh Vina (from the very basics to a multi-vendor MPLS network)
 * [Network Labs on a Budget](https://www.packetswitch.co.uk/network-labs-on-a-budget/) by Suresh Vinasiththamby (building a lab on a mini-PC)
 * [Codespaces for Network Engineers and Educators](https://juliopdx.com/2024/11/25/codespaces-for-network-engineers-and-educators/) by Julio Perez (running _netlab_ in GitHub Codespaces)
