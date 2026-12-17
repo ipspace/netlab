@@ -354,7 +354,7 @@ def load_data_source(args: argparse.Namespace, ghosts: bool = True) -> Box:
   if os.path.isfile(args.topology):
     if not args.quiet:
       log.info(f'Using lab topology file {args.topology}')
-    topology = create.run([ args.topology, '-o', 'none' ])
+    topology = create.run([ args.topology, '-o', 'none' ],report_only=True)
     log.exit_on_error()
     if not topology:
       error_and_exit(f'Could not transform the topology file {args.topology}')

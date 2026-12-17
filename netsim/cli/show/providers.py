@@ -33,7 +33,9 @@ def get_provider_status(settings: Box, pname: str, quiet: bool) -> str:
 
   for p in probes:                                          # Iterate over probes
     if not quiet:                                           # If we want printouts, we have to do some extra work
-      if isinstance(p,Box):                                 # If a probe is specified as a cmd/err, try to generate useful errors
+      if isinstance(p,Box) and 'version' in p:              # Version probe: print the command, keep the probe data
+        pcmd = str(p.version)
+      elif isinstance(p,Box):                               # If a probe is specified as a cmd/err, try to generate useful errors
         pcmd = str(p.cmd)                                   # ... first, select the command to print out
         if isinstance(p.cmd,str):                           # ... and then turn the probe into a string if you can
           p = p.cmd
@@ -42,7 +44,7 @@ def get_provider_status(settings: Box, pname: str, quiet: bool) -> str:
 
       print(f"Executing: {pcmd}")
 
-    if test_probe(p,quiet):                                 # Did the probe succeed?
+    if test_probe(p,quiet,settings.providers[pname]):                                 # Did the probe succeed?
       OK_count += 1                                         # ... remember at least one probe succeeded
     else:
       return "FAIL" if OK_count else "N/A"                  # Probe failed, the provider either failed or is missing

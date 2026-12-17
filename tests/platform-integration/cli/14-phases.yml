@@ -1,0 +1,60 @@
+---
+message: |
+  This topology tests the "netlab up --phase" and "netlab down --phase"
+  parameters used by tools that start and stop the lab workload themselves.
+  The test starts the lab in phases around "containerlab deploy", stops it
+  in phases around "containerlab destroy", checks that the phases did what
+  they should (and no more), and starts the lab again.
+
+defaults.sources.extra: [ ../../integration/wait_times.yml ]
+defaults.device: linux
+provider: clab
+
+plugin: [ files ]
+
+defaults.netlab:
+  up:
+    post_start_lab: touch post_start.hook
+  down:
+    pre_stop_lab: touch pre_stop.hook
+  integration:
+    up: bash phases.sh                          # Start, stop, and restart the lab in phases
+
+files:
+  phases.sh: |
+    set -e
+    fail() { echo "$1"; exit 1; }
+    running() { docker ps -q --filter "label=clab-topo-file=$PWD/clab.yml"; }
+    start_lab() {
+      rm -f post_start.hook
+      netlab up --snapshot --phase pre-start
+      [ -z "$(running)" ] || fail "netlab up --phase pre-start started the lab"
+      containerlab deploy --reconfigure -t clab.yml
+      netlab up --snapshot --phase post-start
+      [ -e post_start.hook ] || fail "netlab up --phase post-start did not execute the post_start_lab hook"
+    }
+    start_lab
+    netlab down --phase tools,pre-stop
+    [ -e pre_stop.hook ] || fail "netlab down --phase pre-stop did not execute the pre_stop_lab hook"
+    [ -n "$(running)" ] || fail "netlab down --phase pre-stop stopped the lab"
+    containerlab destroy --cleanup -t clab.yml
+    netlab down --phase post-stop
+    if [ -e netlab.lock ] || ip link show phases_lan >/dev/null 2>&1; then
+      fail "netlab down --phase post-stop did not clean up after the lab"
+    fi
+    start_lab
+
+nodes: [ h1, h2, h3 ]
+
+links:
+- h1:
+  h2:
+  h3:
+  bridge: phases_lan                            # Created in the pre-start phase
+
+validate:
+  ping:
+    description: Ping across the LAN bridge
+    wait: ping
+    nodes: [ h1 ]
+    plugin: ping('h3')

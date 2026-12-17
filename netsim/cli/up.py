@@ -20,6 +20,7 @@ from ..utils import log, stats, strings
 from ..utils import status as _status
 from . import (
   _hooks,
+  _phases,
   check_python_version,
   common_parse_args,
   create,
@@ -80,6 +81,7 @@ def up_parse_args(standalone: bool) -> argparse.ArgumentParser:
     dest='validate',
     action='store_true',
     help=argparse.SUPPRESS)
+  _phases.add_phase_argument(parser)
   return parser
 
 """
@@ -200,22 +202,22 @@ def provider_probes(topology: Box) -> None:
     external_commands.run_probes(defaults,s_provider)
 
 """
-Start lab topology for a single provider
+Start lab topology for a single provider: the steps before, during, and after the provider start command
 """
-def start_provider_lab(topology: Box, pname: str, sname: typing.Optional[str] = None) -> None:
+def provider_topology(topology: Box, sname: typing.Optional[str]) -> Box:
+  return providers.select_topology(topology,sname) if sname is not None else topology
+
+def pre_start_provider(topology: Box, pname: str, sname: typing.Optional[str]) -> None:
   p_name   = sname or pname
   p_module = providers.get_provider_module(topology,p_name)
 
-  if sname is not None:
-    p_topology = providers.select_topology(topology,p_name)
-  else:
-    p_topology = topology
-
   status_start_provider(topology,p_name)
-  defaults = topology.defaults
   _hooks.run_cli_hooks(topology,'up',f'pre_start_{p_name}')
+  p_module.call('pre_start_lab',provider_topology(topology,sname))
 
-  p_module.call('pre_start_lab',p_topology)
+def start_provider(topology: Box, pname: str, sname: typing.Optional[str]) -> None:
+  p_name   = sname or pname
+  defaults = topology.defaults
   if sname is not None:
     exec_command = defaults.providers[pname][sname].start
   else:
@@ -227,7 +229,11 @@ def start_provider_lab(topology: Box, pname: str, sname: typing.Optional[str] = 
     if not external_commands.run_command(cmd):
       log.fatal(f"{cmd} failed, aborting...","netlab up")
 
-  p_module.call('post_start_lab',p_topology)
+def post_start_provider(topology: Box, pname: str, sname: typing.Optional[str]) -> None:
+  p_name   = sname or pname
+  p_module = providers.get_provider_module(topology,p_name)
+
+  p_module.call('post_start_lab',provider_topology(topology,sname))
   _hooks.run_cli_hooks(topology,'up',f'post_start_{p_name}')
 
   lab_status_change(topology,f'{p_name} workload started')
@@ -250,12 +256,6 @@ def recreate_secondary_config(topology: Box, p_provider: str, s_provider: str) -
 Deploy initial configuration
 """
 def deploy_initial_config(args: argparse.Namespace, topology: Box) -> None:
-  if args.no_config:
-    print()
-    strings.print_colored_text('[SKIPPED] ','yellow',None)
-    print("Initial configuration skipped, run 'netlab initial' to configure the devices",flush=True)
-    return
-
   lab_status_change(topology,f'deploying initial configuration')
   log.section_header('Deploying','initial device configurations')
   _hooks.run_cli_hooks(topology,'up','pre_initial_config')
@@ -306,11 +306,6 @@ Deploy external tools
 def start_external_tools(args: argparse.Namespace, topology: Box) -> None:
   if not 'tools' in topology:
     return
-  if args.no_tools:
-    print()
-    strings.print_colored_text('[SKIPPED] ','yellow',None)
-    print("External tools not started, start them manually",flush=True)
-    return
 
   lab_status_change(topology,f'starting external tools')
   _hooks.run_cli_hooks(topology,'up','pre_tools_start')
@@ -346,38 +341,21 @@ def start_external_tools(args: argparse.Namespace, topology: Box) -> None:
     print(f"{t_success}/{t_count} external tools started",flush=True)
 
 """
-Main "lab start" process
+The steps of the "lab start" process
 """
-def run_up(cli_args: typing.List[str]) -> None:
-  up_args_parser = up_parse_args(False)                       # Try to parse the up-specific arguments
-  (args,rest) = up_args_parser.parse_known_args(cli_args)
-  if args.reload and args.no_config:
-    log.fatal('Cannot combine --reload-config and --no-config',doc_url='netlab/up/#netlab-up-reload')
-
-  set_dry_run(args)
-  if not args.snapshot and not is_dry_run():
-    check_existing_lab()
-
-  topology = get_topology(args,cli_args)
-
-  set_env_args(args,topology)
-  if not is_dry_run():
-    check_lab_instance(topology)
-
-  if log.QUIET:
-    os.environ["ANSIBLE_STDOUT_CALLBACK"] = "selective"
-
-  external_commands.LOG_COMMANDS = True
+def probe_providers(args: argparse.Namespace, topology: Box) -> None:
   _hooks.run_cli_hooks(topology,'up','pre_probe')
   provider_probes(topology)
-  if not args.no_config:
-    process_config_sw_check(topology)
 
-  p_provider = topology.provider
-  p_module = providers.get_provider_module(topology,p_provider)
+def check_config_sw(args: argparse.Namespace, topology: Box) -> None:
+  process_config_sw_check(topology)
+
+def prepare_providers(args: argparse.Namespace, topology: Box) -> None:
+  p_module = providers.get_provider_module(topology,topology.provider)
   providers.mark_providers(topology)
   p_module.call('pre_output_transform',topology)
 
+def pre_start_lab(args: argparse.Namespace, topology: Box) -> None:
   providers.validate_images(topology)
 
   status_start_lab(topology)
@@ -387,19 +365,25 @@ def run_up(cli_args: typing.List[str]) -> None:
   if not is_dry_run():
     _status.lock_directory()
 
-  log.section_header('Starting',f'{p_provider} nodes')
+  log.section_header('Starting',f'{topology.provider} nodes')
   _hooks.run_cli_hooks(topology,'up',f'pre_start_lab')
-  start_provider_lab(topology,p_provider)
+
+def start_providers(args: argparse.Namespace, topology: Box) -> None:
+  p_provider = topology.provider
+  _phases.run_steps(PROVIDER_STEPS,args.phases,topology,p_provider,None)
 
   for s_provider in topology[p_provider].providers:
     log.section_header('Starting',f'{s_provider} nodes')
     recreate_secondary_config(topology,p_provider,s_provider)
-    start_provider_lab(topology,p_provider,s_provider)
+    _phases.run_steps(PROVIDER_STEPS,args.phases,topology,p_provider,s_provider)
 
+def post_start_lab(args: argparse.Namespace, topology: Box) -> None:
   if topology.get('defaults.tc.enable',True):
     providers.execute_tc_commands(topology)
 
   _hooks.run_cli_hooks(topology,'up',f'post_start_lab')
+
+def configure_lab(args: argparse.Namespace, topology: Box) -> None:
   try:
     if args.reload:
       reload_saved_config(args,topology)
@@ -408,7 +392,23 @@ def run_up(cli_args: typing.List[str]) -> None:
   except KeyboardInterrupt:                           # netlab initial already displayed the error message
     sys.exit(1)
 
-  start_external_tools(args,topology)
+def config_skipped(args: argparse.Namespace, topology: Box) -> None:
+  if not args.no_config:
+    return
+
+  print()
+  strings.print_colored_text('[SKIPPED] ','yellow',None)
+  print("Initial configuration skipped, run 'netlab initial' to configure the devices",flush=True)
+
+def tools_skipped(args: argparse.Namespace, topology: Box) -> None:
+  if not args.no_tools or not 'tools' in topology:
+    return
+
+  print()
+  strings.print_colored_text('[SKIPPED] ','yellow',None)
+  print("External tools not started, start them manually",flush=True)
+
+def lab_started(args: argparse.Namespace, topology: Box) -> None:
   lab_status_change(topology,'started')
   if _status.is_directory_locked():                   # If we're using the lock file, touch it after we're done
     _status.lock_directory()                          # .. to have a timestamp of when the lab was started
@@ -423,18 +423,95 @@ def run_up(cli_args: typing.List[str]) -> None:
       module='stats',
       more_data=str(ex))
 
+def validate_lab(args: argparse.Namespace, topology: Box) -> None:
+  if args.no_config:
+    log.warning(text='Lab is not configured, skipping the validation phase',module='-')
+    return
+
+  try:
+    status = external_commands.run_command('netlab validate',return_exitcode=True)
+    if status == 1:
+      log.error('Validation failed',log.FatalError,module='netlab validate')
+    elif status == 3:
+      log.warning(text='Validation generated a warning',module='netlab validate')
+  except KeyboardInterrupt:                           # netlab validate displays its own error message
+    sys.exit(1)
+
+"""
+The provider steps are executed for every provider, starting with the primary one. The phases
+can split them only in a lab with a single provider.
+"""
+PROVIDER_PHASES = [ 'pre-start', 'start', 'post-start' ]
+PROVIDER_STEPS = [
+  _phases.Step('provider-pre-start',  [ 'pre-start' ],  pre_start_provider),
+  _phases.Step('provider-start',      [ 'start' ],      start_provider),
+  _phases.Step('provider-post-start', [ 'post-start' ], post_start_provider),
+]
+
+UP_PHASES = [ 'probe', 'config', 'pre-start', 'start', 'post-start', 'tools', 'validate' ]
+UP_STEPS = [
+  _phases.Step('probe',        [ 'probe' ],      probe_providers),
+  _phases.Step('config-check', [ 'config' ],     check_config_sw),
+  _phases.Step('prepare',      UP_PHASES,        prepare_providers),
+  _phases.Step('pre-start',    [ 'pre-start' ],  pre_start_lab),
+  _phases.Step('providers',    PROVIDER_PHASES,  start_providers),
+  _phases.Step('post-start',   [ 'post-start' ], post_start_lab),
+  _phases.Step('initial',      [ 'config' ],     configure_lab, skipped=config_skipped),
+  _phases.Step('tools',        [ 'tools' ],      start_external_tools, skipped=tools_skipped),
+  _phases.Step('done',         [ 'post-start' ], lab_started),
+  _phases.Step('validate',     [ 'validate' ],   validate_lab),
+]
+
+"""
+Get the phases of the "lab start" process. The CLI flags change the default phases,
+the --phase parameter lists the phases to execute.
+"""
+def get_phases(args: argparse.Namespace) -> typing.List[str]:
+  if args.phase is not None:
+    if args.no_config or args.no_tools or args.validate:
+      log.fatal(
+        'Cannot combine --phase with --no-config, --no-tools, or --validate',
+        module='netlab up',
+        doc_url='dev/phases/#dev-phases-select')
+    return _phases.parse_phases(args.phase,UP_PHASES,'netlab up')
+
+  phases = [ p for p in UP_PHASES if p != 'validate' ]
+  if args.no_config:
+    phases.remove('config')
+  if args.no_tools:
+    phases.remove('tools')
   if args.validate:
-    if args.no_config:
-      log.warning(text='Lab is not configured, skipping the validation phase',module='-')
-    else:
-      try:
-        status = external_commands.run_command('netlab validate',return_exitcode=True)
-        if status == 1:
-          log.error('Validation failed',log.FatalError,module='netlab validate')
-        elif status == 3:
-          log.warning(text='Validation generated a warning',module='netlab validate')
-      except KeyboardInterrupt:                       # netlab validate displays its own error message
-        sys.exit(1)
+    phases.append('validate')
+
+  return phases
+
+"""
+Main "lab start" process
+"""
+def run_up(cli_args: typing.List[str]) -> None:
+  up_args_parser = up_parse_args(False)                       # Try to parse the up-specific arguments
+  (args,rest) = up_args_parser.parse_known_args(cli_args)
+  if args.reload and args.no_config:
+    log.fatal('Cannot combine --reload-config and --no-config',doc_url='netlab/up/#netlab-up-reload')
+  phases = get_phases(args)
+
+  set_dry_run(args)
+  if not args.snapshot and not is_dry_run():
+    check_existing_lab()
+
+  topology = get_topology(args,cli_args)
+
+  set_env_args(args,topology)
+  args.phases = phases                                        # Set after the CLI arguments are passed to the CLI hooks
+  if not is_dry_run():
+    check_lab_instance(topology)
+  _phases.check_provider_phases(topology,phases,PROVIDER_PHASES,'netlab up')
+
+  if log.QUIET:
+    os.environ["ANSIBLE_STDOUT_CALLBACK"] = "selective"
+
+  external_commands.LOG_COMMANDS = True
+  _phases.run_steps(UP_STEPS,phases,args,topology)
 
 def run(cli_args: typing.List[str]) -> None:
   try:

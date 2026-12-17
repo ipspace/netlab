@@ -1,7 +1,7 @@
 {% macro policy(sp_data,af) -%}
   {% if 'policy' in sp_data %} route-map {{ sp_data.policy }}-{{ af }}{% endif +%}
 {%- endmacro %}
-{% macro config(pdata,af='ipv4',t_proto='',ospf_pid=1,vrf='default') -%}
+{% macro config(pdata,af='ipv4',t_proto='',ospf_pid=1,vrf='default',metric=None) -%}
 {%   set r_append = ' subnets' if t_proto == 'ospf' else '' %}
 {%   for s_proto,s_data in pdata.import.items() %}
 {%     set sp_config = s_proto %}
@@ -14,6 +14,7 @@
 {%     elif s_proto == 'rip' and af == 'ipv6' %}
 {%       set sp_config = sp_config + ' default' %}
 {%     endif %}
- redistribute {{ sp_config }}{{ policy(s_data,af) }}
+{%     set m_config = " metric "+metric|string if metric else "" %}
+ redistribute {{ sp_config }}{{ m_config }}{{ policy(s_data,af) }}
 {%   endfor %}
 {%- endmacro %}

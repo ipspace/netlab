@@ -364,6 +364,8 @@ Validate that the interfaces in bridge/IRB mode
 """
 def check_link_interface_attributes(link: Box, intf: Box, topology: Box) -> None:
   valid_attr = list(topology.defaults.vlan.attributes.phy_ifattr) + [ 'node','_vlan_mode' ]
+  if link.get('type','') == 'vlan_member':                  # Bridged VLAN subinterfaces get VLAN MTU
+    valid_attr.remove('mtu')
   vlan_mode = get_vlan_interface_mode(intf)                 # Get interface VLAN forwarding mode
   if vlan_mode is None or vlan_mode == 'route':             # No access VLAN or routed subinterface
     return                                                  # ... interface attributes are OK
@@ -1145,9 +1147,33 @@ def rename_vlan_subinterfaces(node: Box, topology: Box) -> None:
           for n in intf.neighbors:
             rename_neighbor_interface(topology.nodes[n.node],node.name,old_intf.ifname,intf.ifname)
 
+    routed_subif = intf.vlan.get('mode','') == 'route'
     for attr in skip_ifattr:
       if attr in intf and not attr in keep_subif_attr:
+        if attr == 'mtu' and routed_subif:                            # Routed subinterfaces keep their MTU
+          continue
         intf.pop(attr,None)
+
+    if not routed_subif:                                              # Bridged subinterfaces need the VLAN MTU
+      vlan_mtu = node.get(f'vlans.{intf.vlan.access}.mtu',None)       # ... to have a consistent MTU in the bridge domain
+      if vlan_mtu:
+        intf.mtu = vlan_mtu
+      elif 'mtu' in node and not features.get('initial.system_mtu',False):
+        intf.mtu = node.mtu                                           # ... falling back to node MTU (like SVI interfaces)
+
+    if routed_subif and 'mtu' not in intf and 'mtu' in parent_intf:  # Routed subinterfaces without MTU get parent MTU
+      intf.mtu = parent_intf.mtu                                      # ... as some devices do not inherit it
+    elif 'mtu' in intf:                                               # Subinterface MTU cannot exceed parent MTU
+      parent_mtu = parent_intf.get('mtu',node.get('mtu',1500))
+      if intf.mtu > parent_mtu:
+        vlan_name = intf.vlan.name if routed_subif else intf.vlan.access
+        log.warning(
+          text=f'MTU {intf.mtu} of VLAN subinterface {intf.ifname} (VLAN {vlan_name}) on node {node.name}' + \
+               f' is larger than the MTU of the parent interface {parent_intf.ifname} ({parent_mtu})',
+          module='vlan',
+          flag='subif_mtu',
+          category=log.IncorrectValue,
+          doc_url='module/vlan/#module-vlan-mtu')
 
     if intf.vlan.access_id in parent_intf.vlan.get('trunk_id',[]):    # Remove subinterface VLAN from parent interface trunk list
       remove_vlan_from_trunk(parent_intf,intf.vlan.access_id)
@@ -1185,6 +1211,37 @@ def cleanup_routed_native_vlan(node: Box, topology: Box) -> None:
     vlan_id = node.vlans.get(intf._vlan_native,{}).id
     if vlan_id:
       remove_vlan_from_trunk(intf,vlan_id)
+
+"""
+check_vlan_port_mtu: the MTU of bridged VLANs cannot be larger than the MTU of
+physical access or trunk ports carrying them.
+
+We're working with VLAN IDs as only the bridged VLANs remain in the access_id
+and trunk_id attributes at this point.
+"""
+def check_vlan_port_mtu(node: Box, topology: Box) -> None:
+  vlan_map = { vdata.id: (vname,vdata) for vname,vdata in node.get('vlans',{}).items() if 'id' in vdata }
+  for intf in node.interfaces:
+    if intf.type in ('svi','vlan_member') or 'vlan' not in intf:    # Skip VLAN interfaces and subinterfaces
+      continue
+
+    port_mtu = intf.get('mtu',node.get('mtu',1500))
+    vlan_ids = set(intf.vlan.get('trunk_id',[]))
+    if 'access_id' in intf.vlan:
+      vlan_ids.add(intf.vlan.access_id)
+    for vlan_id in sorted(vlan_ids):
+      if vlan_id not in vlan_map:                                   # pragma: no cover -- should never happen
+        continue
+      vname,vdata = vlan_map[vlan_id]
+      vlan_mtu = vdata.get('mtu',node.get('mtu',1500))              # Effective VLAN MTU (VLAN, node, or default MTU)
+      if vlan_mtu > port_mtu:
+        log.warning(
+          text=f'MTU {vlan_mtu} of VLAN {vname} on node {node.name} is larger than' + \
+               f' the MTU of interface {intf.ifname} ({port_mtu})',
+          module='vlan',
+          flag='port_mtu',
+          category=log.IncorrectValue,
+          doc_url='module/vlan/#module-vlan-mtu')
 
 """
 After cleaning up the VLAN trunks as much as possible, it's time to check
@@ -1471,9 +1528,22 @@ class VLAN(_Module):
       if vname not in topology.nodes[intf.node].get('vlans',{}):
         continue
       vdata = topology.nodes[intf.node].vlans[vname]
+      routed = get_vlan_interface_mode(intf) == 'route'
       for attr in topology.defaults.vlan.attributes.copy_vlan_to_intf:
-        if attr in vdata:
-          intf[attr] = vdata[attr]
+        if attr not in vdata:
+          continue
+        if routed and attr in log.AF_LIST and isinstance(vdata[attr],str):
+          log.error(                                        # Static address cannot be used on every routed VLAN link
+            f'Cannot use static {attr} address {vdata[attr]} from nodes.{intf.node}.vlans.{vname}' + \
+            f' on routed VLAN interface (link {link._linkname})',
+            category=log.IncorrectValue,
+            module='vlan',
+            more_hints=[
+              'Every routed VLAN link has a different prefix.',
+              'Set the address in the link interface data or in the vlan.trunk dictionary' ],
+            doc_url='module/vlan/#vlan-addressing-routed')
+          continue
+        intf[attr] = vdata[attr]
       
       # Finally, copy module attributes from node VLAN data to access interface data
       # These attributes will be used to populate neighbor's "neighbor" list in VLANs
@@ -1507,6 +1577,7 @@ class VLAN(_Module):
         cleanup_routed_native_vlan(n,topology)
         check_mixed_trunks(n,topology)
         check_mixed_native_trunk(n,topology)
+        check_vlan_port_mtu(n,topology)
 
     if topology.defaults.warnings.duplicate_address:
       check_vlan_duplicate_address(topology,topology)

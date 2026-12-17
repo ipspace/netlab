@@ -452,8 +452,9 @@ def add_node_interface(node: Box, ifdata: Box, defaults: Box) -> Box:
         ifdata.pop('mtu',None)                  # .... remove interface MTU on devices that support system MTU
     else:                                       # Node MTU is defined, interface MTU is not
       if not sys_mtu:                           # .. does the device support system MTU?
-        if ifdata.get('type',None) != 'tunnel': # .... tunnels: plugin sets MTU
+        if ifdata.get('type',None) not in ('tunnel','vlan_member'):
           ifdata.mtu = node.mtu                 # .... no, copy node MTU to interface MTU
+                                                # .... tunnels: plugin sets MTU, VLAN subinterfaces inherit parent MTU
 
   if ifdata.get('type',None) == 'loopback':
     ifdata.pop('mtu',None)                      # Remove MTU from loopback interfaces

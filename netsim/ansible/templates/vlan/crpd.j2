@@ -1,5 +1,5 @@
 interfaces {
-{# Untagged access ports. #}
+{# Untagged access ports use unit 0; their owning instance is selected below. #}
 {% for ifdata in interfaces|default([]) if ifdata.vlan.access is defined and ifdata.type != 'vlan_member' %}
   {{ ifdata.ifname }} {
     unit 0 {
@@ -11,7 +11,7 @@ interfaces {
   }
 {% endfor %}
 {# Bridged native VLANs use unit 0 as a single-VLAN trunk. #}
-{% for ifdata in interfaces|default([]) if ifdata.vlan.native is defined and vlans[ifdata.vlan.native].mode != 'route' %}
+{% for ifdata in interfaces|default([]) if ifdata.vlan.native is defined and vlans[ifdata.vlan.native].mode != 'route' and vlans[ifdata.vlan.native].evpn.evi is not defined %}
   {{ ifdata.ifname }} {
     flexible-vlan-tagging;
     encapsulation flexible-ethernet-services;
@@ -24,7 +24,7 @@ interfaces {
     }
   }
 {% endfor %}
-{# Tagged bridged VLANs use one logical unit per VLAN. #}
+{# Tagged bridged VLANs use one logical unit per VLAN, including MAC-VRF members. #}
 {% for ifdata in interfaces|default([]) if ifdata.type == 'vlan_member' and ifdata.vlan.access is defined and vlans[ifdata.vlan.access].mode != 'route' %}
   {{ ifdata.parent_ifname }} {
     flexible-vlan-tagging;
@@ -38,12 +38,13 @@ interfaces {
 }
 
 {# Bridge domains own tagged units; access and native units belong to the virtual switch. #}
-{% if vlans|default({})|dictsort|selectattr('1.mode', 'ne', 'route')|list %}
+{% set local_vlans = vlans|default({})|dictsort|rejectattr('1.evpn.evi', 'defined')|selectattr('1.mode', 'ne', 'route')|list %}
+{% if local_vlans %}
 routing-instances {
   netlab-vlan {
     instance-type virtual-switch;
     bridge-domains {
-{% for vname,vdata in vlans|default({})|dictsort if vdata.mode != 'route' %}
+{% for vname,vdata in local_vlans %}
       {{ vname }} {
         vlan-id {{ vdata.id }};
 {% if vdata.mode == 'irb' %}
@@ -55,10 +56,10 @@ routing-instances {
       }
 {% endfor %}
     }
-{% for ifdata in interfaces|default([]) if ifdata.vlan.access is defined and ifdata.type != 'vlan_member' %}
+{% for ifdata in interfaces|default([]) if ifdata.vlan.access is defined and ifdata.type != 'vlan_member' and vlans[ifdata.vlan.access].evpn.evi is not defined %}
     interface {{ ifdata.ifname }}.0;
 {% endfor %}
-{% for ifdata in interfaces|default([]) if ifdata.vlan.native is defined and vlans[ifdata.vlan.native].mode != 'route' %}
+{% for ifdata in interfaces|default([]) if ifdata.vlan.native is defined and vlans[ifdata.vlan.native].mode != 'route' and vlans[ifdata.vlan.native].evpn.evi is not defined %}
     interface {{ ifdata.ifname }}.0;
 {% endfor %}
   }

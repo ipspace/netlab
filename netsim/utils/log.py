@@ -165,7 +165,9 @@ def print_related_doc_url(
   global _HINTS_CACHE
 
   if '://' not in doc_url:                                  # Did we get a full URL?
-    doc_url_pfx = global_vars.get_const('doc_url_prefix')   # Nope, let's try to get documentation prefix
+    doc_url_pfx = global_vars.get_const(                    # Nope, let's try to get documentation prefix
+                    'doc_url_prefix',
+                    'https://netlab.tools/')                # ... with a fallback for errors before topology is loaded
     if doc_url_pfx:                                         # Did we get something useful?
       doc_url = doc_url_pfx + doc_url                       # ... so use it
 
@@ -333,9 +335,6 @@ def warning(*,
   """
 
   global _HINTS_CACHE,_WARNING_CACHE,QUIET
-  if QUIET:
-    return
-
   if text in _WARNING_CACHE:                      # Have we seen the exact same warning already?
     if once:                                      # Do we want to generate it more than once?
       return                                      # Nope? OK, we're done
@@ -364,6 +363,8 @@ def warning(*,
     kwargs['category'] = ErrorAbort
   if 'category' not in kwargs:
     kwargs['category'] = Warning
+  if QUIET and kwargs['category'] is Warning:     # Quiet mode suppresses warnings, but not errors
+    return
 
   # Add the 'this is how you disable this warning' hint
   #

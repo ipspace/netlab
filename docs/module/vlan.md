@@ -289,6 +289,58 @@ links:
 
 [^NMT]: Some platforms do not support a mix of bridged and routed VLANs on a single physical interface.
 
+(module-vlan-mtu)=
+### VLAN MTU
+
+**TL&DR:** MTUs are a mess. Setting them per-VLAN makes the whole thing exponentially more complex. You've been warned.
+
+You can set the layer-3 MTU of VLAN interfaces with the **mtu** attribute in the global or node **vlans** dictionary. That parameter is applied to VLAN (SVI/BVI) interfaces and VLAN subinterfaces (on devices that use them):
+
+* The VLAN MTU is applied to the VLAN (SVI/BVI) interfaces of bridged and IRB VLANs.
+* On devices that do not support system MTU, VLAN interfaces of IRB VLANs without the **mtu** attribute get the node MTU.
+* The VLAN MTU of a routed access VLAN is applied to the physical interface.
+* The VLAN MTU of a routed VLAN in a VLAN trunk is applied to the routed VLAN subinterfaces. You can also set the MTU of an individual routed subinterface within the **vlan.trunk** dictionary ([more details](module-vlan-trunk-attributes)).
+* On routers[^VLAN_R], the VLAN MTU is applied to VLAN subinterfaces to ensure a consistent MTU within the bridge domain. Subinterfaces of VLANs without the **mtu** attribute get the node MTU on devices that do not support system MTU. You cannot set the MTU of these subinterfaces within the **vlan.trunk** dictionary.
+
+[^VLAN_R]: Devices that build VLANs from bridged VLAN subinterfaces connected to a bridge domain
+
+The MTU of a routed access interface or a routed VLAN subinterface is taken from (in this order):
+
+* The node **vlans** dictionary
+* The interface **mtu** attribute (routed access VLAN) or the **mtu** attribute in the **vlan.trunk** dictionary (routed VLAN subinterface)
+* The global **vlans** dictionary
+* The parent (physical) interface (routed VLAN subinterface)
+
+```{warning}
+The node VLAN data is merged with the global VLAN data. When a node **vlans** dictionary contains a VLAN that has an MTU in the global **vlans** dictionary, the node VLAN MTU (inherited from the global VLAN definition) overrides the interface or **vlan.trunk** MTU, even when you did not set the MTU in the node **vlans** dictionary.
+```
+
+The MTU of the physical interfaces in a VLAN trunk is set with the link- or interface **mtu** attribute ([more details](links-mtu)). Some devices do not allow a subinterface MTU larger than the parent interface MTU; _netlab_ reports an error[^SMTU]  when it finds such a VLAN subinterface.
+
+[^SMTU]: You can turn off this check with the **defaults.vlan.warnings.subif_mtu: False** setting.
+
+To fix it, increase the MTU of the VLAN trunk, for example:
+
+```
+vlans:
+  jumbo:
+    mode: route
+    mtu: 9000
+
+links:
+- interfaces: [ r1, r2 ]
+  mtu: 9000
+  vlan.trunk: [ jumbo ]
+```
+
+The MTU of a bridged or IRB VLAN (the VLAN **mtu** attribute, or the node MTU for VLANs without one) also cannot be larger than the MTU of the physical access or trunk interfaces carrying that VLAN; _netlab_ reports an error[^PMTU] when it finds such an interface.
+
+[^PMTU]: You can turn off this check with the **defaults.vlan.warnings.port_mtu: False** setting.
+
+```{warning}
+The MTU set in the node **vlans** dictionary is copied to the access interfaces of that node, overriding the link or interface MTU of bridged and IRB access ports.
+```
+
 (vlan-addressing)=
 ### VLAN Addressing
 
@@ -306,6 +358,8 @@ When at least one node attached to a VLAN-enabled link uses VLAN forwarding mode
 The above rule does not apply to *routed* access interfaces or virtual links. A *routed* VLAN link is a link on which all connected nodes that use **vlan** configuration module use forwarding mode **route** for that VLAN.
 
 A unique prefix is assigned to every *routed* VLAN link (access interface or trunk link VLAN member). The prefix cannot be specified with the VLAN **prefix** attribute or on a VLAN trunk; use the **pool** VLAN attribute to specify the address pool to be used for the virtual link. You can also specify the link prefix in the **prefix** attribute of an [individual VLAN trunk member](module-vlan-trunk-attributes).
+
+As every routed VLAN link has a different prefix, you cannot use a static IPv4/IPv6 address in the node **vlans** dictionary of a routed VLAN (but you can use an integer host index). Set static addresses on individual interfaces or within the **vlan.trunk** interface dictionary.
 
 ```{note}
 * See [](example-vlan-addressing) for more details and topology examples.

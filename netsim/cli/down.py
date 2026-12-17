@@ -16,6 +16,7 @@ from .. import providers
 from ..utils import log, status, strings
 from . import (
   _hooks,
+  _phases,
   external_commands,
   fs_cleanup,
   is_dry_run,
@@ -25,7 +26,7 @@ from . import (
   set_dry_run,
   set_env_args,
 )
-from .up import provider_probes
+from .up import prepare_providers, provider_probes
 
 
 #
@@ -57,6 +58,7 @@ def down_parse(args: typing.List[str]) -> argparse.Namespace:
     dest='force',
     action='count', default = 0,
     help='Force shutdown or cleanup (use at your own risk)')
+  _phases.add_phase_argument(parser)
   parser_lab_location(parser,instance=True,snapshot=True,action='shut down')
 
   return parser.parse_args(args)
@@ -95,24 +97,31 @@ def tool_cleanup(topology: Box, verbose: bool = False) -> None:
       print(f"... cleaned up {tool} data")
 
 #
-# Stop the provider-specific workloads
+# Stop the provider-specific workloads: the steps before, during, and after the provider stop command
 #
-def stop_provider_lab(
-      topology: Box,
-      pname: str,
-      sname: typing.Optional[str] = None) -> None:
+def pre_stop_provider(topology: Box, pname: str, sname: typing.Optional[str]) -> None:
   p_name = sname or pname
-  p_topology = providers.select_topology(topology,p_name)
-  p_module   = providers.get_provider_module(topology,p_name)
+  p_module = providers.get_provider_module(topology,p_name)
+
+  lab_status_change(topology,f'stopping {p_name} provider')
+  log.section_header('Stopping',f'{p_name} nodes','yellow')
+  _hooks.run_cli_hooks(topology,'down',f'pre_stop_{p_name}')
+  p_module.call('pre_stop_lab',providers.select_topology(topology,p_name))
+
+def stop_provider(topology: Box, pname: str, sname: typing.Optional[str]) -> None:
+  p_name = sname or pname
 
   exec_command = None
   if sname is not None:
     exec_command = topology.defaults.providers[pname][sname].stop
 
-  _hooks.run_cli_hooks(topology,'down',f'pre_stop_{p_name}')
-  p_module.call('pre_stop_lab',p_topology)
   external_commands.stop_lab(topology.defaults,p_name,"netlab down",exec_command)
-  p_module.call('post_stop_lab',p_topology)
+
+def post_stop_provider(topology: Box, pname: str, sname: typing.Optional[str]) -> None:
+  p_name = sname or pname
+  p_module = providers.get_provider_module(topology,p_name)
+
+  p_module.call('post_stop_lab',providers.select_topology(topology,p_name))
   _hooks.run_cli_hooks(topology,'down',f'post_stop_{p_name}')
 
 '''
@@ -156,70 +165,124 @@ def stop_external_tools(args: argparse.Namespace, topology: Box) -> None:
 
   lab_status_change(topology,f'external tools stopped')
 
-def stop_all(topology: Box, args: argparse.Namespace) -> None:
+"""
+The steps of the "lab shutdown" process
+"""
+def request_shutdown(args: argparse.Namespace, topology: Box) -> None:
+  lab_status_change(topology,f'lab shutdown requested{" in conflicting directory" if args.mismatch else ""}')
+
+def probe_providers(args: argparse.Namespace, topology: Box) -> bool:
+  try:
+    provider_probes(topology)
+  except:
+    return False                                  # Skip the steps that need the provider
+
+  return True
+
+def stop_tools(args: argparse.Namespace, topology: Box) -> None:
   if 'tools' in topology:
     log.section_header('Stopping','external tools','yellow')
     stop_external_tools(args,topology)
 
-  p_provider = topology.provider
-  p_module = providers.get_provider_module(topology,p_provider)
-  providers.mark_providers(topology)
-  p_module.call('pre_output_transform',topology)
-
+def pre_stop_lab(args: argparse.Namespace, topology: Box) -> None:
   _hooks.run_cli_hooks(topology,'down','pre_stop_lab')
+
+def stop_providers(args: argparse.Namespace, topology: Box) -> None:
+  p_provider = topology.provider
   for s_provider in topology[p_provider].providers:
-    lab_status_change(topology,f'stopping {s_provider} provider')
     try:
-      log.section_header('Stopping',f'{s_provider} nodes','yellow')
-      stop_provider_lab(topology,p_provider,s_provider)
+      _phases.run_steps(PROVIDER_STEPS,args.phases,topology,p_provider,s_provider)
     except:
       if not args.force:
         sys.exit(1)
     print()
 
   try:
-    lab_status_change(topology,f'stopping {p_provider} provider')
-    log.section_header('Stopping',f'{p_provider} nodes','yellow')
-    stop_provider_lab(topology,p_provider)
+    _phases.run_steps(PROVIDER_STEPS,args.phases,topology,p_provider,None)
   except:
     if not args.force:
       sys.exit(1)
+
+def post_stop_lab(args: argparse.Namespace, topology: Box) -> None:
   _hooks.run_cli_hooks(topology,'down','post_stop_lab')
+
+def cleanup_lab(args: argparse.Namespace, topology: Box) -> None:
+  _hooks.run_cli_hooks(topology,'down','pre_cleanup')
+  if 'tools' in topology:
+    log.section_header('Cleanup',f'tool configuration','yellow')
+    tool_cleanup(topology,True)
+
+  log.section_header('Cleanup',f'configuration files','yellow')
+  down_cleanup(topology,True)
+  _hooks.run_cli_hooks(topology,'down','post_cleanup')
+
+def lab_stopped(args: argparse.Namespace, topology: Box) -> None:
+  if not args.mismatch:
+    status.remove_lab_status(topology)
+
+  if not is_dry_run():
+    status.unlock_directory()
+
+"""
+The provider steps are executed for every provider, starting with the secondary ones. The phases
+can split them only in a lab with a single provider.
+"""
+PROVIDER_PHASES = [ 'pre-stop', 'stop', 'post-stop' ]
+PROVIDER_STEPS = [
+  _phases.Step('provider-pre-stop',  [ 'pre-stop' ],  pre_stop_provider),
+  _phases.Step('provider-stop',      [ 'stop' ],      stop_provider),
+  _phases.Step('provider-post-stop', [ 'post-stop' ], post_stop_provider),
+]
+
+"""
+The steps after the provider probes need the provider. When the probes fail, 'netlab down --force'
+skips them and continues with the cleanup steps
+"""
+DOWN_PHASES = [ 'probe', 'tools', 'pre-stop', 'stop', 'post-stop', 'cleanup' ]
+STOP_STEPS = [
+  _phases.Step('request',    [ 'pre-stop' ],    request_shutdown),
+  _phases.Step('probe',      [ 'probe' ],       probe_providers),
+  _phases.Step('tools',      [ 'tools' ],       stop_tools),
+  _phases.Step('prepare',    DOWN_PHASES,       prepare_providers),
+  _phases.Step('pre-stop',   [ 'pre-stop' ],    pre_stop_lab),
+  _phases.Step('providers',  PROVIDER_PHASES,   stop_providers),
+  _phases.Step('post-stop',  [ 'post-stop' ],   post_stop_lab),
+]
+CLEANUP_STEPS = [
+  _phases.Step('cleanup',    [ 'cleanup' ],     cleanup_lab),
+  _phases.Step('done',       [ 'post-stop' ],   lab_stopped),
+]
+
+"""
+Get the phases of the "lab shutdown" process. The --cleanup flag adds the cleanup phase
+to the default phases, the --phase parameter lists the phases to execute.
+"""
+def get_phases(args: argparse.Namespace) -> typing.List[str]:
+  if args.phase is not None:
+    if args.cleanup:
+      log.fatal(
+        'Cannot combine --phase with --cleanup',
+        module='netlab down',
+        doc_url='dev/phases/#dev-phases-select')
+    return _phases.parse_phases(args.phase,DOWN_PHASES,'netlab down')
+
+  return [ p for p in DOWN_PHASES if p != 'cleanup' or args.cleanup ]
 
 def run(cli_args: typing.List[str]) -> None:
   args = down_parse(cli_args)
   log.set_logging_flags(args)
   set_dry_run(args)
+  phases = get_phases(args)
 
   topology = load_snapshot(args,ghosts=False)
   mismatch = lab_dir_mismatch(topology,args)
   set_env_args(args,topology)
+  args.phases = phases                            # Set after the CLI arguments are passed to the CLI hooks
+  args.mismatch = mismatch
+  _phases.check_provider_phases(topology,phases,PROVIDER_PHASES,'netlab down')
 
-  probes_OK = True
   external_commands.LOG_COMMANDS = True
-  lab_status_change(topology,f'lab shutdown requested{" in conflicting directory" if mismatch else ""}')
-  try:
-    provider_probes(topology)
-  except:
-    probes_OK = False
-    if not args.force:
-      return
+  if not _phases.run_steps(STOP_STEPS,phases,args,topology) and not args.force:
+    return                                        # The provider probes failed
 
-  if probes_OK:
-    stop_all(topology,args)
-
-  if args.cleanup:
-    _hooks.run_cli_hooks(topology,'down','pre_cleanup')
-    if 'tools' in topology:
-      log.section_header('Cleanup',f'tool configuration','yellow')
-      tool_cleanup(topology,True)
-
-    log.section_header('Cleanup',f'configuration files','yellow')
-    down_cleanup(topology,True)
-    _hooks.run_cli_hooks(topology,'down','post_cleanup')
-
-  if not mismatch:
-    status.remove_lab_status(topology)
-
-  if not is_dry_run():
-    status.unlock_directory()
+  _phases.run_steps(CLEANUP_STEPS,phases,args,topology)

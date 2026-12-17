@@ -1,0 +1,123 @@
+---
+message: |
+  NOTE: This test is a work-in-progress.
+
+  The device under test is an EVPN route reflector using IPv6 BGP
+  sessions. It should propagate EVPN AF routes with IPv6 next hops
+  between PE-devices, resulting in VXLAN-based VLAN extension.
+
+  * h1 and h2 should be able to ping each other
+
+  Please note it might take a while for the lab to work due to
+  STP learning phase
+
+defaults.sources.extra: [ ../wait_times.yml, ../warnings.yml ]
+plugin: [ files, fix_mtu ]
+
+vxlan.use_v6_vtep: True
+
+addressing:
+  loopback.ipv6: 2001:db8:cafe::/48
+  p2p.ipv6: 2001:db8:1::/48
+
+groups:
+  _auto_create: True
+  hosts:
+    members: [ h1, h2 ]
+    device: linux
+    provider: clab
+  switches:
+    members: [ s1, s2 ]
+    module: [ vlan, vxlan, ospf, bgp, evpn ]
+  core:
+    members: [ dut ]
+    module: [ ospf, bgp, evpn ]
+    bgp.rr: True
+  x_switches:
+    members: [ s1, s2 ]
+    provider: clab
+    device: eos
+
+bgp.as: 65000
+
+nodes:
+  dut:
+  s1:
+    config.inline: |
+      router bgp {{ bgp.as }}
+        address-family evpn
+      {% for ngb in bgp.neighbors if ngb.ipv6 is defined and evpn.transport == 'vxlan' %}
+          neighbor {{ ngb.ipv6 }} activate
+      {% endfor %}
+  s2:
+
+vlans:
+  red:
+    mode: bridge
+    prefix:
+      ipv4: 172.31.1.0/24
+    links: [ s1-h1, s2-h2 ]
+
+links:
+- s1:
+  s2:
+  mtu: 1600
+- s1:
+  dut:
+  mtu: 1600
+- s2:
+  dut:
+  mtu: 1600
+
+validate:
+  ospf_ipv4:
+    description: Check OSPF adjacencies with DUT
+    wait: ospfv2_adj_p2p
+    nodes: [ s1, s2 ]
+    wait_msg: Waiting for OSPF adjacency process to complete
+    plugin: ospf_neighbor(nodes.dut.ospf.router_id)
+
+  ibgp_ipv4:
+    description: Check IPv4 IBGP adjacencies with DUT
+    wait: ibgp_session
+    nodes: [ s1, s2 ]
+    wait_msg: Waiting for IGBP session
+    plugin: bgp_neighbor(node.bgp.neighbors,'dut')
+
+  ospf_ipv6:
+    description: Check OSPFv3 adjacencies with DUT
+    wait: ospfv3_adj_p2p
+    nodes: [ s1, s2 ]
+    wait_msg: Waiting for OSPF adjacency process to complete
+    plugin: ospf6_neighbor(nodes.dut.ospf.router_id)
+
+  ibgp_ipv6:
+    description: Check IPv6 IBGP adjacencies with DUT
+    wait: ibgp_session
+    nodes: [ s1, s2 ]
+    wait_msg: Waiting for IGBP session
+    plugin: bgp_neighbor(node.bgp.neighbors,'dut',af='ipv6')
+
+  ipv4_af:
+    description: Check IPv4 AF on IBGP adjacencies with DUT
+    nodes: [ s1, s2 ]
+    plugin: bgp_neighbor(node.bgp.neighbors,'dut',activate='ipv4')
+
+  evpn_af:
+    description: Check EVPN AF on IBGP adjacencies with DUT
+    nodes: [ s1, s2 ]
+    plugin: bgp_neighbor(node.bgp.neighbors,'dut',activate='evpn',state='missing')
+    stop_on_error: True
+
+  evpn_ipv6:
+    description: Check EVPN AF on IPv6 IBGP adjacencies with DUT
+    nodes: [ s1 ]
+    plugin: bgp_neighbor(node.bgp.neighbors,'dut',af='ipv6',activate='evpn')
+    stop_on_error: True
+
+  ping_red:
+    description: Ping-based reachability test in VLAN red
+    wait_msg: Waiting for OSFP and STP to wake up
+    wait: ping_stp
+    nodes: [ h1 ]
+    plugin: ping('h2')

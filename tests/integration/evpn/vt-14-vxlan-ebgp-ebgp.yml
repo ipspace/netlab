@@ -1,0 +1,112 @@
+---
+message: |
+  The devices under test are EVPN switches (leaf and spine) using
+  EVPN-over-multihop-EBGP. The leaf switch should generate and accept EVPN AF
+  routes, and the spine switch should propagate them without changing the BGP
+  next hop.
+
+  * h1 and h2 should be able to ping each other
+
+  Please note it might take a while for the lab to work due to
+  STP learning phase
+
+defaults.sources.extra: [ ../wait_times.yml, ../warnings.yml ]
+
+plugin: [ ebgp.multihop, fix_mtu ]              # Use EBGP multihop plugin to get loopback EBGP sessions
+evpn.as: 65000                                  # Shared AS used for RD/RT
+evpn.session: [ ]                               # Do not activate EVPN AF on any BGP session
+bgp.multihop.activate.ipv4: [ evpn ]            # ... apart from the multihop sessions
+
+bgp.community.ebgp: [ standard, extended ]      # Propagate extended community over EBGP
+bgp.sessions.ipv4: [ ebgp ]                     # ... and activate IPv4 AF only on EBGP sessions
+
+bgp.multihop.sessions:                          # Add loopback-to-loopback EBGP multihop sessions
+- dut_l1-dut_spine
+- l2-dut_spine
+
+groups:
+  _auto_create: True
+  hosts:
+    members: [ h1, h2 ]
+    device: linux
+    provider: clab
+    module: [ vlan ]
+    vlans:
+      red:
+        mode: route
+  switches:
+    members: [ dut_l1, l2 ]
+    module: [ vlan, vxlan, bgp, evpn ]
+  core:
+    members: [ dut_spine ]
+    module: [ bgp, evpn ]
+  x_switches:
+    module: [ vlan, vxlan, bgp, evpn ]
+    bgp.multihop.activate.ipv4: [ ipv4, evpn ]  # Force IPv4 AF on multihop EBGP session on the probe device
+    members: [ l2 ]
+    device: frr
+    provider: clab
+
+vlans:
+  red:
+    mode: bridge
+    prefix:
+      ipv4: 172.31.1.0/24
+
+nodes:
+  dut_spine:
+    bgp.as: 65100
+  dut_l1:
+    bgp.as: 65200
+  l2:
+    bgp.as: 65201
+
+links:
+- dut_l1:
+  dut_spine:
+  mtu: 1600
+- l2:
+  dut_spine:
+  mtu: 1600
+- dut_l1:
+  h1:
+  vlan.trunk: [ red ]
+- l2:
+  h2:
+  vlan.trunk: [ red ]
+
+validate:
+  ebgp_adj:
+    description: Check EBGP adjacencies with Spine
+    wait: ebgp_session
+    nodes: [ l2 ]
+    wait_msg: Waiting for EGBP session
+    plugin: bgp_neighbor([ n for n in node.bgp.neighbors if 'multihop' not in n],'dut_spine')
+
+  evpn_adj:
+    description: Check EVPN/EBGP adjacencies with Spine
+    wait: ebgp_session
+    nodes: [ l2 ]
+    wait_msg: Waiting for EVPN/EBGP session
+    plugin: >-
+      bgp_neighbor(
+        [ n for n in node.bgp.neighbors if 'multihop' in n],
+        'dut_spine',
+        activate='evpn')
+
+  ibgp_adj:
+    description: Check IPv4 AF on EBGP adjacencies with Spine
+    nodes: [ l2 ]
+    plugin: >-
+      bgp_neighbor(
+        [ n for n in node.bgp.neighbors if 'multihop' in n],
+        'dut_spine',
+        activate='ipv4',
+        state='missing')
+
+  ping_red:
+    description: Ping-based reachability test in VLAN red
+    wait_msg: Waiting for STP to wake up
+    wait: ping_stp
+    nodes: [ h1 ]
+    plugin: ping('h2')
