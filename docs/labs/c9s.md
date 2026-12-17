@@ -40,8 +40,6 @@ defaults.devices.frr.c9s.image: registry.example.com/frr:10.7.1
 
 **netlab up** deploys the lab into the `c9s-`_lab_ Kubernetes namespace. The names of the lab nodes are _lab_-_node_; the _containerlab_ **c9s** runtime changes the lab and node names into Kubernetes names (for example, `R_1` becomes `r-1`). **netlab down** removes the lab, including the persistent volumes of the lab nodes.
 
-The lab name (the topology **name**, by default the name of the lab directory) has to be unique within the Kubernetes cluster. **netlab up** removes an existing lab with the same name, for example, a lab another user started from a directory with the same name.
-
 You can use the node parameters described in [](clab-other-parameters) in the **c9s** node dictionary (for example, **c9s.env**), apart from **stages**, **start_after**, **network-mode**, and **runtime**. The **c9s.restart-policy** parameter can be `always` (default for Linux containers) or `unless-stopped`.
 
 (c9s-limitations)=
@@ -51,6 +49,7 @@ _clabernetes_ cannot implement all _containerlab_ features, and the **c9s** prov
 
 * You can use only point-to-point links between managed nodes. The **c9s** provider rejects [multi-access links and stub links](links-types) unless you [turn the stub links into loopbacks](links-loopback). It also rejects links with [unmanaged nodes](external-unmanaged); _containerlab_ would turn them into stub links.
 * The _containerlab_ **c9s** runtime changes the node names into Kubernetes names (lowercase, with a dash instead of every run of other characters than letters, digits, and dashes, and without leading or trailing dashes); the node names have to be unique after that change.
+* The lab name (the topology **name**, by default the name of the lab directory) has to be unique within the Kubernetes cluster after the same change. **netlab up** refuses to start a lab when the cluster runs a lab with the same name deployed from another _containerlab_ topology file, for example, by another user, and replaces a lab deployed from the same file (a leftover of the current lab). **netlab down** refuses to remove such a lab as well; use **netlab down --force** to clean up after a lab that could not start. _containerlab_ records the path of the topology file but not the host, so _netlab_ cannot tell apart the labs started from the same directory on different hosts.
 * _clabernetes_ release 0.12.1 and older cannot deploy a node that belongs to more than one [group](topo-groups), and _netlab_ adds every Linux node to two groups. The _containerlab_ topology lists all groups of a node, and _clabernetes_ uses that list as a Kubernetes label value, which cannot contain commas.
 * _clabernetes_ ignores the [management network](clab-mgmt-ip) settings. The lab nodes get the management IP addresses assigned by _netlab_, but you cannot reach them from the host running _netlab_ (**netlab status** displays them anyway).
 * You cannot use [uplinks](clab-network-external) or [port forwarding](clab-port-forwarding). _clabernetes_ exposes a set of default ports and the container ports listed in **c9s.ports** on the LoadBalancer address of each lab node.

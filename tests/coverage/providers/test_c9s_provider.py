@@ -1,3 +1,4 @@
+import json
 import os
 import pathlib
 
@@ -6,6 +7,7 @@ import yaml
 from box import Box
 
 from netsim import augment
+from netsim.cli import external_commands
 from netsim.providers import get_provider_module
 from netsim.providers.c9s import kubernetes_name
 from netsim.providers.clab import labops
@@ -50,6 +52,32 @@ def test_c9s_config_templates(topology: Box, tmp_path: pathlib.Path) -> None:
 def test_c9s_kubernetes_names() -> None:
   names = [ 'R_1', 'a__b', '_r2', 'r1_', '_1r', 'Lab-X' ]
   assert [ kubernetes_name(n) for n in names ] == [ 'r-1', 'a-b', 'r2', 'r1', 'clab-1r', 'lab-x' ]
+
+# 'netlab up' and 'netlab down' must not replace or remove a lab with the same name another user
+# started from another directory
+#
+def test_c9s_lab_owner(
+      topology: Box, tmp_path: pathlib.Path,
+      monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
+  monkeypatch.chdir(tmp_path)
+  monkeypatch.setenv('CLAB_RUNTIME','docker')       # monkeypatch restores the original value
+  c9s = get_provider_module(topology,'c9s')
+  def cluster_labs(labs: dict) -> None:
+    monkeypatch.setattr(external_commands,'run_command',lambda *args,**kwargs: json.dumps(labs))
+
+  own_node = { 'absLabPath': str(tmp_path / 'clab.yml'), 'owner': 'me' }
+  other_node = { 'absLabPath': '/home/other/lab/clab.yml', 'owner': 'other' }
+  cluster_labs({ 'other': [ other_node ], topology.name: [ own_node ] })
+  c9s.call('pre_start_lab',topology)                # A leftover of this lab is replaced
+  assert os.environ['CLAB_RUNTIME'] == 'c9s'
+  c9s.call('pre_stop_lab',topology)
+
+  cluster_labs({ topology.name.upper(): [ other_node ] })
+  for hook in ('pre_start_lab','pre_stop_lab'):     # Same Kubernetes name, another topology file
+    with pytest.raises((SystemExit,log.ErrorAbort)):
+      c9s.call(hook,topology)
+    text = capsys.readouterr()
+    assert 'started by other from /home/other/lab/clab.yml' in text.out + text.err
 
 # 'netlab initial' does not execute the pre-start hook that sets the containerlab runtime
 #

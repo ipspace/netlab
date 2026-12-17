@@ -4,6 +4,7 @@
 #
 import argparse
 import json
+import os
 import re
 import typing
 
@@ -28,6 +29,50 @@ a letter
 def kubernetes_name(name: str) -> str:
   k_name = re.sub('[^a-z0-9-]+','-',name.lower()).strip('-')
   return 'clab-' + k_name if k_name[:1].isdigit() else k_name
+
+"""
+Get the labs running in the Kubernetes cluster (lab name: list of node data) from containerlab.
+Returns None when the containerlab command fails and an empty dictionary when netlab does not
+execute it (dry run)
+"""
+def get_cluster_labs(run_always: bool = False) -> typing.Optional[dict]:
+  status = external_commands.run_command(
+              'containerlab --runtime c9s inspect --all --format json',
+              check_result=True,
+              ignore_errors=True,
+              return_stdout=True,
+              run_always=run_always)
+  if not isinstance(status,str):
+    return {} if status is True else None
+
+  try:
+    return json.loads(status)
+  except ValueError:
+    return None
+
+"""
+The lab name has to be unique within the Kubernetes cluster: 'containerlab deploy' would replace
+and 'containerlab destroy' would remove a lab with the same name deployed from another topology
+file (for example, by another user). Find such a lab and describe it. A lab deployed from our
+topology file is a leftover of this lab, and 'containerlab deploy --reconfigure' replaces it
+"""
+def get_foreign_lab(topology: Box, provider: str) -> typing.Optional[str]:
+  labs = get_cluster_labs()
+  if labs is None:
+    log.fatal('Cannot get the list of labs running in the Kubernetes cluster',module='c9s',doc_url='labs/c9s/')
+
+  k_name = kubernetes_name(topology.name)
+  t_file = os.path.realpath(labops.get_topology_file(topology,provider))
+  for lab_name,lab_nodes in labs.items():
+    if kubernetes_name(lab_name) != k_name or not lab_nodes:
+      continue
+    l_file = lab_nodes[0].get('absLabPath','')
+    if l_file and os.path.realpath(l_file) == t_file:
+      continue
+    l_owner = lab_nodes[0].get('owner','')
+    return f'lab {lab_name}' + (f' started by {l_owner}' if l_owner else '') + (f' from {l_file}' if l_file else '')
+
+  return None
 
 def not_supported(action: str) -> typing.NoReturn:
   log.fatal(
@@ -136,11 +181,29 @@ class Clabernetes(Containerlab):
       configs.generate_startup_config(n,self.provider)
 
   """
-  The containerlab commands that don't specify the runtime (for example, the container health
-  check) have to use the c9s runtime
+  Refuse to start or stop the lab when the cluster runs a lab with the same name deployed from
+  another topology file. netlab has already recorded the lab start when it calls the pre-start
+  hook, so 'netlab down' would otherwise remove the other lab after a failed 'netlab up'
   """
   def pre_start_lab(self, topology: Box) -> None:
     labops.set_clab_runtime(topology,self.provider)
+    f_lab = get_foreign_lab(topology,self.provider)
+    if f_lab:
+      log.fatal(
+        f'The Kubernetes cluster already runs the {f_lab}',
+        module='c9s',
+        more_hints=[ 'Use the topology "name" attribute to change the lab name' ],
+        doc_url='labs/c9s/#c9s-limitations')
+
+  def pre_stop_lab(self, topology: Box) -> None:
+    labops.set_clab_runtime(topology,self.provider)
+    f_lab = get_foreign_lab(topology,self.provider)
+    if f_lab:
+      log.fatal(
+        f'The Kubernetes cluster runs the {f_lab}, not this lab',
+        module='c9s',
+        more_hints=[ "Use 'netlab down --force' to clean up this lab without stopping that one" ],
+        doc_url='labs/c9s/#c9s-limitations')
 
   def post_stop_lab(self, topology: Box) -> None:
     pass
@@ -148,16 +211,7 @@ class Clabernetes(Containerlab):
   def get_lab_status(self,collect_status: dict) -> Box:
     stat_box = get_empty_box()
     try:
-      status = external_commands.run_command(
-                  'containerlab --runtime c9s inspect --all --format json',
-                  check_result=True,
-                  ignore_errors=True,
-                  return_stdout=True,
-                  run_always=True)
-      if not isinstance(status,str):
-        return stat_box
-
-      for lab_data in json.loads(status).values():
+      for lab_data in (get_cluster_labs(run_always=True) or {}).values():
         for c_data in lab_data:
           c_state = c_data.get('state','')
           c_status = c_data.get('status','')
