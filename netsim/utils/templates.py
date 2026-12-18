@@ -258,6 +258,16 @@ def find_provider_template(
   else:
     n_list = [ fname + '.j2'] + topology.defaults.paths.t_files.f_files
 
+  # A child provider uses the provider-specific templates of its parent providers unless it
+  # has its own, so we try the provider-specific names with all providers in the chain
+  p_list = devices.get_provider_chain(devices.get_provider(node,topology.defaults),topology.defaults)
+  if len(p_list) > 1:
+    p_names: list = []
+    for n_candidate in n_list:
+      p_names += [ n_candidate.replace('{node_provider}',p) for p in p_list ] \
+                   if '{node_provider}' in n_candidate else [ n_candidate ]
+    n_list = p_names
+
   if log.debug_active('template'):
     print(f'Candidate file names:')
     for n_c in n_list:

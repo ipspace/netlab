@@ -5,6 +5,7 @@
 
 * **[libvirt](labs/libvirt.md)** -- *libvirt* virtualization abstraction layer (tested on top of KVM/QEMU on Ubuntu) orchestrated with Vagrant using *vagrant-libvirt* Vagrant plugin.
 * **[clab](labs/clab.md)** -- Docker containers (tested on Ubuntu) orchestrated with *containerlab*.
+* **[c9s](labs/c9s.md)** -- *containerlab* topologies running in a Kubernetes cluster with *clabernetes*.
 * **[external](labs/external.md)** -- meta-provider you can use to configure hardware devices.
 
 ```{note}
@@ -21,6 +22,7 @@ You can also combine [multiple virtualization providers](labs/multi-provider.md)
 
    labs/libvirt.md
    labs/clab.md
+   labs/c9s.md
    labs/external.md
    labs/multi-provider.md
 ```
