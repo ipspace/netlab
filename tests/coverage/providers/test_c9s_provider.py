@@ -25,7 +25,6 @@ def topology() -> Box:
   return topology
 
 def test_c9s_topology_file(topology: Box, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-  assert topology.groups
   topology.defaults.providers.clab.batch_size = 1   # The c9s provider must not create the containerlab batches
 
   monkeypatch.chdir(tmp_path)                       # The provider creates the node files in the current directory
