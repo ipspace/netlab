@@ -109,6 +109,7 @@ IMPORTANT -- the Box objects must have the default_box and box_dots flags set to
 * When in doubt, check the device configuration developer documentation. If that feels off, check the module topology transformation code.
 
 ### Testing Guidelines
+- **TRIVIAL FIXES DO NOT NEED TO BE CHECKED ON EVERY CI/CD RUN.** Do not add test cases (transformation, error, or Python unit tests) for typos, missing commas, wrong operators, log message changes, or other one-line mistakes that are obvious from the diff. Verify them locally, describe the verification in the PR, and submit the fix without a test. Add tests only for changed transformation logic, new features, or bugs likely to reappear (see *Trivial Fixes Don't Need New Tests* in `docs/dev/tests.md`)
 - Test files in `tests/` directory
 - Use `pytest` framework
 - Integration tests in `tests/integration/`

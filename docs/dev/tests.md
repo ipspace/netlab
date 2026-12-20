@@ -52,6 +52,19 @@ Finally:
 * The PR should be in *draft* state when you're still working on it and in *ready for review* state when you're done.
 * Ask someone to review your code. GitHub is pretty good at identifying who worked on the code recently; that person might be your best bet.
 
+(dev-testing-trivial)=
+### Trivial Fixes Don't Need New Tests
+
+Every test case runs on every push and every pull request, forever. **Trivial fixes do not need to be checked on every CI/CD run.** Don't add a test case (transformation test, error test, or Python unit test) when your PR:
+
+* Fixes a typo, a missing trailing comma, a wrong operator, or a similar one-line coding mistake that is obvious from the diff
+* Changes a log message, a comment, or the documentation
+* Fixes a problem that the existing tests (or **mypy**/**ruff**) would catch if it reappeared
+
+Verify such a fix locally (for example, with a scratch topology and `netlab create -o none`), describe how you verified it in the PR, and submit the code change without a new test. PRs that add tests guarding a fixed typo will be asked to remove them.
+
+Add (or extend) a test case when you change the data transformation logic, add a new feature, or fix a bug that could plausibly reappear when someone modifies the surrounding code.
+
 (dev-testing-auto)=
 ## Automated Tests
 

@@ -61,6 +61,8 @@ Additionally, Ivan occasionally asks his Claude pair-programmer to dump its memo
 
 **Test on real devices.** AI tools are great at producing configurations that look plausible. Network devices are great at rejecting plausible configurations. Run the relevant [integration tests](dev-testing-integration) before claiming a device feature works.
 
+**Don't write tests for trivial fixes.** AI tools love to "prove" a one-character fix with 50 lines of unit tests that will then run on every CI/CD run until the heat death of the universe, guarding against someone re-introducing the same typo. Fix the typo, verify the fix, and move on (see [](dev-testing-trivial)).
+
 **Do not invent features.** If the tool claims that a device supports a feature, check the vendor documentation (or better, the device CLI).
 
 **Keep the humans in the loop.** Explain the *why* in the pull request description, and mention the questions the AI tool could not answer. Flag semantic changes explicitly instead of hiding them in a "minor cleanup".
