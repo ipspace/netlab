@@ -365,7 +365,7 @@ def parse_topology_params(settings: Box, format: typing.Optional[list]) -> None:
     return
 
   for kw in format[1:]:
-    if kw in ('vlan'):
+    if kw in ('vlan',):
       settings.topology[kw] = True
     else:
       log.error(
