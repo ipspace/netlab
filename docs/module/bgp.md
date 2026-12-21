@@ -99,7 +99,9 @@ These platforms support [BGP in VRFs](bgp-vrf) (used by the [VRF](module-vrf) an
 ```
 
 (bgp-platform-sessions)=
-These devices support EBGP sessions between IPv6 LLA or IPv4 AF on IPv6 EBGP sessions:
+This table shows which BGP session types _netlab_ configures through its device templates, not everything the device software can do. An empty cell means _netlab_ does not configure that feature for the device; it does not mean the vendor lacks support.
+
+The table distinguishes unnumbered sessions using IPv6 link-local addresses from sessions using numbered IPv6 addresses:
 ```{features}
 - title: IPv6 LLA<br>EBGP<br>sessions
   enabled: |
