@@ -86,7 +86,7 @@ The following features are only supported on a subset of platforms:
 ```
 
 (bgp-platform-vrf)=
-These platforms support [BGP in VRFs](bgp-vrf) (used by the [VRF](module-vrf) and [EVPN](module-evpn) modules) and the configurable import of other routing protocols into VRF BGP instances:
+_netlab_ supports [BGP in VRFs](bgp-vrf) (used by the [VRF](module-vrf) and [EVPN](module-evpn) modules) and the configurable import of other routing protocols into VRF BGP instances on these platforms:
 
 ```{features}
 - title: BGP in VRF
@@ -99,7 +99,8 @@ These platforms support [BGP in VRFs](bgp-vrf) (used by the [VRF](module-vrf) an
 ```
 
 (bgp-platform-sessions)=
-These devices support EBGP sessions between IPv6 LLA or IPv4 AF on IPv6 EBGP sessions:
+On these platforms, _netlab_ can configure EBGP sessions between IPv6 link-local addresses and activate the IPv4 address family on IPv6 EBGP sessions:
+
 ```{features}
 - title: IPv6 LLA<br>EBGP<br>sessions
   enabled: |
@@ -115,7 +116,8 @@ These devices support EBGP sessions between IPv6 LLA or IPv4 AF on IPv6 EBGP ses
 [^RFC8950]: IPv6 next hops for IPv4 prefixes advertised over a regular (non-LLA) IPv6 EBGP session. RFC 8950-style next hops over IPv6 LLA sessions used to implement interface EBGP sessions are documented in the *Unnumbered IPv4 EBGP sessions* column.
 
 (bgp-platform-local-as)=
-These devices support BGP local-AS functionality to build EBGP or IBGP sessions:
+On these platforms, _netlab_ can use BGP local AS to build EBGP or IBGP sessions:
+
 ```{features}
 - title: EBGP<br>local AS
   enabled: |
@@ -127,7 +129,6 @@ These devices support BGP local-AS functionality to build EBGP or IBGP sessions:
   enabled: |
     bgp.vrf_local_as
 ```
-
 
 ```{tip}
 * See [BGP Integration Tests Results](https://release.netlab.tools/_html/coverage.bgp) for more details.
