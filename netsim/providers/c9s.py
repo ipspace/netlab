@@ -46,7 +46,7 @@ def containerlab_exec(node: Box, topology: Box, provider: str, cmd: list, tty: b
 We redirect it from a file
 """
 def stdin_from(cmd: list, path: str) -> list:
-  return [ 'sh','-c',f'{shlex.join(cmd)} <{shlex.quote(path)}' ]
+  return [ 'sh','-c',f'exec {shlex.join(cmd)} <{shlex.quote(path)}' ]
 
 """
 Get the labs running in the Kubernetes cluster (lab name: list of node data) from containerlab.
@@ -164,6 +164,21 @@ class Clabernetes(Containerlab):
         n_list = node[self.provider][kw]
         node[self.provider][kw] = [ item for item in n_list if item.get('target') not in RUNTIME_FILES ]
 
+    # clabernetes copies the files mapped into the containers into the cluster when it deploys the
+    # lab, so the containers would keep the configuration scripts created at that time. We copy the
+    # scripts into the containers before executing them instead
+    s_targets = []
+    for item in node.get(f'{self.provider}.config_templates',[]):
+      if item.get('mode',None) == 'sh':
+        item.mode = 'cp_sh'
+        s_targets.append(item.target)
+    if s_targets and f'{self.provider}.binds' in node:
+      n_binds = [ item for item in node[self.provider].binds if item.get('target') not in s_targets ]
+      if n_binds:
+        node[self.provider].binds = n_binds
+      else:
+        node[self.provider].pop('binds')
+
     c9s_kind = node.get(f'{self.provider}.kind',node.device)
     if c9s_kind == 'linux' and f'{self.provider}.restart-policy' not in node:
       node[self.provider]['restart-policy'] = 'always'    # clab.j2 would set it to 'no', which clabernetes rejects
@@ -269,13 +284,13 @@ class Clabernetes(Containerlab):
 
   """
   There is no 'containerlab cp', so we pipe the file into 'cat' running in the lab node, and make
-  it executable like the configuration scripts netlab creates
+  it executable like the configuration scripts netlab creates. The directory might not exist: the
+  configuration scripts of the 'sh' mode go into /etc/config, which a containerlab bind would create
   """
   def copy_command(self, node: Box, topology: Box, src: str, dst: str) -> list:
     q_dst = shlex.quote(dst)
-    return stdin_from(
-      containerlab_exec(node,topology,self.provider,[ 'sh','-c',f'cat >{q_dst} && chmod 755 {q_dst}' ]),
-      src)
+    c_cmd = f'mkdir -p {shlex.quote(os.path.dirname(dst) or ".")} && cat >{q_dst} && chmod 755 {q_dst}'
+    return stdin_from(containerlab_exec(node,topology,self.provider,[ 'sh','-c',c_cmd ]),src)
 
   def capture_command(self, node: Box, topology: Box, args: argparse.Namespace) -> list:
     not_supported('capture packets')

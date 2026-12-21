@@ -91,16 +91,20 @@ def test_c9s_health_check_runtime(topology: Box, monkeypatch: pytest.MonkeyPatch
 # stub executes the command locally
 #
 def test_c9s_exec_copy(topology: Box, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+  p_module = get_provider_module(topology,'c9s')
+  h1 = topology.nodes.h1
+  assert p_module.exec_command(h1,topology,[ 'sh','-il' ],interactive=True) == [
+    'containerlab','--log-level','warn','exec','--runtime','c9s','-t','clab.yml',
+    '--label','clab-node-name=h1','--stdin','--tty','--cmd','sh -il' ]
+
   stub = tmp_path / 'containerlab'
   stub.write_text('#!/bin/sh\nwhile [ $# -gt 1 ] && [ "$1" != --cmd ]; do shift; done\nexec sh -c "$2"\n')
   stub.chmod(0o755)
   monkeypatch.setenv('PATH',f'{tmp_path}{os.pathsep}{os.environ["PATH"]}')
-  p_module = get_provider_module(topology,'c9s')
-  h1 = topology.nodes.h1
 
   src = tmp_path / 'config script'
   src.write_text('#!/bin/sh\necho configured\n')
-  dst = tmp_path / "node's file"
+  dst = tmp_path / 'config dir' / "node's file"     # The copy creates the directory
   assert subprocess.run(p_module.copy_command(h1,topology,str(src),str(dst))).returncode == 0
   assert dst.read_text() == src.read_text() and dst.stat().st_mode & 0o777 == 0o755
 
