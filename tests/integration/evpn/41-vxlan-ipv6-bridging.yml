@@ -33,12 +33,14 @@ groups:
     device: linux
     provider: clab
   switches:
-    members: [ dut_s1, dut_s2 ]
+    members: [ dut, s2 ]
+  probes:
+    members: [ s2, probe ]
+    device: eos
+    provider: clab
   x_switches:
     module: [ ospf, bgp, evpn ]
     members: [ probe ]
-    device: eos
-    provider: clab
 
 bgp.as: 65000
 
@@ -47,58 +49,37 @@ vlans:
     mode: bridge
     prefix:
       ipv4: 172.31.1.0/24
-    links: [ dut_s1-h1, dut_s2-h2 ]
+    links: [ dut-h1, s2-h2 ]
   blue:
     mode: bridge
     prefix:
       ipv4: 172.31.1.0/24
-    links: [ dut_s1-h3, dut_s2-h4 ]
+    links: [ dut-h3, s2-h4 ]
 
 links:
-- dut_s1:
-  dut_s2:
+- interfaces: [ dut, s2 ]
   mtu: 1600
-- dut_s1-probe
-- dut_s2-probe
+- dut-probe
+- s2-probe
 
 validate:
-  ospf_adj_s1:
-    description: Check OSPFv3 adjacencies with S1
+  ospf_adj_dut:
+    description: Check OSPFv3 adjacencies with DUT
     wait: ospfv3_adj_p2p
-    nodes: [ probe ]
+    nodes: [ probe, s2 ]
     wait_msg: Waiting for OSPFv3 adjacency process to complete
-    plugin: ospf6_neighbor(nodes.dut_s1.ospf.router_id)
-  ospf_adj_s2:
-    description: Check OSPFv3 adjacencies with S2
-    wait: ospfv3_adj_p2p
-    nodes: [ probe ]
-    wait_msg: Waiting for OSPFv3 adjacency process to complete
-    plugin: ospf6_neighbor(nodes.dut_s2.ospf.router_id)
-
-  ibgp_adj_s1:
-    description: Check IBGP adjacencies with S1
+    plugin: ospf6_neighbor(nodes.dut.ospf.router_id)
+  ibgp_adj_dut:
+    description: Check IBGP adjacencies with DUT
     wait: ibgp_session
-    nodes: [ probe ]
+    nodes: [ probe, s2 ]
     wait_msg: Waiting for IBGP session
-    plugin: bgp_neighbor(node.bgp.neighbors,'dut_s1',af='ipv6')
-  ibgp_adj_s2:
-    description: Check IBGP adjacencies with S2
-    wait: ibgp_session
-    nodes: [ probe ]
-    wait_msg: Waiting for IBGP session
-    plugin: bgp_neighbor(node.bgp.neighbors,'dut_s2',af='ipv6')
-
-  evpn_adj_s1:
+    plugin: bgp_neighbor(node.bgp.neighbors,'dut',af='ipv6')
+  evpn_adj_dut:
     description: Check EVPN AF on IBGP adjacencies with S1
     nodes: [ probe ]
-    plugin: bgp_neighbor(node.bgp.neighbors,'dut_s1',activate='evpn',af='ipv6')
+    plugin: bgp_neighbor(node.bgp.neighbors,'dut',activate='evpn',af='ipv6')
     stop_on_error: True
-  evpn_adj_s2:
-    description: Check EVPN AF on IBGP adjacencies with S2
-    nodes: [ probe ]
-    plugin: bgp_neighbor(node.bgp.neighbors,'dut_s2',activate='evpn',af='ipv6')
-    stop_on_error: True
-
   ping_red:
     description: Ping-based reachability test in VLAN red
     wait_msg: Waiting for STP to wake up
