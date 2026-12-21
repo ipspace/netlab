@@ -1,6 +1,10 @@
 (supported-platforms)=
 # Supported Platforms
 
+```{note}
+The feature support tables describe what *netlab* supports on each platform. If a feature isn't listed as supported, that doesn't necessarily mean the platform itself lacks it.
+```
+
 ```eval_rst
 .. contents:: Table of Contents
    :depth: 1
