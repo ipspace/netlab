@@ -6,20 +6,19 @@ import argparse
 import json
 import os
 import re
+import shlex
 import typing
 
 from box import Box
 
 from ..augment import devices, links
 from ..cli import external_commands
-from ..data import append_to_list, get_empty_box
+from ..data import get_empty_box
 from ..utils import log
-from . import PRINT_LOCK, _Provider
+from . import _Provider
 from .clab import Containerlab, binds, configs, labops
 
 RUNTIME_FILES: typing.Final[typing.List[str]] = [ '/etc/hosts', '/etc/hostname', '/etc/resolv.conf' ]
-SUPPORTED_HINT: typing.Final[str] = \
-  'The c9s provider supports netlab create, netlab up --no-config, netlab down, and netlab status'
 
 """
 Change a lab or node name into the Kubernetes name the containerlab c9s runtime uses: lowercase,
@@ -29,6 +28,25 @@ a letter
 def kubernetes_name(name: str) -> str:
   k_name = re.sub('[^a-z0-9-]+','-',name.lower()).strip('-')
   return 'clab-' + k_name if k_name[:1].isdigit() else k_name
+
+"""
+Build the 'containerlab exec' command that executes a command in a lab node. With --stdin,
+containerlab passes the command output through and exits with the command's exit code; the log
+level hides the containerlab messages that 'docker exec' would not print
+"""
+def containerlab_exec(node: Box, topology: Box, provider: str, cmd: list, tty: bool = False) -> list:
+  return [ 'containerlab','--log-level','warn','exec','--runtime','c9s',
+           '-t',labops.get_topology_file(topology,provider),
+           '--label',f'clab-node-name={node.name}','--stdin' ] + \
+         ([ '--tty' ] if tty else []) + [ '--cmd',shlex.join(cmd) ]
+
+"""
+'containerlab exec --stdin' reads the standard input of netlab (for example, the terminal), which
+'docker exec' without '-i' never does; a netlab command running in the background would stop.
+We redirect it from a file
+"""
+def stdin_from(cmd: list, path: str) -> list:
+  return [ 'sh','-c',f'{shlex.join(cmd)} <{shlex.quote(path)}' ]
 
 """
 Get the labs running in the Kubernetes cluster (lab name: list of node data) from containerlab.
@@ -78,7 +96,6 @@ def not_supported(action: str) -> typing.NoReturn:
   log.fatal(
     f'The c9s provider cannot {action} yet',
     module='c9s',
-    more_hints=[ SUPPORTED_HINT ],
     doc_url='labs/c9s/#c9s-limitations')
 
 class Clabernetes(Containerlab):
@@ -241,17 +258,24 @@ class Clabernetes(Containerlab):
     pass                                                  # The Kubernetes cluster pulls the images
 
   """
-  The c9s provider cannot execute commands in the lab containers or copy files into them yet, so
-  it cannot deploy the device configurations, connect to the lab nodes, capture packets, set
-  traffic control, or control individual nodes
+  We ignore the container name the caller might have (for example, ansible_host): the node name
+  label selects the lab node
   """
   def exec_command(
         self, node: Box, topology: Box,
         cmd: list, interactive: bool = False, container: typing.Optional[str] = None) -> list:
-    not_supported('execute commands in the lab containers')
+    c_args = containerlab_exec(node,topology,self.provider,cmd,tty=interactive)
+    return c_args if interactive else stdin_from(c_args,'/dev/null')
 
+  """
+  There is no 'containerlab cp', so we pipe the file into 'cat' running in the lab node, and make
+  it executable like the configuration scripts netlab creates
+  """
   def copy_command(self, node: Box, topology: Box, src: str, dst: str) -> list:
-    not_supported('copy files into the lab containers')
+    q_dst = shlex.quote(dst)
+    return stdin_from(
+      containerlab_exec(node,topology,self.provider,[ 'sh','-c',f'cat >{q_dst} && chmod 755 {q_dst}' ]),
+      src)
 
   def capture_command(self, node: Box, topology: Box, args: argparse.Namespace) -> list:
     not_supported('capture packets')
@@ -261,18 +285,3 @@ class Clabernetes(Containerlab):
 
   def set_tc(self, node: Box, topology: Box, intf: Box, error: bool = True) -> None:
     not_supported('set traffic control')
-
-  """
-  netlab deploys the device configurations in parallel threads that cannot abort netlab, so we
-  mark the configuration deployment as failed instead
-  """
-  def deploy_node_config(self, node: Box, topology: Box, deploy_list: list) -> None:
-    with PRINT_LOCK:
-      log.error(
-        f'The c9s provider cannot deploy the configuration of {node.name} yet',
-        category=log.FatalError,
-        module='c9s',
-        more_hints=[ SUPPORTED_HINT ],
-        doc_url='labs/c9s/#c9s-limitations')
-    for item in deploy_list:
-      append_to_list(node._deploy,'failed',item)

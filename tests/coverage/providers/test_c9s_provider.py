@@ -1,6 +1,7 @@
 import json
 import os
 import pathlib
+import subprocess
 
 import pytest
 import yaml
@@ -85,3 +86,25 @@ def test_c9s_health_check_runtime(topology: Box, monkeypatch: pytest.MonkeyPatch
   monkeypatch.setattr(labops,'health_check',lambda *args,**kwargs: None)
   get_provider_module(topology,'c9s').call('health_check',['h1'],topology)
   assert os.environ['CLAB_RUNTIME'] == 'c9s'
+
+# The c9s provider executes commands and copies files with 'containerlab exec'. The containerlab
+# stub executes the command locally
+#
+def test_c9s_exec_copy(topology: Box, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
+  stub = tmp_path / 'containerlab'
+  stub.write_text('#!/bin/sh\nwhile [ $# -gt 1 ] && [ "$1" != --cmd ]; do shift; done\nexec sh -c "$2"\n')
+  stub.chmod(0o755)
+  monkeypatch.setenv('PATH',f'{tmp_path}{os.pathsep}{os.environ["PATH"]}')
+  p_module = get_provider_module(topology,'c9s')
+  h1 = topology.nodes.h1
+
+  src = tmp_path / 'config script'
+  src.write_text('#!/bin/sh\necho configured\n')
+  dst = tmp_path / "node's file"
+  assert subprocess.run(p_module.copy_command(h1,topology,str(src),str(dst))).returncode == 0
+  assert dst.read_text() == src.read_text() and dst.stat().st_mode & 0o777 == 0o755
+
+  status = subprocess.run(        # A command gets no standard input and returns its exit code
+              p_module.exec_command(h1,topology,[ 'sh','-c','cat; "$0"; exit 3',str(dst) ]),
+              input='netlab input',capture_output=True,text=True)
+  assert status.returncode == 3 and status.stdout == 'configured\n'

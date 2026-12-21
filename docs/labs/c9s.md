@@ -10,7 +10,7 @@ The draft of this documentation was written by AI.
 :::
 
 ```{warning}
-The **c9s** provider is a work in progress. It can create, start, and stop a lab and display its status, but it cannot configure the lab devices yet. Use **[netlab up --no-config](netlab-up)** to start a lab.
+The **c9s** provider is a work in progress. It can deploy the configuration scripts that are executed within the containers (for example, on FRR and Linux nodes), but it cannot use Ansible or SSH to configure the lab devices yet.
 ```
 
 ```eval_rst
@@ -24,7 +24,7 @@ The **c9s** provider is a work in progress. It can create, start, and stop a lab
 
 To use the **c9s** provider, you need:
 
-* _containerlab_ release 0.83.0 or later
+* A _containerlab_ release newer than 0.83.0
 * A Kubernetes cluster running a _clabernetes_ release newer than 0.12.1. _containerlab_ stores the node data in persistent volumes (the cluster needs a default storage class) and exposes the node ports with LoadBalancer services.
 * The **CLAB_KUBECONFIG** or **KUBECONFIG** environment variable pointing to the kubeconfig file of that cluster. Set the **CLAB_KUBE_CONTEXT** environment variable to use a context other than the current context of the kubeconfig file.
 
@@ -71,5 +71,6 @@ _clabernetes_ cannot implement all _containerlab_ features, and the **c9s** prov
 * You cannot use [external tools](tools-intro) or the [KinD plugin](plugin-kind). _netlab_ runs them as containers on the local host. Set **defaults.tools._tool_.enabled** to `False` in the lab topology to disable a tool [enabled in the user defaults](tools-enable-default).
 * The **c9s** provider cannot execute configuration scripts within the container network namespace on the host (the **ns** configuration mode). Linux containers execute their configuration scripts within the containers. The BusyBox **ip** command in the default Linux container image ignores the bond parameters; use an image with the **iproute2** package to configure [link aggregation](module-lag) on Linux containers.
 * The **c9s** provider does not map the `/etc/hosts`, `/etc/hostname`, and `/etc/resolv.conf` files into the containers (_clabernetes_ manages them), and rejects the **c9s.binds** that map other files into them.
-* The **c9s** provider does not support [traffic control](links-netem), **netlab initial**, **netlab config**, **netlab connect**, **netlab exec**, **netlab capture**, or **netlab node** yet.
+* **netlab initial** and **netlab config** can deploy only the configuration scripts that are executed within the containers. **netlab connect** and **netlab exec** work only with the nodes _netlab_ connects to with **docker exec** (for example, FRR and Linux nodes); _netlab_ executes the commands with **containerlab exec**.
+* The **c9s** provider does not support [traffic control](links-netem), **netlab capture**, **netlab collect**, or **netlab node** yet.
 * The configuration templates of some devices use the _containerlab_ node data (for example, **clab.type**). **netlab create** fails for Nokia SR OS nodes (**sros** and **srsim** devices) with the **c9s** provider.
