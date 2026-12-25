@@ -72,8 +72,10 @@ def use_paramiko(node: Box, topology: Box) -> None:
   dev_vars = topology.defaults.devices[device].group_vars
   if 'ansible_network_cli_ssh_type' not in dev_vars:
     dev_vars.ansible_network_cli_ssh_type = 'paramiko'    # Force Paramiko connection
-    dev_nodes = [ n for n in topology.get('nodes',{}).values() if n.get('device') == device ] or [ node ]
-    if any(not devices.get_node_group_var(n,'netlab_config_mode',topology.defaults) for n in dev_nodes):
+    if any(
+      not devices.get_node_group_var(n,'netlab_config_mode',topology.defaults)
+      for n in topology.nodes.values() if n.device == device
+    ):
       report_quirk(
         f"Changing Ansible network_cli connection SSH type to 'paramiko'",
         node,
