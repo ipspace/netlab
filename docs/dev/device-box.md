@@ -22,7 +22,7 @@ Here's what you have to do:
   * **build_recipe** -- the URL of the build instructions for an image that can be downloaded (for example, the instructions to build a custom FRR box). Overrides **build** when linking to the build instructions.
   * **docs_caveats** -- the documentation anchor of the caveats describing the limitations of the box or container image (for example, licensing, image availability, or startup issues). Use *false* to remove the caveats inherited from the parent device.
 * Define interface names as used by the new device with **interface_name**, **mgmt_if** and optionally **ifindex_offset** ([more details](dev-device-parameters))
-* Add **group_vars** dictionary with Ansible variables specific to the new device. Set at least the **ansible_connection** and **ansible_network_os** variables. **ansible_user** and **ansible_ssh_pass** are highly recommended unless you're using *docker* connection type. The group variables are required even if you don't plan to implement a configurable device; they are used by **netlab connect** command to figure out how to connect to a device.
+* Add **group_vars** dictionary with Ansible variables specific to the new device. Set at least the **ansible_network_os** variable, and the **ansible_connection** variable if you configure the device with Ansible or if it's not reachable with SSH (_netlab_ assumes SSH when **ansible_connection** is not set). **ansible_user** and **ansible_ssh_pass** are highly recommended unless you're using *docker* connection type. The group variables are required even if you don't plan to implement a configurable device; they are used by the **[netlab connect](netlab-connect)** command to figure out how to connect to a device.
 
 Example: Mikrotik RouterOS
 
