@@ -247,6 +247,8 @@ The inherited node settings are copied into the _child-provider_ dictionary of t
 
 A child provider can reuse the code of its parent provider by subclassing the parent provider class; the containerlab provider methods use the node data and select the nodes of the provider they're called for. When searching for the provider templates (the provider configuration template and the configuration files mapped into the nodes, for example, the FRR `/etc/hosts` file), _netlab_ adds the parent provider template directories after the child provider template directories. The child provider therefore needs only the templates it changes; its templates replace the parent provider templates with the same relative path (for example, `frr/hosts.j2`).
 
+The child provider also uses the provider-specific configuration templates of its parent providers. When searching for a device configuration template or a custom configuration template, _netlab_ tries the template names that contain the node provider (for example, `vlan/linux-c9s.j2`) with the names of its parent providers (`vlan/linux-clab.j2`) before trying the next template name (`vlan/linux.j2`).
+
 (dev-device-plugin)=
 ### Device Plugins
 

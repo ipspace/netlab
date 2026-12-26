@@ -77,12 +77,8 @@ class _Provider(Callback):
   its own templates with the same names
   """
   def get_template_providers(self, topology: Box) -> list:
-    p_list = [ self ]
-    while True:
-      p_parent = topology.defaults.providers[p_list[-1].provider].get('parent',None)
-      if not p_parent or p_parent in [ p.provider for p in p_list ]:    # Stop at the top provider or in a loop
-        return p_list
-      p_list.append(get_provider_module(topology,p_parent))
+    p_parents = devices.get_provider_chain(self.provider,topology.defaults)[1:]
+    return [ self ] + [ get_provider_module(topology,p_parent) for p_parent in p_parents ]
 
   def get_full_template_path(self, topology: Box) -> list:
     return [ str(_files.get_moddir() / p.get_template_path()) for p in self.get_template_providers(topology) ]

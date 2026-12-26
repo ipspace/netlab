@@ -1,0 +1,286 @@
+groups:
+  netlab_no_collect:
+    members:
+    - h1
+    - h2
+  netlab_no_reload:
+    members:
+    - h1
+    - h2
+input:
+- topology/input/c9s-provider.yml
+- package:topology-defaults.yml
+links:
+- _linkname: links[1]
+  bridge: input_1
+  interfaces:
+  - ifindex: 1
+    ifname: eth1
+    ipv4: 172.16.0.1/24
+    node: r_1
+  - ifindex: 1
+    ifname: eth1
+    ipv4: 172.16.0.2/24
+    node: h1
+  linkindex: 1
+  node_count: 2
+  prefix:
+    ipv4: 172.16.0.0/24
+  role: stub
+  type: lan
+- _linkname: links[2]
+  bridge: input_2
+  interfaces:
+  - ifindex: 2
+    ifname: eth2
+    ipv4: 172.16.1.1/24
+    node: r_1
+  - ifindex: 1
+    ifname: eth1
+    ipv4: 172.16.1.3/24
+    node: h2
+  linkindex: 2
+  node_count: 2
+  prefix:
+    ipv4: 172.16.1.0/24
+  role: stub
+  type: lan
+- _linkname: links[3]
+  interfaces:
+  - ifindex: 10001
+    ifname: lo1
+    ipv4: 172.16.2.1/24
+    node: r_1
+  linkindex: 3
+  node_count: 1
+  prefix:
+    ipv4: 172.16.2.0/24
+  type: loopback
+module:
+- routing
+name: input
+nodes:
+  h1:
+    _node_config:
+      initial: /etc/cfg-100-initial.sh:sh
+      routing: /etc/cfg-101-routing.sh:sh
+    af:
+      ipv4: true
+    box: python:3.13-alpine
+    c9s:
+      binds:
+      - source: node_files/h1/initial
+        target: /etc/cfg-100-initial.sh
+      - source: node_files/h1/routing
+        target: /etc/cfg-101-routing.sh
+      config_templates:
+      - mode: sh
+        source: initial
+        target: /etc/cfg-100-initial.sh
+      - mode: sh
+        source: routing
+        target: /etc/cfg-101-routing.sh
+      kind: linux
+      restart-policy: always
+    device: linux
+    hostname: input-h1
+    id: 2
+    interfaces:
+    - bridge: input_1
+      gateway:
+        ipv4: 172.16.0.1/24
+      ifindex: 1
+      ifname: eth1
+      ipv4: 172.16.0.2/24
+      linkindex: 1
+      mtu: 1500
+      name: h1 -> r_1
+      neighbors:
+      - ifname: eth1
+        ipv4: 172.16.0.1/24
+        node: r_1
+      role: stub
+      type: lan
+    mgmt:
+      ifname: eth0
+      ipv4: 192.168.121.102
+      mac: ca:fe:00:02:00:00
+    module:
+    - routing
+    mtu: 1500
+    name: h1
+    netlab_ansible_skip_module:
+    - initial
+    - routing
+    role: host
+    routing:
+      static:
+      - ipv4: 172.16.0.0/16
+        nexthop:
+          idx: 0
+          intf: eth1
+          ipv4: 172.16.0.1
+      - ipv4: 10.0.0.0/24
+        nexthop:
+          idx: 0
+          intf: eth1
+          ipv4: 172.16.0.1
+      - ipv4: 10.1.0.0/16
+        nexthop:
+          idx: 0
+          intf: eth1
+          ipv4: 172.16.0.1
+      - ipv4: 10.2.0.0/24
+        nexthop:
+          idx: 0
+          intf: eth1
+          ipv4: 172.16.0.1
+  h2:
+    _node_config:
+      initial: /etc/cfg-100-initial.sh:sh
+      routing: /etc/cfg-101-routing.sh:sh
+    af:
+      ipv4: true
+    box: python:3.13-alpine
+    c9s:
+      binds:
+      - source: node_files/h2/initial
+        target: /etc/cfg-100-initial.sh
+      - source: node_files/h2/routing
+        target: /etc/cfg-101-routing.sh
+      config_templates:
+      - mode: sh
+        source: initial
+        target: /etc/cfg-100-initial.sh
+      - mode: sh
+        source: routing
+        target: /etc/cfg-101-routing.sh
+      kind: linux
+      restart-policy: unless-stopped
+    device: linux
+    hostname: input-h2
+    id: 3
+    interfaces:
+    - bridge: input_2
+      gateway:
+        ipv4: 172.16.1.1/24
+      ifindex: 1
+      ifname: eth1
+      ipv4: 172.16.1.3/24
+      linkindex: 2
+      mtu: 1500
+      name: h2 -> r_1
+      neighbors:
+      - ifname: eth2
+        ipv4: 172.16.1.1/24
+        node: r_1
+      role: stub
+      type: lan
+    mgmt:
+      ifname: eth0
+      ipv4: 192.168.121.103
+      mac: ca:fe:00:03:00:00
+    module:
+    - routing
+    mtu: 1500
+    name: h2
+    netlab_ansible_skip_module:
+    - initial
+    - routing
+    role: host
+    routing:
+      static:
+      - ipv4: 172.16.0.0/16
+        nexthop:
+          idx: 0
+          intf: eth1
+          ipv4: 172.16.1.1
+      - ipv4: 10.0.0.0/24
+        nexthop:
+          idx: 0
+          intf: eth1
+          ipv4: 172.16.1.1
+      - ipv4: 10.1.0.0/16
+        nexthop:
+          idx: 0
+          intf: eth1
+          ipv4: 172.16.1.1
+      - ipv4: 10.2.0.0/24
+        nexthop:
+          idx: 0
+          intf: eth1
+          ipv4: 172.16.1.1
+  r_1:
+    _node_config:
+      initial: /etc/config/01-initial.sh:sh
+    af:
+      ipv4: true
+    box: quay.io/frrouting/frr:10.7.1
+    c9s:
+      binds:
+      - source: node_files/r_1/initial
+        target: /etc/config/01-initial.sh
+      config_templates:
+      - mode: sh
+        source: initial
+        target: /etc/config/01-initial.sh
+      daemons:
+      - zebra
+      exec:
+      - sleep 1
+      kind: frr
+    device: frr
+    hostname: input-r-1
+    id: 1
+    interfaces:
+    - bridge: input_1
+      ifindex: 1
+      ifname: eth1
+      ipv4: 172.16.0.1/24
+      linkindex: 1
+      mtu: 1500
+      name: r_1 -> h1
+      neighbors:
+      - ifname: eth1
+        ipv4: 172.16.0.2/24
+        node: h1
+      role: stub
+      type: lan
+    - bridge: input_2
+      ifindex: 2
+      ifname: eth2
+      ipv4: 172.16.1.1/24
+      linkindex: 2
+      mtu: 1500
+      name: r_1 -> h2
+      neighbors:
+      - ifname: eth1
+        ipv4: 172.16.1.3/24
+        node: h2
+      role: stub
+      type: lan
+    - ifindex: 10001
+      ifname: lo1
+      ipv4: 172.16.2.1/24
+      linkindex: 3
+      name: r_1 -> stub
+      neighbors: []
+      type: loopback
+      virtual_interface: true
+    loopback:
+      ifindex: 0
+      ifname: lo
+      ipv4: 10.0.0.1/32
+      neighbors: []
+      type: loopback
+      virtual_interface: true
+    mgmt:
+      ifname: eth0
+      ipv4: 192.168.121.101
+      mac: ca:fe:00:01:00:00
+    mtu: 1500
+    name: r_1
+    netlab_ansible_skip_module:
+    - initial
+    role: router
+provider: c9s
