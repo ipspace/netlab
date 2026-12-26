@@ -1,7 +1,7 @@
 (plugin-kind)=
 # Kubernetes Cluster in Container Nodes
 
-The *kind* plugin implements a Kubernetes-in-Docker (KinD) cluster for *containerlab* deployments.
+The *kind* plugin implements a Kubernetes-in-Docker (KinD) cluster for *containerlab* deployments using the **clab** provider.
 
 ```eval_rst
 .. contents:: Table of Contents

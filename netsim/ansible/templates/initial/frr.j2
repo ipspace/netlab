@@ -23,7 +23,7 @@ SCRIPT
 sysctl -w net.ipv4.ip_forward={{ '1' if 'ipv4' in af and role == 'router' else '0' }}
 sysctl -w net.ipv6.conf.all.forwarding={{ '1' if 'ipv6' in af and role == 'router' else '0' }}
 #
-{% if clab is not defined %}
+{% if not netlab_container|default(False) %}
 cat <<'SCRIPT' >.bash_profile
 #!/bin/bash
 #
@@ -71,10 +71,11 @@ if grep vrf /proc/modules && ip link show dev eth0; then
   sysctl -qw net.ipv6.conf.eth0.keep_addr_on_down=1
   ip link set eth0 master mgmt
   #
-  # Reinstall the default route if we had it before
+  # Reinstall the default route if we had it before. clabernetes keeps adding the default route
+  # to the global routing table, so the management VRF might already have it
   #
   if [[ -n "$def_nh" ]]; then
-    ip route add 0.0.0.0/0 vrf mgmt via $def_nh
+    ip route replace 0.0.0.0/0 vrf mgmt via $def_nh
   fi
 fi
 {%   endif %}
@@ -82,7 +83,7 @@ fi
 #
 # Enable FRR modules (containerlab generates /etc/frr/daemons from clab.daemons)
 #
-{% if clab is not defined %}
+{% if not netlab_container|default(False) %}
 {%   include 'frr/daemons.j2' +%}
 /usr/lib/frr/frrinit.sh restart
 {% endif %}
@@ -118,7 +119,7 @@ ip link set {{ i.ifname }} down
 {{ linux_intf_sysctl(i,role) }}
 {% endfor %}
 
-{% if clab is not defined %}
+{% if not netlab_container|default(False) %}
 #
 # Add vtysh.conf file (containerlab frr kind creates it)
 echo "service integrated-vtysh-config" >/etc/frr/vtysh.conf
@@ -163,7 +164,7 @@ ip forwarding
 ipv6 forwarding
 {%   endif %}
 {% endif %}
-{% if clab is defined and netlab_mgmt_vrf|default(False) %}
+{% if netlab_container|default(False) and netlab_mgmt_vrf|default(False) %}
 vrf mgmt
  exit-vrf
 !
