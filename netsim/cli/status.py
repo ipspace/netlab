@@ -190,7 +190,7 @@ def fetch_node_status(ls: Box, topology: Box, collect_status: dict) -> None:
       if attr_value:
         node_stat[status_attr] = attr_value
 
-    node_stat.connection = n_ext.ansible_connection
+    node_stat.connection = n_ext.get('ansible_connection','ssh')
     if n_data.get('unmanaged',False):
       node_stat.image = 'unmanaged'
       node_stat.provider = 'unmanaged'

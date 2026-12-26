@@ -39,7 +39,7 @@ The rest of the arguments are passed to SSH or docker exec command
 
 **netlab connect** command uses the following device data. Most of that data is derived from the device **group_vars**, although you can override it on [node-](node-ansible-data) or [custom group](groups-object-data) level; use the **[`netlab inspect --node _name_`](inspect.md)** command to inspect it.
 
-* `ansible_connection`: Use **docker exec** if the connection is set to `docker`[^cd]. Use **ssh** if the connection is set to `ssh`, `paramiko`[^cp], `network_cli`[^cc], or `netconf`[^cn]. Fail for all other connection types.
+* `ansible_connection`: Use **docker exec** if the connection is set to `docker`[^cd]. Use **ssh** if the connection is set to `ssh`, `paramiko`[^cp], `network_cli`[^cc], or `netconf`[^cn], or when it's not set. Fail for all other connection types.
 * `ansible_host`: IP address or alternate FQDN for the lab device (default: hostname specified on the command line)
 * `ansible_user`: remote username for SSH session (default: not specified)
 * `ansible_ssh_pass` to specify password (default: use SSH keys)

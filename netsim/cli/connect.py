@@ -292,13 +292,13 @@ def connect_to_node(
                 group_vars=True)
   host_data.host = node
   host_data.device = node_data.device
-  connection = host_data.netlab_console_connection or host_data.ansible_connection
+  connection = host_data.get('netlab_console_connection',None) or host_data.get('ansible_connection',None) or 'ssh'
 
   rest = create_command_list(host_data,args,rest)
 
   if connection == 'docker':
     return container_connect(host_data,node_data,topology,args,rest,log_level)
-  elif connection in ['paramiko','ssh','network_cli','netconf','httpapi'] or not connection:
+  elif connection in ['paramiko','ssh','network_cli','netconf','httpapi']:
     if connection in ['netconf','httpapi']:
       print(f"Using SSH to connect to a device configured with {connection} connection")
     return ssh_connect(host_data,args,rest,log_level)
