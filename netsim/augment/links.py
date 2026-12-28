@@ -441,7 +441,7 @@ def add_node_interface(node: Box, ifdata: Box, defaults: Box) -> Box:
 
   for af in ('ipv4','ipv6'):
     if af in ifdata and not ifdata[af]:
-      del ifdata[af]
+      ifdata.pop(af,None)
 
   # Handle interface/node/system MTU.
   #

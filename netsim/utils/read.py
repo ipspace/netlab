@@ -212,7 +212,7 @@ def read_yaml(filename: typing.Optional[str] = None, string: typing.Optional[str
     print(f"Reading {filename}")
 
   if filename in read_cache:
-    return Box(read_cache[filename],default_box=True,box_dots=True,default_box_none_transform=False)
+    return get_box(read_cache[filename])
 
   pickle_data = read_from_pickle(filename)
   if pickle_data:
@@ -224,7 +224,7 @@ def read_yaml(filename: typing.Optional[str] = None, string: typing.Optional[str
       pkg_data = read_yaml(string=fid.read())
       if not pkg_data is None:
         include_yaml(pkg_data,filename)
-        read_cache[filename] = Box(pkg_data)
+        read_cache[filename] = get_box(pkg_data)
         save_to_pickle(filename,pkg_data)
       return pkg_data
   else:
@@ -235,7 +235,7 @@ def read_yaml(filename: typing.Optional[str] = None, string: typing.Optional[str
     try:
       yaml_data = Box().from_yaml(filename=filename,default_box=True,box_dots=True,default_box_none_transform=False,Loader=UniqueKeyLoader)
       include_yaml(yaml_data,filename)
-      read_cache[filename] = Box(yaml_data)
+      read_cache[filename] = get_box(yaml_data)
     except Exception as ex:
       log.fatal(f"Cannot read YAML from {filename}",more_data=str(ex))
 

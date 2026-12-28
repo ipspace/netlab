@@ -17,6 +17,7 @@ import typing
 
 from box import Box
 
+from ...data import box_to_dict
 from ...providers import get_cpu_model
 from ...providers.libvirt.labops import LIBVIRT_MANAGEMENT_NETWORK_NAME, create_vagrant_network
 from ...utils import files as _files
@@ -260,7 +261,7 @@ def lp_create_bootstrap_iso(args: argparse.Namespace,settings: Box) -> None:
     out_name = tpt_name.replace('.j2','')
     templates.write_template(
       in_folder='./iso',j2=tpt_name,
-      data=dt_data.to_dict(),
+      data=box_to_dict(dt_data),
       out_folder='iso',filename=out_name)
     os.remove(iso_tpt)
     log.info(f'Created iso/{out_name} from Jinja2 template')

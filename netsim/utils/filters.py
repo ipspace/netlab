@@ -17,7 +17,7 @@ import typing
 import netaddr
 from jinja2.runtime import StrictUndefined
 
-from ..data import get_a_list, get_box
+from ..data import box_to_dict, get_a_list, get_box
 from ..utils import strings
 
 
@@ -196,7 +196,7 @@ def bi_merge(d1: typing.Any, d2: typing.Any) -> dict:
     raise ValueError('Parameters to combine/merge filter must be dictionaries')
 
   result = get_box(d1) + get_box(d2)
-  return result.to_dict()
+  return box_to_dict(result)
 
 BUILTIN_FILTERS: dict = {
   'combine': bi_merge,

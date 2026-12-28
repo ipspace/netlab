@@ -34,7 +34,7 @@ class ARUBACX(_Quirks):
     # Remove OSPF default originate route-type (not supported, yet)
     if 'ospf' in mods:
       if 'default' in node.get('ospf', {}) and 'type' in node.ospf.default:
-        del node.ospf.default['type']
+        node.ospf.default.pop('type',None)
         report_quirk(
            text=f'OSPF default-information originate (used in global routing table on node {node.name}) does not support metric-type attribute',
            node=node,
@@ -44,7 +44,7 @@ class ARUBACX(_Quirks):
     if 'ospf' in mods and 'vrf' in mods:
       for vname,vdata in node.get('vrfs', {}).items():
         if 'default' in vdata.get('ospf', {}) and 'type' in vdata.ospf.default:
-          del vdata.ospf.default['type']
+          vdata.ospf.default.pop('type',None)
           report_quirk(
             text=f'OSPF default-information originate (used in VRF {vname} on node {node.name}) does not support metric-type attribute',
             node=node,

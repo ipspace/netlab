@@ -7,7 +7,7 @@ import typing
 from box import Box
 
 from ..augment import devices
-from ..data import append_to_list, get_box, get_empty_box, global_vars
+from ..data import append_to_list, copy_box, get_box, get_empty_box, global_vars
 
 """
 Copy provider-specific inventory settings into node data. Used primarily to set up port forwarding
@@ -109,7 +109,7 @@ def create_adjusted_topology(
       topology: Box,
       ignore: typing.Optional[list] = ['name'],
       template_vars: bool = False) -> Box:
-  topo_copy = get_box(topology.to_dict())
+  topo_copy = copy_box(topology)
   for node in list(topo_copy.nodes.keys()):
     topo_copy.nodes[node] = adjust_inventory_host(
                               node=topo_copy.nodes[node],

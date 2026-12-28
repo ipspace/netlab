@@ -83,7 +83,7 @@ def normalize_prefix(pfx: typing.Union[str,Box]) -> Box:
   for af in 'ipv4','ipv6':
     if af in pfx:
       if not pfx[af] or 'unnumbered' in pfx:  # If 'unnumbered' is set, ipv4/ipv6 will be based on loopback afs (per node)
-        del pfx[af]
+        pfx.pop(af,None)
       else:
         pfx[af] = normalize_ip(pfx[af])
 

@@ -133,7 +133,7 @@ def generate_fabric(topology: Box, l_cnt: int, s_cnt: int) -> typing.Tuple[Box, 
   links = []
   for l in node_lists.leaf:                                 # Links are a cartesian product of leafs
     for s in node_lists.spine:                              # ... and spines
-      link = data.get_new_box(link_attr)                    # Every link starts with a copy of shared link attributes
+      link = data.copy_box(link_attr)                       # Every link starts with a copy of shared link attributes
       link[l.name] = {}                                     # ... attach leaf node to it
       link[s.name] = {}                                     # ... and the spine node
       links.append(link)                                    # Append the link to fabric link list

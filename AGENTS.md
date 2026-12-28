@@ -99,6 +99,10 @@ IMPORTANT -- the Box objects must have the default_box and box_dots flags set to
 
 * When creating a new Box object from a dictionary, use data.get_box function
 * When creating an empty Box object, use data.get_empty_box function
+* Do not call `Box()` directly; the data module functions are the single place where the Box settings are defined. `Box(some_box)` also shares the nested lists with `some_box` and resets their settings. Direct `Box()` calls are OK only when the netlab settings would break the code: `eval()` namespaces (a missing name like `len` would become an empty Box), flat dictionaries with dotted keys, and serialization helpers
+* When copying topology data (Box or any other value), use data.copy_box function instead of `copy.deepcopy` or `get_box(x.to_dict())`. The copy is a new Box with the netlab Box settings
+* When converting a Box into a dictionary, use data.box_to_dict function instead of the `to_dict()` method
+* To remove a dictionary key, use `x.pop(key,None)` instead of `del x[key]` (it does not crash when the key does not exist)
 * Before writing generic Box/list manipulation code, check `netsim/data/__init__.py` and `netsim/data/types.py` for an existing helper. For example, use `data.append_to_list(box, 'key', item)` to append an item to a list that might not exist yet (it also skips duplicates)
 
 ### Using Jinja2 templates

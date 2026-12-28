@@ -138,7 +138,7 @@ def exec_plugin_function(action: str, v_entry: Box, node: Box, result: typing.Op
   if plugin is None:                              # Not found, the test is skipped
     return None
   plugin._result = result
-  global_vars.set_result_dict('_result',result or Box({}))
+  global_vars.set_result_dict('_result',result or data.get_empty_box())
   exec_data[p_name] = plugin
 
   try:

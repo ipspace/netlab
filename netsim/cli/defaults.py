@@ -11,7 +11,7 @@ import typing
 import yaml
 from box import Box
 
-from ..data import get_empty_box
+from ..data import box_to_dict, get_empty_box
 from ..utils import files as _files
 from ..utils import log, strings
 from ..utils import read as _read
@@ -234,7 +234,7 @@ def get_re_pattern(txt: str, regex: bool = False) -> re.Pattern:
   return reobj
 
 def print_def_list(def_expanded: Box, args: argparse.Namespace) -> None:
-  def_dict = def_expanded.to_dict()
+  def_dict = box_to_dict(def_expanded)
   to_yaml = args.format == 'yaml'
   for k in sorted(def_expanded):
     ns_list = list(def_expanded[k])

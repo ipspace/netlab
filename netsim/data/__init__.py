@@ -2,6 +2,7 @@
 # Generic data model manipulation outines
 #
 
+import copy
 import typing
 from collections.abc import Iterable
 
@@ -16,8 +17,22 @@ def get_box(init: dict) -> Box:
 def get_empty_box() -> Box:
   return get_box({})
 
-def get_new_box(b: Box) -> Box:
-  return get_box(b.to_dict())
+def box_to_dict(b: Box) -> dict:
+  return b.to_dict()
+
+T = typing.TypeVar('T')
+
+def copy_box(x: T) -> T:
+  """
+  Return a deep copy of topology data. A Box is copied into a new Box with
+  the netlab Box settings; any other value is copied with copy.deepcopy
+  """
+  if isinstance(x,Box):
+    return typing.cast(T,get_box(box_to_dict(x)))
+  return copy.deepcopy(x)
+
+def get_new_box(b: Box) -> Box:                 # Kept for backward compatibility (external plugins)
+  return copy_box(b)
 
 #
 # Another thingy we need all the time: make something a list

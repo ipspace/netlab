@@ -4,7 +4,6 @@ data transformation. The end result is a dictionary of groups in 'groups'
 top-level element. That dictionary is merged from global- and node-level parameters
 '''
 
-import copy
 import fnmatch
 import re
 import typing
@@ -585,7 +584,7 @@ def copy_group_node_data(topology: Box,pfx: str) -> None:
 
       if log.debug_active('groups'):
         print(f'... merging {g_type} data with {name}')
-      merge_data = copy.deepcopy(gdata.node_data)
+      merge_data = data.copy_box(gdata.node_data)
       if g_type == 'node' and 'module' in topology.nodes[name]:
         for m in topo_modules:
           if not m in topology.nodes[name].module:
@@ -772,7 +771,7 @@ def copy_group_data(topology: Box) -> None:
   copy_group_node_data(topology,'as')               # And add group data from 'asxxxx' into nodes
   log.exit_on_error()
   if not topology.groups:
-    del topology['groups']
+    topology.pop('groups',None)
 
 '''
 Copy custom config templates from groups into nodes

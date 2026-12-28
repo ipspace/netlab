@@ -8,6 +8,7 @@ from box import Box
 from rich.console import Console
 from rich.markdown import Markdown
 
+from ..data import box_to_dict
 from ..utils import files as _files
 from ..utils import log, strings, templates
 from . import _TopologyOutput
@@ -18,7 +19,7 @@ def render_from_settings(settings: Box, fmt: str, topo: Box) -> str:
   global EXTRA_PATH
   try:
     return templates.render_template(
-      data=topo.to_dict(),
+      data=box_to_dict(topo),
       j2_text = settings[fmt],
       path="reports",
       extra_path=EXTRA_PATH)+"\n"
@@ -33,7 +34,7 @@ def render_from_file(fmt: str, topo: Box) -> str:
   global EXTRA_PATH
   try:
     return templates.render_template(
-        data=topo.to_dict(),
+        data=box_to_dict(topo),
         j2_file=fmt+".j2",
         path="reports",
         extra_path=EXTRA_PATH)+"\n"

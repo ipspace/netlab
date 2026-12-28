@@ -226,7 +226,7 @@ def process_child_device(dname: str, devices: Box) -> None:
   devices[dname].pop('parent',None)                         # ... and remove it to break potential circular references
 
   process_child_device(p_device,devices)                    # Process inheritance in parent device
-  p_data = Box(devices[p_device].to_dict())                 # Build a copy of parent device data
+  p_data = data.copy_box(devices[p_device])                 # Build a copy of parent device data
 
   # Remove fields that should not be inherited
   #
@@ -287,7 +287,7 @@ def process_child_provider(pname: str, topology: Box, processed: list) -> None:
         doc_url='dev/devices/#dev-devices-provider-inheritance')
       continue
     try:
-      ddata[pname] = data.get_box(ddata[p_parent].to_dict()) + ddata.get(pname,{})
+      ddata[pname] = data.copy_box(ddata[p_parent]) + ddata.get(pname,{})
       data.remove_null_values(ddata[pname])                 # Remove the settings the child provider set to null
     except Exception as ex:
       log.error(

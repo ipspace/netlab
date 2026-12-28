@@ -2,7 +2,7 @@
 from box import Box
 
 from netsim.augment import links
-from netsim.data import get_new_box
+from netsim.data import copy_box
 
 _description = 'Kubernetes-in-Docker (KinD) clusters in containerlab'
 _config_name = 'kind'
@@ -59,7 +59,7 @@ def setup_kind_cluster(node: Box, topology: Box) -> None:
     else:                                                   # P2P link, has to be replaced
       topology.links.pop(link_index)                        # ... remove the original link to KinD cluster
       for (kn_idx,kn_name) in enumerate(k_nodes):           # ... iterate over KinD cluster nodes
-        kn_link = get_new_box(l_data)                       # ... and create new link for each node
+        kn_link = copy_box(l_data)                          # ... and create new link for each node
         kn_link.interfaces[kind_ifidx].node = kn_name
         kn_link._linkname = l_data._linkname + f'[{kn_idx + 1}]'
         kn_link.linkindex = links.get_next_linkindex(topology)

@@ -435,7 +435,7 @@ def find_node_image(n: Box, topology: Box) -> bool:
 
   if 'image' in n:
     n.box = n.image
-    del n['image']
+    n.pop('image',None)
     return True
 
   if 'image' in topology.defaults.devices[n.device]:

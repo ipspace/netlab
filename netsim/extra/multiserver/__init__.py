@@ -17,7 +17,7 @@ from netsim import __version__
 from netsim.augment.config import make_paths_absolute
 from netsim.augment.topology import cleanup_topology
 from netsim.cli.external_commands import run_command
-from netsim.data import append_to_list
+from netsim.data import append_to_list, box_to_dict, get_box, get_empty_box
 from netsim.modules import _dataplane
 from netsim.outputs import _TopologyOutput
 from netsim.utils import files as _files
@@ -38,10 +38,10 @@ def init(topology: Box) -> None:
     return
 
   # Merge plugin defaults with user config (user values take priority)
-  defaults = topology.defaults.get("multiserver", Box({}))
+  defaults = topology.defaults.get("multiserver", get_empty_box())
   topology.multiserver = defaults + ms
   ms = topology.multiserver
-  servers = ms.get("servers", Box({}))
+  servers = ms.get("servers", get_empty_box())
 
   if not servers:
     log.error(
@@ -154,7 +154,7 @@ def output(topology: Box) -> None:
     # Write clab.yml via the standard clab.j2 template
     search_path = _files.get_search_path("clab", pkg_path_component="templates/provider/clab")
     clab_text = templates.render_template(
-      data=topo_copy.to_dict(),
+      data=box_to_dict(topo_copy),
       j2_file="clab.j2",
       extra_path=search_path,
     )
@@ -344,7 +344,7 @@ def _validate_servers(servers: Box) -> None:
   # Mixed static/auto ID assignment uses the same _dataplane pattern as VLANs/VRFs.
   _dataplane.create_id_set("multiserver_server")
   _dataplane.extend_id_set(
-    "multiserver_server", _dataplane.build_id_set(Box({"servers": servers}), "servers", "id", "multiserver")
+    "multiserver_server", _dataplane.build_id_set(get_box({"servers": servers}), "servers", "id", "multiserver")
   )
   _dataplane.set_id_counter("multiserver_server", 1, max_value=65535)
 
@@ -445,10 +445,10 @@ def _classify_links(topology: Box, assignment: dict, replicated: set, vni_base: 
     # → broadcast storm. Never VXLAN uplink bridges; just keep them local.
     has_uplink = bool(link.get("clab", {}).get("uplink"))
     if len(link_servers) > 1 and not has_uplink:
-      link._ms = Box({"cross": True, "vni": vni, "servers": sorted(link_servers)})
+      link._ms = get_box({"cross": True, "vni": vni, "servers": sorted(link_servers)})
       vni += 1
     else:
-      link._ms = Box({"cross": False, "servers": sorted(link_servers)})
+      link._ms = get_box({"cross": False, "servers": sorted(link_servers)})
 
   if vni > 16777215:
     log.error(
@@ -514,8 +514,8 @@ def _build_server_topo(topology: Box, local_nodes: set, sid: int, server_map: di
   dstport = vxlan_cfg.get("dstport", 4789)
   assignment = topology._multiserver.assignment
 
-  topo_copy = Box(topology, box_dots=True, default_box=True)
-  topo_copy.nodes = Box({n: v for n, v in topology.nodes.items() if n in local_nodes}, box_dots=True)
+  topo_copy = get_box(topology)
+  topo_copy.nodes = get_box({n: v for n, v in topology.nodes.items() if n in local_nodes})
 
   vxlan_tunnels: list = []
   filtered_links = []
@@ -525,7 +525,7 @@ def _build_server_topo(topology: Box, local_nodes: set, sid: int, server_map: di
     if not local_intfs:
       continue
 
-    lc = Box(link, box_dots=True, default_box=True)
+    lc = get_box(link)
     is_cross = link.get("_ms.cross", False)
 
     if not is_cross:
@@ -549,7 +549,7 @@ def _build_server_topo(topology: Box, local_nodes: set, sid: int, server_map: di
         continue
       lc.interfaces = local_intfs
       lc.node_count = 2
-      lc.clab.vxlan = Box(
+      lc.clab.vxlan = get_box(
         {
           "vni": vni,
           "remote": str(server_map[remote_sid].host),
@@ -590,11 +590,11 @@ def _build_server_topo(topology: Box, local_nodes: set, sid: int, server_map: di
 
 def _write_server_snapshot(topo_copy: Box, out_dir: str) -> None:
   """Write a filtered netlab snapshot for this server's nodes only."""
-  snap = Box(topo_copy, box_dots=True)
+  snap = get_box(topo_copy)
 
   # Remove prefix generators and serialize
   cleaned = cleanup_topology(snap)
-  topodict = cleaned.to_dict()
+  topodict = box_to_dict(cleaned)
   topodict["_netlab_version"] = __version__
 
   with open(Path(out_dir) / "netlab.snapshot.pickle", "wb") as f:
@@ -626,7 +626,7 @@ def pre_shell_pre_probe(topology: Box) -> None:
   _write_server_snapshot(topology, ".")
 
   # Re-create the Ansible inventory to populate group_vars with the local paths
-  ansible_settings = topology.defaults.outputs.get("ansible", Box({}))
+  ansible_settings = topology.defaults.outputs.get("ansible", get_empty_box())
   output_module = _TopologyOutput.load("ansible", ansible_settings)
   if output_module:
     output_module.write(topology)
