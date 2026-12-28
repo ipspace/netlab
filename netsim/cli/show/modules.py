@@ -289,7 +289,7 @@ def show(settings: Box, args: argparse.Namespace) -> None:
             value = get_feature_state(d_features,args.feature,f_defaults)
             result[d] = {} if value is None else { args.feature: value }
           else:
-            result[d] = data.get_new_box(d_features)
+            result[d] = data.copy_box(d_features)
             for f in f_defaults.keys():
               result[d][f] = get_feature_state(d_features,f,f_defaults)
       else:

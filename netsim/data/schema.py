@@ -15,7 +15,7 @@ import typing
 
 from box import Box, BoxList
 
-from . import get_a_list, get_box
+from . import box_to_dict, get_a_list, get_box
 from . import validate as _validate
 
 SCHEMA_ID: typing.Final[str] = 'https://netlab.tools/topology.schema.json'
@@ -317,7 +317,7 @@ class SchemaBuilder:
     if isinstance(description,str):
       result['description'] = description.strip()
     if '_default' in dt:
-      result['default'] = dt._default.to_dict() if isinstance(dt._default,Box) else \
+      result['default'] = box_to_dict(dt._default) if isinstance(dt._default,Box) else \
                           dt._default.to_list() if isinstance(dt._default,BoxList) else dt._default
     return result
 

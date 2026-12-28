@@ -33,7 +33,7 @@ def read_stats(fname: typing.Optional[str] = None) -> Box:
   if not os.path.exists(fname):
     return get_box({'_created': ts_int() })
   try:
-    return Box.from_json(filename=fname,default_box=True,box_dots=True)
+    return Box.from_json(filename=fname,default_box=True,default_box_create_on_get=True,box_dots=True)
   except Exception as ex:
     log.warning(
       text=f'Cannot read usage statistics file {fname}',

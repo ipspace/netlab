@@ -6,6 +6,7 @@ import typing
 
 from box import Box
 
+from ..data import get_empty_box
 from ..utils import files as _files
 from ..utils import log, strings
 from . import _TopologyOutput, check_writeable
@@ -13,14 +14,14 @@ from .common import adjust_inventory_host
 
 
 def create(nodes: Box, defaults: Box, addressing: typing.Optional[Box] = None) -> Box:
-  inventory = Box({},default_box=True,box_dots=True)
+  inventory = get_empty_box()
 
   if addressing:
     inventory.all.vars.pools = addressing
     for name,pool in inventory.all.vars.pools.items():
       for k in list(pool.keys()):
         if ('_pfx' in k) or ('_eui' in k):
-          del pool[k]
+          pool.pop(k,None)
 
   for name,node in nodes.items():
     inventory[name] = adjust_inventory_host(

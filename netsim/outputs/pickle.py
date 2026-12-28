@@ -7,6 +7,7 @@ from box import Box
 
 from .. import __version__
 from ..augment import topology
+from ..data import box_to_dict
 from ..utils import log
 from . import _TopologyOutput
 
@@ -23,7 +24,7 @@ class YAML(_TopologyOutput):
     if outfile == '-':
       log.fatal('Cannot write pickled data to stdout',module='pickle')
 
-    topodict = topology.cleanup_topology(topo).to_dict()
+    topodict = box_to_dict(topology.cleanup_topology(topo))
     topodict['_netlab_version'] = __version__
     try:
       output = open(outfile,mode='wb')

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from box import Box
 
-from ..data import get_box
+from ..data import copy_box
 from ..tools import _ToolOutput
 from ..utils import files as _files
 from ..utils import log, templates
@@ -27,7 +27,7 @@ def create_tool_config(tool: str, topology: Box) -> None:
   if not tdata.get('config',[]):
     return
   
-  topo_data = get_box(topology.to_dict())
+  topo_data = copy_box(topology)
   topo_data[tool] = tdata
   Path(f'./{tool}').mkdir(exist_ok=True)
   log.status_created()

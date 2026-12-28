@@ -43,7 +43,7 @@ def get_all_vars(topology: Box) -> Box:
   return all_vars
 
 def create(topology: Box) -> Box:
-  inventory = Box({},default_box=True,box_dots=True)
+  inventory = get_empty_box()
 
   inventory.all.vars = get_all_vars(topology)
   inventory.all.hosts = {}
@@ -195,8 +195,8 @@ def ansible_inventory(
       for h in hosts.keys():
         if not hosts[h]:
           continue
-        min_host = Box({})
-        vars_host = Box({})
+        min_host = get_empty_box()
+        vars_host = get_empty_box()
         for item in hosts[h].keys():
           if item in min_inventory_data:
             min_host[item] = hosts[h][item]

@@ -16,7 +16,7 @@ import typing
 from box import Box
 
 from ..augment import devices, links
-from ..data import append_to_list, filemaps, get_box, get_empty_box
+from ..data import append_to_list, box_to_dict, filemaps, get_box, get_empty_box
 from ..data.types import must_be_provider
 from ..outputs.ansible import get_host_addresses
 from ..utils import files as _files
@@ -135,7 +135,7 @@ class _Provider(Callback):
     tname = self.get_root_template()
     try:
       search_path = self.get_template_search_path(topology)
-      t_data = topology.to_dict()
+      t_data = box_to_dict(topology)
       t_data['current_provider'] = self.provider          # Provider templates use it to access the provider node data
       r_text = templates.render_template(
         data=t_data,

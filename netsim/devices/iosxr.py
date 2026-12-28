@@ -5,7 +5,7 @@ import typing
 
 from box import Box
 
-from ..data import get_new_box
+from ..data import copy_box
 from ..utils import log, netmiko
 from . import _Quirks, report_quirk
 
@@ -46,7 +46,7 @@ def rp_set(node: Box, o_name: str, o_value: typing.Optional[str]) -> None:
       o_act_name = f'{rpo_name}_{action}'             # Create permit- and deny objects
       o_act_list = [ entry for entry in rpo_value if entry.action == action ]
       if o_value:                                     # Do we have to replace an attribute?
-        o_act_value = get_new_box(node.routing[o_name][rpo_name])
+        o_act_value = copy_box(node.routing[o_name][rpo_name])
         o_act_value[o_value] = o_act_list             # Copy the original object and replace the list value
         node.routing[o_name][o_act_name] = o_act_value
       else:

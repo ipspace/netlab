@@ -8,6 +8,8 @@ import typing
 
 from box import Box
 
+from . import get_empty_box
+
 _topology: typing.Optional[Box] = None
 _globals:  typing.Optional[Box] = None
 _glob_dict: dict = {}
@@ -50,7 +52,7 @@ def set(varname: str, value: typing.Any) -> None:
 
 def get_result_dict(varname: str) -> Box:
   global _glob_dict
-  return _glob_dict.get(varname,Box({}))
+  return _glob_dict.get(varname,get_empty_box())
 
 def set_result_dict(varname: str, value: Box) -> None:
   global _glob_dict

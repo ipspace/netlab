@@ -2,12 +2,12 @@
 # Utility routines to augment configuration files
 #
 
-import copy
 import textwrap
 import typing
 
 from box import Box, BoxList
 
+from .. import data
 from ..utils import files as _files
 from ..utils import log
 
@@ -39,7 +39,7 @@ def copy_merge_attributes(attr: Box) -> None:
           f'Source attribute namespace {source_ns} specified for {ns} attribute {attr_name} is not a dictionary',
           log.IncorrectValue,'attributes')
         continue
-      src_def = copy.deepcopy(attr[source_ns][attr_name])             # Copy the source definition (don't share it)
+      src_def = data.copy_box(attr[source_ns][attr_name])             # Copy the source definition (don't share it)
       if 'copy' in attr[ns][attr_name]:                               # Request seems legit, now either...
         if len(attr[ns][attr_name]) > 1:                              # Copy would lose the other keys, report an error
           extra = ", ".join(k for k in attr[ns][attr_name] if k != 'copy')

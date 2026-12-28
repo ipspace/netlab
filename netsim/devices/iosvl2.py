@@ -40,7 +40,7 @@ IOSv (classic) layer-2 image treats Port-Channel interfaces as physical interfac
 def lag_remove_virtual(node: Box, topology: Box) -> None:
   for intf in node.interfaces:
     if intf.get('type') == 'lag' and 'virtual_interface' in intf:
-      del intf['virtual_interface']
+      intf.pop('virtual_interface',None)
 
 class IOSvL2(_IOS):
   @classmethod

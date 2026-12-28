@@ -31,7 +31,7 @@ def show(settings: Box, args: argparse.Namespace) -> None:
     if '_' in mname:                                        # ... and skip internal files
       continue
 
-    module = _TopologyOutput.load(mname,Box({}))            # Load the module
+    module = _TopologyOutput.load(mname,data.get_empty_box()) # Load the module
     if not module:                                          # ... and skip files without a usable class
       continue
 

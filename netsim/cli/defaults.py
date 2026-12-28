@@ -11,7 +11,7 @@ import typing
 import yaml
 from box import Box
 
-from ..data import get_empty_box
+from ..data import box_to_dict, get_empty_box
 from ..utils import files as _files
 from ..utils import log, strings
 from ..utils import read as _read
@@ -97,7 +97,7 @@ def build_defaults_list(
       result: typing.Optional[Box] = None) -> Box:
   
   if result is None:
-    result = Box({},default_box=True)
+    result = Box({},default_box=True,default_box_create_on_get=True)
 
   for k,v in defs.items():                                  # Iterate over defaults
     k_path = f'{prefix}.{k}' if prefix else k               # Get the full path to the current element
@@ -205,7 +205,7 @@ def get_sources(args: argparse.Namespace, write: bool = False) -> dict:
   return selection
 
 def build_defaults_sources(reobj: typing.Optional[re.Pattern], sources: dict) -> Box:
-  result = Box({},default_box=True)
+  result = Box({},default_box=True,default_box_create_on_get=True)
   for ns,d_file in sources.items():
     defaults = _read.read_yaml(d_file)
     if defaults:
@@ -234,7 +234,7 @@ def get_re_pattern(txt: str, regex: bool = False) -> re.Pattern:
   return reobj
 
 def print_def_list(def_expanded: Box, args: argparse.Namespace) -> None:
-  def_dict = def_expanded.to_dict()
+  def_dict = box_to_dict(def_expanded)
   to_yaml = args.format == 'yaml'
   for k in sorted(def_expanded):
     ns_list = list(def_expanded[k])

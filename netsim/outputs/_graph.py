@@ -32,7 +32,7 @@ Build graph nodes data structure (first step in graph-building)
 """
 def build_nodes(topology: Box, g_type: str) -> Box:
   global SHARED_GRAPH_ATTRIBUTES
-  maps = Box({},default_box=True,box_dots=True)
+  maps = get_empty_box()
   for name,n in topology.nodes.items():
     if g_type != 'graph':
       for kw in SHARED_GRAPH_ATTRIBUTES:

@@ -11,6 +11,7 @@ from box import Box
 from jinja2 import Environment, FileSystemLoader
 
 from ..augment import devices
+from ..data import box_to_dict
 from ..outputs import common as outputs_common
 from . import filters, log
 from . import strings as _strings
@@ -287,12 +288,12 @@ def template_shared_data(topology: Box) -> dict:
       TEMPLATE_SHARED_DATA = None
 
   if TEMPLATE_SHARED_DATA is None:
-    host_addrs = outputs_common.get_host_addresses(topology).to_dict()
+    host_addrs = box_to_dict(outputs_common.get_host_addresses(topology))
     TEMPLATE_SHARED_DATA = {                      # Create the shared data we need for config templates
-      'hostvars': topology.nodes.to_dict(),
+      'hostvars': box_to_dict(topology.nodes),
       'hosts': host_addrs,                        # Deprecated value
       'host_addrs': host_addrs,                   # New value that does not clash with Ansible
-      'addressing': topology.addressing.to_dict(),
+      'addressing': box_to_dict(topology.addressing),
       '_timestamp': topology.defaults._cache.timestamp
     }
 
@@ -302,11 +303,11 @@ def template_shared_data(topology: Box) -> dict:
 template_node_data: node data with extra Ansible-like attributes used in config templates or template paths
 """
 def template_node_data(n_data: Box, topology: Box) -> dict:
-  node_data = outputs_common.adjust_inventory_host(         # Add group variables to node data
+  node_data = box_to_dict(outputs_common.adjust_inventory_host( # Add group variables to node data
                             node=n_data,
                             defaults=topology.defaults,
                             group_vars=True,
-                            template_vars=True).to_dict()
+                            template_vars=True))
   shared_data = template_shared_data(topology)
   for k,v in shared_data.items():                           # ...copy shared data
     node_data[k] = v
