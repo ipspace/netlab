@@ -38,14 +38,18 @@ You don't have to check the validity of IP addresses for _netlab_ attributes; _n
 
 Configuration templates and deployment task lists can use the [**netlab_container** group variable](dev-devices-ansible-vars) to check whether a node runs as a container. It's undefined on most nodes, so use `netlab_container|default(False)` instead of comparing **node_provider** with `clab`.
 
+(dev-templates-undefined)=
 ## Undefined Variables
 
-_netlab_ emulates the Ansible implementation of undefined variables that allows you to test the presence of an element in a nested dictionary without checking the presence of the parent variable.
+_netlab_ emulates the Ansible implementation of undefined variables that allows you to test the presence of an element in a nested dictionary without checking the presence of the parent variable. The same rules apply to all Jinja2 templates rendered by _netlab_ (configuration, provider, report, and external tool templates, and Jinja2 expressions in validation tests); the templates always get the topology data as dictionaries and lists.
 
 For example:
 
 * You can test whether `loopback.ipv4 is defined` even on nodes that have no **loopback** interface. Standard Jinja2 would require you to use `loopback is defined and loopback.ipv4 is defined`.
 * You can use the **default** filter on elements in nested dictionaries. For example, `loopback.ipv4|default('10.0.0.1')` will return `10.0.0.1` if the loopback interface has no IPv4 address, or if the device has no loopback interface.
+* An undefined value evaluates to `False` in `if` conditions and `or` expressions.
+
+Most other operations on an undefined value fail. You cannot print it, compare it with another value, or iterate over it. That also applies to the **selectattr** filter: `interfaces|selectattr('vrf','eq','red')` fails on interfaces without the **vrf** attribute. Filter out those interfaces first with `interfaces|selectattr('vrf','defined')|selectattr('vrf','eq','red')`.
 
 ```{warning}
 Do not use undefined values with the **‌ipaddr** filter. If you think you have to check the input data against the **‌ipaddr** filter, use `some_input is defined and some_input|ipaddr`. Alternatively, use `some_input|default('')|ipaddr`

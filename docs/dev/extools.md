@@ -77,14 +77,14 @@ config:
 sources:
 - name: netlab_ssh
   hosts:
-{% for nn,nd in nodes.items() if nd.ansible_connection == 'network_cli' %}
+{% for nn,nd in nodes.items() if nd.get('ansible_connection','ssh') == 'network_cli' %}
   - url: ssh://{{ nd.ansible_user }}:{{ nd.ansible_ssh_pass }}@{{ 
-            nd.ansible_host }}:{{ nd.ansible_ssh_port or '22' }}/
+            nd.mgmt.ipv4|default(nd.mgmt.ipv6) }}:{{ nd.ansible_ssh_port or '22' }}/
 {% endfor %}
 ```
 
 * Tool parameters are available as _toolname_._parametername_. For example, to access SuzieQ parameter X, use `{{ suzieq.X }}`.
-* Jinja2 templates are executed within *netlab* environment where all variables are Python Boxes. **default** filter does not work; the default value of every undefined variable is an empty dictionary. Use **or** (example: `nd.ansible_ssh_port or '22'`) instead of **default** filter. 
+* Jinja2 templates get the topology data as dictionaries and use the same [undefined variable handling](dev-templates-undefined) as the configuration templates. For example, you can use `nd.ansible_ssh_port|default('22')` or `nd.ansible_ssh_port or '22'`.
 
 (dev-extools-commands)=
 ## Tool Management Commands
