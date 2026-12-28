@@ -133,7 +133,7 @@ def igp_interfaces(node: Box, proto: str, vrf: bool = True) -> typing.Generator:
     if proto not in vdata or 'interfaces' not in vdata[proto]:
       continue
     for intf in vdata[proto].interfaces:
-      if not 'proto' in intf:
+      if proto not in intf:
         continue
       yield(intf)
 
