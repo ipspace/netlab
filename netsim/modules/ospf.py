@@ -95,12 +95,9 @@ def collect_ospf_areas(node: Box) -> None:
     #
     def_areas = { a_data.area for a_data in o_data.get('areas',[]) }
 
-    # Adjust global interface list (add loopback interface) and collect interface areas
-    # into another set
-    intf_list = o_interfaces
-    if not vrf and 'loopback' in node:
-      intf_list += [ node.loopback ]
-    intf_areas = { intf.ospf.area for intf in o_interfaces if 'ospf.area' in intf }
+    # Collect interface areas (global areas include the loopback interface) into another set
+    intf_list = o_interfaces if vrf else _ospf.netlab_interfaces(node)
+    intf_areas = { intf.ospf.area for intf in intf_list if 'ospf.area' in intf }
 
     # Create new area definitions from the difference between interface areas and
     # already-defined areas. Also sort the missing areas to have nicer device configs

@@ -106,6 +106,18 @@ def rp_data(node: Box, proto: str, select: list = ['global','vrf']) -> typing.Ge
         yield(vdata[proto],vdata[proto].get('interfaces',[]),vname)
 
 '''
+netlab_interfaces: iterate over the loopback interface (if it exists) and the regular interfaces
+(the same list as the 'netlab_interfaces' template variable). Yields the original interface objects.
+Set loopback_last to get the loopback interface after the regular interfaces
+'''
+def netlab_interfaces(node: Box, loopback_last: bool = False) -> typing.Generator:
+  if 'loopback' in node and not loopback_last:
+    yield node.loopback
+  yield from node.get('interfaces',[])
+  if 'loopback' in node and loopback_last:
+    yield node.loopback
+
+'''
 igp_interfaces: iterate over IGP interfaces (global and VRF)
 '''
 def igp_interfaces(node: Box, proto: str, vrf: bool = True) -> typing.Generator:

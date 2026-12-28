@@ -496,14 +496,7 @@ bgp_set_advertise: set bgp.advertise flag on stub links and on loopback interfac
 def bgp_set_advertise(node: Box, topology: Box) -> None:
   stub_roles = data.get_global_parameter(topology,"bgp.advertise_roles") or []
 
-  # Process regular interfaces and the loopback interface (if it exists). Use a plain list:
-  # 'BoxList + list' returns copies of the interfaces in python-box 8, and we have to modify the originals
-  #
-  intf_list = list(node.get("interfaces",[]))
-  if 'loopback' in node:
-    intf_list.append(node.loopback)
-
-  for l in intf_list:
+  for l in _rp_utils.netlab_interfaces(node):     # Process the loopback and the regular interfaces
     if "bgp" in l:
       if l.bgp is False:                    # Skip interfaces on which we don't want to run BGP
         continue
@@ -546,8 +539,7 @@ def check_advertise_data(node: Box, topology: Box) -> None:
 bgp_build_advertise_list: build per-VRF bgp.advertise lists from interface bgp.advertise flags
 """
 def bgp_build_advertise_list(node: Box) -> None:
-  lb_list = [ node.loopback ] if 'loopback' in node else []
-  for intf in lb_list + node.interfaces:          # Iterate over loopback and regular interfaces
+  for intf in _rp_utils.netlab_interfaces(node):  # Iterate over loopback and regular interfaces
     if not intf.get('bgp.advertise',False):       # Interface prefix not advertised in BGP?
       continue                                    # ... move on
 

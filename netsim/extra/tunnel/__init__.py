@@ -11,6 +11,7 @@ from ...augment import devices as a_devices
 from ...augment import links as _links
 from ...data import get_empty_box, global_vars
 from ...utils import log
+from ...utils import routing as _rp_utils
 
 
 def init(topology: Box) -> typing.NoReturn:
@@ -74,13 +75,12 @@ def get_tunnel_source(ndata: Box, t_intf: Box, topology: Box) -> typing.List[Box
   t_linkid = t_intf.get('tunnel.source.linkid',None)
   t_af     = t_intf.get('tunnel.af',None)         # Optional transport AF: filter interfaces on it when set
 
-  iflist = ndata.get('interfaces',[])
-  if 'loopback' in ndata and t_type == 'loopback' and t_vrf is None:
-    iflist = iflist + [ ndata.loopback ]
-
   underlay_iflist = []
 
-  for intf in iflist:
+  # The loopback interface is the last resort (the filters below skip it unless
+  # the tunnel source type is 'loopback' and the tunnel uses the global routing table)
+  #
+  for intf in _rp_utils.netlab_interfaces(ndata,loopback_last=True):
     if t_type is None:                            # No type means 'not loopback or tunnel'
       if intf.type in ['loopback','tunnel']:      # ... so skip these interfaces
         continue
