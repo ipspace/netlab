@@ -11,7 +11,7 @@ import yaml
 from box import Box
 
 # Related modules
-from ..data import dict_to_key_list, get_box
+from ..data import box_to_dict, dict_to_key_list, get_box
 from ..data import types as _types
 from ..utils import files as _files
 from ..utils import log, versioning
@@ -199,7 +199,7 @@ def read_yaml(filename: typing.Optional[str] = None, string: typing.Optional[str
 
   if string is not None:
     try:
-      yaml_data = Box().from_yaml(yaml_string=string,default_box=True,box_dots=True,default_box_none_transform=False,Loader=UniqueKeyLoader)
+      yaml_data = Box().from_yaml(yaml_string=string,default_box=True,default_box_create_on_get=True,box_dots=True,default_box_none_transform=False,Loader=UniqueKeyLoader)
       return yaml_data
     except Exception as ex:                                                    # pragma: no cover -- can't get here unless there's a package error
       log.fatal("Cannot parse YAML string",more_data=str(ex))
@@ -224,7 +224,7 @@ def read_yaml(filename: typing.Optional[str] = None, string: typing.Optional[str
       pkg_data = read_yaml(string=fid.read())
       if not pkg_data is None:
         include_yaml(pkg_data,filename)
-        read_cache[filename] = get_box(pkg_data)
+        read_cache[filename] = box_to_dict(pkg_data)
         save_to_pickle(filename,pkg_data)
       return pkg_data
   else:
@@ -233,9 +233,9 @@ def read_yaml(filename: typing.Optional[str] = None, string: typing.Optional[str
         print(f"YAML file {filename} does not exist") # pragma: no cover -- too hard to test to bother
       return None
     try:
-      yaml_data = Box().from_yaml(filename=filename,default_box=True,box_dots=True,default_box_none_transform=False,Loader=UniqueKeyLoader)
+      yaml_data = Box().from_yaml(filename=filename,default_box=True,default_box_create_on_get=True,box_dots=True,default_box_none_transform=False,Loader=UniqueKeyLoader)
       include_yaml(yaml_data,filename)
-      read_cache[filename] = get_box(yaml_data)
+      read_cache[filename] = box_to_dict(yaml_data)
     except Exception as ex:
       log.fatal(f"Cannot read YAML from {filename}",more_data=str(ex))
 

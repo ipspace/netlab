@@ -238,7 +238,7 @@ def ansible_skip_group(skip_list: list) -> None:
   if log.VERBOSE and skip_list:
     log.info('Adjusting unprovisioned group in Ansible inventory')
   try:
-    hosts = Box().from_yaml(filename='hosts.yml',default_box=True,box_dots=True)
+    hosts = Box().from_yaml(filename='hosts.yml',default_box=True,default_box_create_on_get=True,box_dots=True)
   except Exception:
     log.info("Cannot read Ansible inventory file, skipping the unprovisioned group adjustments")
     return
