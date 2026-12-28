@@ -8,6 +8,7 @@ from box import Box
 
 from ..augment import devices
 from ..data import append_to_list, copy_box, get_box, get_empty_box, global_vars
+from ..utils import routing as _rp_utils
 
 """
 Copy provider-specific inventory settings into node data. Used primarily to set up port forwarding
@@ -80,8 +81,7 @@ def adjust_inventory_host(
     node.inventory_hostname = node.name
     node.netlab_device_type = host.get('netlab_device_type',host.get('ansible_network_os','none'))
     node.node_provider = n_provider
-    node.netlab_interfaces = ([ node.get('loopback')] if 'loopback' in node else []) + \
-                             node.get('interfaces',[])
+    node.netlab_interfaces = list(_rp_utils.netlab_interfaces(node))
 
   # For Docker nodes, do not use mgmt.X attributes (to set ansible_host)
   # Everywhere else, 'mgmt.ipv4' will overwrite 'hostname' (set by clab)
@@ -127,12 +127,9 @@ def get_host_addresses(topology: Box) -> Box:
   if hosts:
     return hosts
 
-  from ..utils import routing as _rp_utils
   for name in sorted(topology.nodes):
     node = topology.nodes[name]
-    intf_list = node.interfaces
-    if 'loopback' in node:                                  # Create a list of all usable interfaces
-      intf_list = [ node.loopback ] + node.interfaces       # ... starting with loopback
+    if 'loopback' in node:
       for af in ['ipv4','ipv6']:
         # If the loopback interface has the desired address, extract IP address from the CIDR prefix
         #
@@ -140,7 +137,7 @@ def get_host_addresses(topology: Box) -> Box:
           lb = _rp_utils.get_intf_address(node.loopback[af])
           append_to_list(hosts[name],'loopback',lb)
 
-    for intf in intf_list:                                  # Now iterate over interfaces
+    for intf in _rp_utils.netlab_interfaces(node):          # Now iterate over loopback and regular interfaces
       h_name = f'{name}-{intf.vrf}' if 'vrf' in intf else name
       for af in ('ipv4','ipv6'):                            # ... and collect IPv4 and IPv6 addresses
         if not isinstance(intf.get(af,False),str):          # Is the IP address a string (= usable IP address)?
