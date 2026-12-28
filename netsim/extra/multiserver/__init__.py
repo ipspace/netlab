@@ -17,7 +17,7 @@ from netsim import __version__
 from netsim.augment.config import make_paths_absolute
 from netsim.augment.topology import cleanup_topology
 from netsim.cli.external_commands import run_command
-from netsim.data import append_to_list, box_to_dict, get_box, get_empty_box
+from netsim.data import append_to_list, box_to_dict, copy_box, get_box, get_empty_box
 from netsim.modules import _dataplane
 from netsim.outputs import _TopologyOutput
 from netsim.utils import files as _files
@@ -514,18 +514,18 @@ def _build_server_topo(topology: Box, local_nodes: set, sid: int, server_map: di
   dstport = vxlan_cfg.get("dstport", 4789)
   assignment = topology._multiserver.assignment
 
-  topo_copy = get_box(topology)
-  topo_copy.nodes = get_box({n: v for n, v in topology.nodes.items() if n in local_nodes})
+  topo_copy = copy_box(topology)
+  topo_copy.nodes = get_box({n: v for n, v in topo_copy.nodes.items() if n in local_nodes})
 
   vxlan_tunnels: list = []
   filtered_links = []
 
   for link in topology.links:
-    local_intfs = [i for i in link.get("interfaces", []) if i.node in local_nodes]
-    if not local_intfs:
+    if not any(i.node in local_nodes for i in link.get("interfaces", [])):
       continue
 
-    lc = get_box(link)
+    lc = copy_box(link)
+    local_intfs = [i for i in lc.interfaces if i.node in local_nodes]
     is_cross = link.get("_ms.cross", False)
 
     if not is_cross:
@@ -590,7 +590,7 @@ def _build_server_topo(topology: Box, local_nodes: set, sid: int, server_map: di
 
 def _write_server_snapshot(topo_copy: Box, out_dir: str) -> None:
   """Write a filtered netlab snapshot for this server's nodes only."""
-  snap = get_box(topo_copy)
+  snap = copy_box(topo_copy)
 
   # Remove prefix generators and serialize
   cleaned = cleanup_topology(snap)
