@@ -496,9 +496,14 @@ bgp_set_advertise: set bgp.advertise flag on stub links and on loopback interfac
 def bgp_set_advertise(node: Box, topology: Box) -> None:
   stub_roles = data.get_global_parameter(topology,"bgp.advertise_roles") or []
 
-  # Process regular interfaces and the loopback interface (if it exists)
+  # Process regular interfaces and the loopback interface (if it exists). Use a plain list:
+  # 'BoxList + list' returns copies of the interfaces in python-box 8, and we have to modify the originals
   #
-  for l in node.get("interfaces",[]) + ([ node.loopback ] if 'loopback' in node else []):
+  intf_list = list(node.get("interfaces",[]))
+  if 'loopback' in node:
+    intf_list.append(node.loopback)
+
+  for l in intf_list:
     if "bgp" in l:
       if l.bgp is False:                    # Skip interfaces on which we don't want to run BGP
         continue
