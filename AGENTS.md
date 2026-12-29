@@ -160,7 +160,7 @@ When you don't have to change the code for other reasons:
 - **Jinja2**: Template rendering (>=3.1.4)
 - **PyYAML**: YAML parsing (>=5.0.0)
 - **netaddr**: Network address manipulation (>=0.8.0)
-- **python-box**: Dictionary-like objects (>=7.2.0)
+- **python-box**: Dictionary-like objects (>=7.4.1, <9; python-box 8.x requires Python 3.11 or later)
 - **rich**: Terminal formatting
 - **requests**: HTTP client
 
