@@ -72,6 +72,7 @@ def check_required_elements(topology: Box) -> None:
 def check_global_elements(topology: Box) -> None:
   # Allow provider-specific global attributes
   providers = get_object_attributes(topology.defaults.attributes.global_extra_ns,topology)
+  attributes = topology.defaults.attributes + providers
 
   validate_attributes(
     data=topology,                                  # Validate node data
@@ -81,7 +82,7 @@ def check_global_elements(topology: Box) -> None:
     attr_list=['global','internal'],                # We're checking global (+ internal) attributes
     modules=topology.get('module',[]),              # ... against topology modules
     module='topology',                              # Function is called from 'nodes' module
-    extra_attributes = providers)                   # Allow provider-specific settings (not checked at the moment)
+    attributes=attributes)                          # Allow provider-specific settings (not checked at the moment)
 
 #
 # Find virtualization provider, set provider and defaults.provider to that value

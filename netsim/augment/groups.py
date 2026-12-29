@@ -299,8 +299,9 @@ def validate_group_data(
   if 'groups' not in parent:
     return
 
-  # Allow provider-, tool-, and output- specific node attributes
+  # Allow provider-, tool-, and output- specific node attributes (merge them with valid attributes once)
   extra = get_object_attributes(topology.defaults.attributes.node_extra_ns,topology)
+  attributes = topology.defaults.attributes + extra
 
   for grp,gdata in parent.groups.items():
     if grp.startswith('_'):                       # Skip stuff starting with underscore
@@ -330,7 +331,7 @@ def validate_group_data(
       modules=g_modules,
       module_source=gm_source,
       ignored=['_','netlab_','ansible_'],   # Ignore attributes starting with _, netlab_ or ansible_
-      extra_attributes=extra)               # Allow provider- and tool-specific settings (not checked at the moment)
+      attributes=attributes)                # Allow provider- and tool-specific settings (not checked at the moment)
 
     # Validate node_data attributes (if any)
     if 'node_data' in gdata and g_type == 'node':
@@ -352,7 +353,7 @@ def validate_group_data(
         modules=g_modules,
         module_source=gm_source,
         ignored=['_','netlab_','ansible_'],  # Ignore attributes starting with _, netlab_ or ansible_
-        extra_attributes=extra)              # Allow provider- and tool-specific settings (not checked at the moment)
+        attributes=attributes)               # Allow provider- and tool-specific settings (not checked at the moment)
 
       for k in ('module','device'):          # Check that the 'module' or 'device' attributes are not in node_data
         if k in gdata.node_data:
