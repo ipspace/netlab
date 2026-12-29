@@ -50,6 +50,10 @@ template_data: convert Box values in template data into dictionaries and lists. 
 must see the same data regardless of the caller: with Box data, a missing key would become an
 empty Box (defeating 'default' filters and 'is defined' tests) and would be added to the
 caller's data
+
+The function converts the data or its top-level values; it does not search for Box objects
+nested in plain dictionaries or lists (that would add a full walk of the topology data to
+every configuration template). Callers must not mix plain containers with Box objects
 """
 def template_data(data: typing.Any) -> dict:
   if isinstance(data,Box):
