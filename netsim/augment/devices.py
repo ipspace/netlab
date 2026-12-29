@@ -57,6 +57,41 @@ def get_device_attribute(node: Box, attr: str, defaults: Box) -> typing.Optional
   return value                           # Return whatever the device value is
 
 """
+Device feature cache: merging device and provider features is expensive and the merged features
+are needed many times per node (for example, for every interface), so we cache them.
+
+The cache is active only while the device data cannot change: it is enabled after the device
+settings have been processed (augment_device_settings), and disabled and cleared while plugin
+hooks run (plugins could modify device features). The cache key includes the defaults Box (kept
+in the cache entry, so its id cannot be reused) to cope with multiple topologies in one process.
+
+The cached features are shared between callers. They are stored in a Box that does not add
+missing keys when they are read; the callers must not modify them.
+"""
+_FEATURE_CACHE: dict = {}
+_FEATURE_CACHE_ACTIVE: bool = False
+
+def reset_feature_cache(active: bool) -> bool:   # Clear the cache, set its state, return the previous state
+  global _FEATURE_CACHE_ACTIVE
+  was_active = _FEATURE_CACHE_ACTIVE
+  _FEATURE_CACHE.clear()
+  _FEATURE_CACHE_ACTIVE = active
+  return was_active
+
+def get_merged_device_features(node: Box, defaults: Box) -> typing.Any:
+  if not _FEATURE_CACHE_ACTIVE:
+    return get_device_attribute(node,'features',defaults)
+
+  key = (id(defaults),node.device,get_provider(node,defaults))
+  if key not in _FEATURE_CACHE:
+    features = get_device_attribute(node,'features',defaults)
+    if isinstance(features,Box):                  # Store a copy of the features that does not add keys on reads
+      features = data.get_box(data.box_to_dict(features),create_on_get=False)
+    _FEATURE_CACHE[key] = (defaults,features)     # Keep the defaults Box so its id cannot be reused
+
+  return _FEATURE_CACHE[key][1]
+
+"""
 Get device feature flags -- uses get_device_attribute but returns a Box to keep mypy happy
 """
 def get_device_features(node: Box, defaults: Box) -> Box:
@@ -64,13 +99,16 @@ def get_device_features(node: Box, defaults: Box) -> Box:
   if not isinstance(n_features,Box):
     n_features = data.get_empty_box()
 
-  features = get_device_attribute(node,'features',defaults)
+  features = get_merged_device_features(node,defaults)
   if not features:
     return n_features
 
   if not isinstance(features,Box):
     log.fatal(f'Device features for device type {node.device} should be a dictionary')
     return data.get_empty_box()
+
+  if _FEATURE_CACHE_ACTIVE and not n_features:    # Return cached (shared) features unless we have to merge them
+    return features
 
   return features + n_features
 
@@ -483,6 +521,7 @@ def augment_device_settings(topology: Box) -> None:
     if not isinstance(devices[dname],Box):        # ... validate device definition data type
       log.fatal(f'Internal error: definition of device {dname} is not a dictionary')
 
+  reset_feature_cache(active=False)               # Device data is changing, don't cache device features
   merge_daemons(topology)
   add_device_attributes(topology)
   process_device_inheritance(topology)
@@ -504,3 +543,4 @@ def augment_device_settings(topology: Box) -> None:
           doc_url='dev/devices/#dev-device-parameters')
 
   log.exit_on_error()
+  reset_feature_cache(active=True)                # Device data is complete, start caching device features

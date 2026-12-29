@@ -11,8 +11,13 @@ from box import Box
 #
 # I had enough -- here's a function that returns a box with proper default settings
 
-def get_box(init: dict) -> Box:
-  return Box(init,default_box=True,default_box_create_on_get=True,default_box_none_transform=False,box_dots=True)
+def get_box(init: dict, create_on_get: bool = True) -> Box:
+  return Box(
+    init,
+    default_box=True,
+    default_box_create_on_get=create_on_get,      # Set create_on_get to False for shared data (reading a missing key won't add it)
+    default_box_none_transform=False,
+    box_dots=True)
 
 def get_empty_box() -> Box:
   return get_box({})
