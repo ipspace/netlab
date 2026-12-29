@@ -355,7 +355,7 @@ def warning(*,
 
   from ..data import global_vars
   topology = global_vars.get_topology()
-  flag_value = topology[flag] if topology is not None else True
+  flag_value = topology.get(flag,True) if topology is not None else True
   if flag_value is False:
     return
 
