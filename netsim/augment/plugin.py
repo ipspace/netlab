@@ -14,7 +14,7 @@ from .. import data
 from ..utils import log, strings
 from ..utils import read as _read
 from ..utils import sort as _sort
-from . import config
+from . import config, devices
 
 
 def merge_plugin_defaults(defaults: typing.Optional[Box], topology: Box) -> None:
@@ -359,7 +359,9 @@ def execute_plugin_hook(action: str, plugin: object, topology: Box) -> None:
     func = getattr(plugin,action)                           # ... yes, fetch the function to call
     if log.debug_active('plugin'):                          # ... do some logging to help the poor debugging souls
       print(f'plug {action}: {plugin}')
-    func(topology)                                          # ... and execute the plugin function
+    cache_active = devices.reset_feature_cache(active=False)  # Plugins could change device features: disable the cache
+    func(topology)                                          # ... execute the plugin function
+    devices.reset_feature_cache(active=cache_active)        # ... and restore the (now empty) device feature cache
 
 '''
 Execute a plugin action:
