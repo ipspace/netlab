@@ -11,7 +11,13 @@ tools:
 ```
 
 * Use the **netlab connect suzieq** command to start the interactive SuzieQ CLI or **netlab connect suzieq _command_** to execute a single command with the SuzieQ CLI.
-* The SuzieQ tool has no configurable parameters
+* Use the **tools.suzieq.namespace** parameter to change the SuzieQ namespace (default: **netlab_ssh**), for example:
+
+```
+tools:
+  suzieq:
+    namespace: mylab
+```
 
 **Notes:**
 
