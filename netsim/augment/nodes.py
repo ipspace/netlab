@@ -89,8 +89,9 @@ def create_node_dict(nodes: Box) -> Box:
 Validate node attributes
 """
 def validate(topology: Box) -> None:
-  # Allow provider-, tool- and output- specific node attributes
+  # Allow provider-, tool- and output- specific node attributes (merge them with valid attributes once)
   extra = get_object_attributes(topology.defaults.attributes.node_extra_ns,topology)
+  attributes = topology.defaults.attributes + extra
   for n_name,n_data in topology.nodes.items():
     must_be_id(
       parent=None,
@@ -107,7 +108,7 @@ def validate(topology: Box) -> None:
       modules=n_data.get('module',[]),                # ... against node modules
       module='nodes',                                 # Function is called from 'nodes' module
       ignored=['_','netlab_','ansible_'],             # Ignore attributes starting with _, netlab_ or ansible_
-      extra_attributes=extra)                         # Allow provider- and tool-specific settings
+      attributes=attributes)                          # Allow provider- and tool-specific settings
     if 'loopback' in n_data and isinstance(n_data.loopback,Box):
       validate_attributes(
         data=n_data.loopback,                         # Validate loopback data

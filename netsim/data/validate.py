@@ -105,11 +105,11 @@ def get_valid_attributes(
     no_propagate = f'{atlist}_no_propagate'                 # No-propagate list excluded only for non-first attribute category
     if idx:                                                 # Special handling for secondary namespaces
       if no_propagate in attributes:                        # Build a reduced dictionary if the secondary namespace has no_propagate list
-        add_attr = { k:v for k,v in add_attr.items() if not k in attributes[no_propagate] }
+        add_attr = get_box({ k:v for k,v in add_attr.items() if not k in attributes[no_propagate] })
       else:                                                 # Other create a copy of the secondary attributes
         add_attr = add_attr + {}
 
-      remove_required_flag(add_attr)                        # Remove required flags from the secondary namespace attributes
+      remove_required_flag(add_attr)                        # Remove required flags from the copy of the secondary namespace attributes
 
     valid = get_box({ **add_attr, **valid })                # Merge with existing list, keeping whole attribute definitions
 
@@ -804,7 +804,6 @@ def validate_attributes(
       module: str = 'attributes',                       # Module generating the error message (default: 'attributes')
       module_source: str = '',                          # Where did we get the list of modules?
       attributes: typing.Optional[Box] = None,          # Where to get valid attributes from
-      extra_attributes: typing.Optional[Box] = None,    # Dynamic attributes (needed to validate provider and tool settings)
       ignored: typing.Optional[list] = ['_'],           # Ignored prefixes
       apply_defaults: bool = True,                      # Materialize schema _default values
       context: dict = {}                                # Inherited validation context (_doc_url)
@@ -818,9 +817,6 @@ def validate_attributes(
 
   if attributes is None:
     attributes = topology.defaults.attributes
-
-  if extra_attributes:
-    attributes = attributes + extra_attributes
 
   if not ignored:
     ignored = ['_']

@@ -244,8 +244,11 @@ def adjust_link_list(
 Validate link attributes
 """
 def validate(topology: Box) -> None:
-  # Allow provider-specific global attributes
+  # Allow provider-specific global attributes. Merge them with the valid attributes once;
+  # merging the whole attribute tree in every validate_attributes call is very expensive
+  #
   providers = get_object_attributes(['providers','outputs'],topology)
+  attributes = topology.defaults.attributes + providers
 
   for l_data in topology.links:
     validate_attributes(
@@ -255,7 +258,7 @@ def validate(topology: Box) -> None:
       data_name=f'link',
       attr_list=['link'],                             # We're checking node attributes
       modules=topology.get('module',[]),              # ... against topology modules
-      extra_attributes=providers,                     # Allow provider-specific attributes in links
+      attributes=attributes,                          # Allow provider-specific attributes in links
       module_source='topology',
       module='links')                                 # Function is called from 'links' module
 
@@ -270,7 +273,7 @@ def validate(topology: Box) -> None:
         data_name=f'interface',
         attr_list=['interface','link'],                 # We're checking interface or link attributes
         modules=n_data.get('module',[]),                # ... against node modules
-        extra_attributes=providers,                     # Allow provider-specific attributes in interfaces
+        attributes=attributes,                          # Allow provider-specific attributes in interfaces
         module_source=f'nodes.{intf.node}',
         module='links',                                 # Function is called from 'links' module
         apply_defaults=False)
