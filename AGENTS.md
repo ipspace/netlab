@@ -88,7 +88,7 @@ pip3 install -e .
 ### Using Box objects
 
 * The topology data structure is a Box object with `default_box=True` and `box_dots=True`
-* In most cases, the Box object is converted into a dictionary before being used in a Jinja2 template
+* The Box objects are converted into dictionaries before being used in a Jinja2 template (`templates.render_template` does that for all template data)
 
 With the Box settings used in the topology data structure:
 

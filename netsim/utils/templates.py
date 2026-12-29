@@ -7,7 +7,7 @@ import pathlib
 import typing
 from pathlib import Path
 
-from box import Box
+from box import Box, BoxList
 from jinja2 import Environment, FileSystemLoader
 
 from ..augment import devices
@@ -44,6 +44,23 @@ Path parameters:
 * path -- relative path to search in package directory or current/absolute directory
 * user_template_path -- subdirectory of user directories to search (current, home)
 """
+
+"""
+template_data: convert Box values in template data into dictionaries and lists. The templates
+must see the same data regardless of the caller: with Box data, a missing key would become an
+empty Box (defeating 'default' filters and 'is defined' tests) and would be added to the
+caller's data
+
+The function converts the data or its top-level values; it does not search for Box objects
+nested in plain dictionaries or lists (that would add a full walk of the topology data to
+every configuration template). Callers must not mix plain containers with Box objects
+"""
+def template_data(data: typing.Any) -> dict:
+  if isinstance(data,Box):
+    return box_to_dict(data)
+
+  return { k: box_to_dict(v) if isinstance(v,Box) else v.to_list() if isinstance(v,BoxList) else v
+             for k,v in data.items() }
 
 @functools.lru_cache()
 def get_jinja2_env_for_path(template_path: tuple) -> Environment:
@@ -84,7 +101,7 @@ def render_template(
     log.fatal('Internal error: Call to template function with missing J2 file and J2 text, aborting')
     return ""
 
-  return template.render(**data)
+  return template.render(**template_data(data))
 
 """
 render_wrapper: when a device has a script wrapper template, use that template to create the
@@ -99,7 +116,7 @@ def render_wrapper(wrapper: str, cfg_text: str, data: typing.Dict, **kwargs: typ
   if not J2_WRAPPER_ENV:
     J2_WRAPPER_ENV = get_jinja2_env_for_path(())
 
-  return J2_WRAPPER_ENV.from_string(wrapper).render(netlab_config_text=cfg_text,**data,**kwargs)
+  return J2_WRAPPER_ENV.from_string(wrapper).render(netlab_config_text=cfg_text,**template_data(data),**kwargs)
 
 """
 write_template: Applies a custom template (in_folder/j2) and writes it to the
