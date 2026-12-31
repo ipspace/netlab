@@ -1,6 +1,7 @@
-#
-# BGP neighbor traversal utilities
-#
+"""
+Routing protocol utilities: IP address helpers, BGP neighbor traversal, routing protocol
+and interface iterators, and BGP device feature checks
+"""
 
 import ipaddress
 import typing
@@ -16,33 +17,37 @@ PLATFORM_DOC_URL: typing.Final[dict] = {                    # Platform support t
   'bgp.policy': 'plugins/bgp.policy/#plugin-bgp-policy-platform' }
 
 
-# Return IP address from int, address, or prefix
-#
 def get_ipv4_address(addr: typing.Union[str,int]) -> str:
+  """Return the IPv4 address from an integer, an address, or an interface prefix"""
   return str(ipaddress.IPv4Interface(addr).ip)
 
 def get_intf_address(addr: typing.Union[str,int]) -> str:
+  """Return the IP address from an interface address (address/prefix length)"""
   return str(ipaddress.ip_interface(addr).ip)
 
 def get_address(addr: str) -> str:
+  """Return the normalized IP address"""
   return str(ipaddress.ip_address(addr))
 
 def get_prefix(addr: str) -> str:
+  """Return the IP prefix of an interface address"""
   return str(ipaddress.ip_interface(addr).network)
 
-# try_intf_address is used when validation functions need an IP address from an
-# interface address. The target address could be hostname, so we only try our best
-#
 def try_intf_address(addr: str) -> str:
+  """
+  Return the IP address from an interface address, or the original value if it's not
+  an IP address. Used by validation functions; the target address could be a hostname.
+  """
   try:
     return get_intf_address(addr)
   except:
     return addr
 
-# Return all global and optionally VRF neighbors of selected session types (default: all types,
-# including localas_ibgp and confed_ebgp)
-#
 def neighbors(node: Box, vrf: bool = True, select: list = ['*']) -> typing.Generator:
+  """
+  Iterate over global and (optionally) VRF BGP neighbors of selected session types
+  (default: all types, including localas_ibgp and confed_ebgp). Sets _src_vrf on VRF neighbors.
+  """
   if 'bgp' not in node:
     return
 
@@ -59,9 +64,11 @@ def neighbors(node: Box, vrf: bool = True, select: list = ['*']) -> typing.Gener
         ngb._src_vrf = vname
         yield ngb
 
-# Return all BGP neighbors associated with interfaces (usually EBGP neighbors)
-#
 def intf_neighbors(node: Box, vrf: bool = True, select: list = ['ibgp','ebgp']) -> typing.Generator:
+  """
+  Iterate over BGP neighbors associated with interfaces (usually EBGP neighbors).
+  Yields (interface, neighbor) tuples.
+  """
   for intf in node.interfaces:
     if 'vrf' in intf:
       if not vrf:
@@ -74,10 +81,8 @@ def intf_neighbors(node: Box, vrf: bool = True, select: list = ['ibgp','ebgp']) 
         if ngb.get('ifindex',None) == intf.ifindex and ngb.type in select:
           yield (intf,ngb)
 
-'''
-Mark a BGP session that needs to be cleared in the configuration template
-'''
 def clear_bgp_session(node: Box, ngb: Box) -> None:
+  """Mark a BGP session that needs to be cleared in the configuration template"""
   for af in log.AF_LIST:                              # Check all relevant address families
     if af not in ngb:                                 # ... neighbor not using this AF, move on
       continue
@@ -87,13 +92,15 @@ def clear_bgp_session(node: Box, ngb: Box) -> None:
     bgp_data = node.bgp if '_src_vrf' not in ngb else node.vrfs[ngb._src_vrf].bgp
     data.append_to_list(bgp_data,'_session_clear',ngb[af])
 
-'''
-rp_data: iterate over routing protocol instances (global and VRF)
-'''
 def rp_active(data: typing.Any) -> bool:
+  """Check whether the routing protocol data (a dictionary or a True-ish value) is active"""
   return isinstance(data,Box) or bool(data)
 
 def rp_data(node: Box, proto: str, select: list = ['global','vrf']) -> typing.Generator:
+  """
+  Iterate over routing protocol instances (global and VRF).
+  Yields (protocol data, protocol interfaces, VRF name or None) tuples.
+  """
   if 'global' in select:
     node_data = node.get(proto,None)
     if rp_active(node_data):
@@ -105,22 +112,20 @@ def rp_data(node: Box, proto: str, select: list = ['global','vrf']) -> typing.Ge
       if rp_active(vrf_data):
         yield(vdata[proto],vdata[proto].get('interfaces',[]),vname)
 
-'''
-netlab_interfaces: iterate over the loopback interface (if it exists) and the regular interfaces
-(the same list as the 'netlab_interfaces' template variable). Yields the original interface objects.
-Set loopback_last to get the loopback interface after the regular interfaces
-'''
 def netlab_interfaces(node: Box, loopback_last: bool = False) -> typing.Generator:
+  """
+  Iterate over the loopback interface (if it exists) and the regular interfaces
+  (the same list as the 'netlab_interfaces' template variable). Yields the original interface objects.
+  Set loopback_last to get the loopback interface after the regular interfaces
+  """
   if 'loopback' in node and not loopback_last:
     yield node.loopback
   yield from node.get('interfaces',[])
   if 'loopback' in node and loopback_last:
     yield node.loopback
 
-'''
-igp_interfaces: iterate over IGP interfaces (global and VRF)
-'''
 def igp_interfaces(node: Box, proto: str, vrf: bool = True) -> typing.Generator:
+  """Iterate over global and (optionally) VRF interfaces running the specified IGP"""
   for intf in node.interfaces:
     if proto not in intf:
       continue
@@ -137,11 +142,8 @@ def igp_interfaces(node: Box, proto: str, vrf: bool = True) -> typing.Generator:
         continue
       yield(intf)
 
-'''
-check_device_attribute_support -- using device BGP features, check whether the
-device supports the attribute applied to a BGP neighbor
-'''
 def get_device_bgp_feature(attr: str, ndata: Box, topology: Box) -> typing.Optional[typing.Any]:
+  """Return the device BGP feature value for the specified attribute (None if not set)"""
   features = devices.get_device_features(ndata,topology.defaults)
   return features.bgp.get(attr,None)
 
@@ -153,14 +155,15 @@ def check_device_attribute_support(
       neigh: typing.Optional[Box] = None,
       rp_data: typing.Optional[Box] = None) -> bool:
   """
-  Check whether the specified BGP attribute is supported by the specified node.
-  The BGP neighbor data is provided mostly for error messages
+  Using device BGP features, check whether the specified node supports the BGP attribute
+  applied to a BGP neighbor or routing protocol instance. The BGP neighbor data is used
+  to get the attribute value and in error messages
   """
 
   def check_attr_value(value: typing.Any, enabled: Box) -> bool:
     """
     Given an attribute value which could be a list or a string, check whether the value(s)
-    are valid for the current device. Note that this is the "supported by the device' check.
+    are valid for the current device. Note that this is the 'supported by the device' check.
     Crazy values should have been filtered by the data validation code.
     """
     if isinstance(value,str):                               # Do we have a string value?
@@ -223,11 +226,11 @@ def check_device_attribute_support(
 
   return True
 
-'''
-Remove session attributes with local significance from BGP neighbors
-because they are neighbors' attributes, not ours
-'''
 def cleanup_neighbor_attributes(ndata: Box, topology: Box, clist: list) -> None:
+  """
+  Remove session attributes with local significance from BGP neighbors
+  because they are neighbors' attributes, not ours
+  """
   for ngb in neighbors(ndata):
     for attr in clist:
       ngb.pop(attr,None)
