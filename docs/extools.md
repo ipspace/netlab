@@ -21,9 +21,9 @@ tools:
   suzieq:
 ```
 
-You can configure individual tools using parameters in the tool-specific dictionary. Some of these parameters are system-defined, others are defined by the tool creator. System-defined parameters include:
+You can configure individual tools using parameters in the tool-specific dictionary ([details](dev-extools-settings)). Some of these parameters are system-defined, others are defined by the tool creator. System-defined parameters include:
 
-* **runtime** -- execution environment. The only supported value is *docker* (Docker container dynamically pulled from a container repository). If you want to start the tools on the Linux host, define *local* execution environment ([details](dev/extools.md)).
+* **runtime** -- execution environment. The tools included with _netlab_ support only the *docker* runtime (Docker container dynamically pulled from a container repository). If you want to start the tools on the Linux host, define *local* execution environment ([details](dev-extools-runtime)).
 * **plugin** -- plugin(s) loaded whenever the tool is active ([details](extools-plugin)). Set it to an empty list to disable the plugins specified in the tool definition.
 
 For the list of tool-specific parameters see the individual tool description.
@@ -65,4 +65,4 @@ _netlab_ includes definitions for the following tools:
    extool/netlab-ui.md
 ```
 
-It's relatively easy to add your own tools to the **defaults.tools** dictionary. Read [](dev/extools.md) for more details.
+It's relatively easy to add your own tools to the **defaults.tools** dictionary. Read [](dev-extools) for more details.
