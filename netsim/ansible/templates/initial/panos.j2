@@ -1,0 +1,19 @@
+{# Advanced Routing replaces virtual routers with logical routers (single VRF, named default) #}
+{% set router = 'logical-router default vrf default' if panos.advanced_routing|default(false) else 'virtual-router default' %}
+set deviceconfig system hostname {{ inventory_hostname }}
+{% if loopback.ipv4 is defined %}
+set network interface loopback units {{ loopback.ifname }} ip {{ loopback.ipv4 }}
+set network {{ router }} interface {{ loopback.ifname }}
+set zone netlab network layer3 {{ loopback.ifname }}
+{% endif %}
+{% for intf in interfaces if intf.ipv4 is defined and intf.ipv4 is string %}
+{%   if intf.virtual_interface is defined %}
+set network interface loopback units {{ intf.ifname }} ip {{ intf.ipv4 }}
+{%   else %}
+set network interface ethernet {{ intf.ifname }} layer3 ip {{ intf.ipv4 }}
+{%   endif %}
+set network {{ router }} interface {{ intf.ifname }}
+{%   if intf.firewall.zone is not defined %}
+set zone netlab network layer3 {{ intf.ifname }}
+{%   endif %}
+{% endfor %}
