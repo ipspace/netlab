@@ -11,6 +11,15 @@ ports, not on the bridge itself (it rejects only the MAC Pause bit on bridge por
 PORT_FWD_MASK: int = 0x400d
 
 """
+The shell scripts get the bridge name as their first argument ($1), so the shell never
+parses it as part of the script
+"""
+BRIDGE_FWD_SCRIPT: str = 'echo 65528 >"/sys/class/net/$1/bridge/group_fwd_mask"'
+PORT_FWD_SCRIPT: str = \
+  'for m in "/sys/class/net/$1/brif/"*/group_fwd_mask; do ' + \
+  f'[ -e "$m" ] || continue; echo {PORT_FWD_MASK:#x} >"$m" || exit 1; done'
+
+"""
 configure_bridge_forwarding - Enables LLDP (and some other L2 protocols) forwarding on the given Linux bridge
 
 Note that STP or LACP forwarding cannot be enabled this way (in regular Linux kernels).
@@ -19,7 +28,7 @@ See https://interestingtraffic.nl/2017/11/21/an-oddly-specific-post-about-group_
 """
 def configure_bridge_forwarding(brname: str) -> bool:
   status = external_commands.run_command(
-      ['sudo','sh','-c',f'echo 65528 >/sys/class/net/{brname}/bridge/group_fwd_mask'],
+      ['sudo','sh','-c',BRIDGE_FWD_SCRIPT,'sh',brname],
       check_result=True,
       return_stdout=True)
   if status is False:
@@ -36,9 +45,7 @@ restart) do not get the mask.
 """
 def configure_port_forwarding(brname: str) -> bool:
   status = external_commands.run_command(
-      ['sudo','sh','-c',
-       f'for m in /sys/class/net/{brname}/brif/*/group_fwd_mask; do '
-       f'[ -e "$m" ] || continue; echo {PORT_FWD_MASK:#x} >"$m" || exit 1; done'],
+      ['sudo','sh','-c',PORT_FWD_SCRIPT,'sh',brname],
       check_result=True,
       return_stdout=True)
   if status is False:

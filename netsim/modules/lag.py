@@ -154,13 +154,13 @@ def normalized_members(l: Box, topology: Box, peerlink: bool = False) -> list:
                   doc_url='module/lag/#lag-params')
         return []
     if len(member.interfaces)!=2:                   # Check that there are exactly 2 nodes involved
-      log.error(f'Link {member._linkname} in LAG {l.lag.ifindex} must have exactly 2 nodes',
+      log.error(f'LAG member link {member._linkname} must have exactly 2 nodes',
                 category=log.IncorrectValue,
                 module='lag',
                 doc_url='module/lag/#lag-params')
       return []
     if member.interfaces[0].node==member.interfaces[1].node:
-      log.error(f'Link {member._linkname} in LAG {l.lag.ifindex} cannot connect a node to itself',
+      log.error(f'LAG member link {member._linkname} cannot connect a node to itself',
                 category=log.IncorrectValue,
                 module='lag',
                 doc_url='module/lag/#lag-params')
