@@ -450,7 +450,8 @@ def populate_mlag_peer(node: Box, intf: Box, topology: Box) -> None:
   intf.pop('vlan',None)                                                     # Remove any VLANs provisioned on peerlinks
 
 """
-Sanity check: LAG links that are configured to use a Linux bridge do not support LACP
+Sanity check: LACP passes the Linux bridges connecting containers to other nodes only
+when the containers are started with containerlab release 0.84 or later
 """
 def check_bridge_links(topology: Box) -> None:
   err_cache: dict = {}
@@ -462,15 +463,18 @@ def check_bridge_links(topology: Box) -> None:
       continue
 
     nodes = sorted([ intf.node for intf in link.interfaces ])
+    if not any(devices.get_provider(topology.nodes[n],topology.defaults) == 'clab' for n in nodes):
+      continue                                              # No containers, netlab sets the bridge port masks
+
     n_text = " and ".join(nodes)                            # Find the nodes attached to the link
     if n_text in err_cache:                                 # Do not create more than one warning
       continue                                              # ... for a pair of nodes
 
     log.warning(
-      text=f'The LAG link {link._linkname} between {n_text} is using a Linux bridge. LACP will not work',
-      more_hints = [ 'See https://netlab.tools/module/lag/#lag-multi-provider for more details' ],
+      text=f'The LAG link {link._linkname} between {n_text} is using a Linux bridge',
+      more_data='LACP works only with containerlab release 0.84 or later',
       module='lag',
-      flag='lag.bridge',
+      flag='bridge',
       doc_url='module/lag/#lag-multi-provider')
 
     err_cache[n_text] = True                                # Remember we already warned the user

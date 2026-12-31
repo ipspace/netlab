@@ -108,7 +108,12 @@ links:
 (lag-multi-provider)=
 ### Caveat: Multi-provider Labs
 
-_netlab_ implements links between containers and virtual machines with Linux bridges that block LACP packets. Package virtual machines into [vrnetlab](clab-vrnetlab) containers to connect them to pure containers.
+_netlab_ implements links between containers and virtual machines with Linux bridges. A Linux bridge does not forward LACP packets unless the LACP bit is set in the forwarding mask of the bridge ports:
+
+* _netlab_ sets the forwarding mask on the bridge ports of the virtual machines started with the *libvirt* provider ([more details](libvirt-network)).
+* Containerlab sets the forwarding mask on the bridge ports of the containers starting with release 0.84.
+
+_netlab_ generates a warning for LAG links between containers and other nodes using a Linux bridge, as LACP does not work with older containerlab releases. Set **defaults.lag.warnings.bridge** to **False** to hide the warning when using containerlab release 0.84 or later. If you're using an older containerlab release, upgrade it or package virtual machines into [vrnetlab](clab-vrnetlab) containers to connect them to pure containers.
 
 (lag-mlag)=
 ## Multi-chassis Link Aggregation (MLAG)
