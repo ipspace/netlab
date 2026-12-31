@@ -810,6 +810,28 @@ See also [](caveats-sros) caveats for further details.
 * OpenBSD RIPv2/RIPng daemons cannot change RIP timers.
 * The device role on nodes with a loopback interface is automatically changed to **router** (contrary to most other network devices, OpenBSD does not allow you to reach non-connected IP addresses unless the IPv4/IPv6 forwarding is enabled).
 
+(caveats-panos)=
+## Palo Alto PAN-OS
+
+* The firewall uses the legacy routing engine (virtual routers) by default. Set the **panos.advanced_routing** node attribute to *True* to start it with the Advanced Routing Engine (logical routers). This requires PAN-OS 11.0 or later.
+* On PAN-OS 10.2, you have to enable Advanced Routing manually after the lab has started.
+
+```
+configure
+set deviceconfig setting advanced-routing yes
+commit
+exit
+request restart system
+```
+
+* _netlab_ configures a virtual router on PAN-OS 10.2, and the firewall does not convert it into a logical router. After the restart, add the interfaces to a logical router, for example:
+
+```
+configure
+set network logical-router default vrf default interface [ loopback.1 ethernet1/1 ethernet1/2 ]
+commit
+```
+
 (caveats-sonic-vm)=
 ## SONiC Virtual Machine
 
