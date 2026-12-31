@@ -36,7 +36,7 @@ The device provisioning templates can use only built-in Jinja2 filters and a sub
 
 Finally, you might want to use external tools or devices not yet supported by _netlab_:
 
-* [Adding external tools](dev/extools.md) is relatively easy.
+* [Adding external tools](dev-extools) is relatively easy.
 * You can extend the functionality of **[netlab up](netlab-up)** and **[netlab down](netlab-down)** commands with [CLI hooks](dev-cli-hooks)
 * If you want to add unsupported devices to a lab but are willing to configure them manually, just [define them as _unknown_ devices](platform-unknown).
 * Adding [new functionality to an existing device](dev/device-features.md) or adding a new device to _netlab_ takes more effort. When adding a new device, it's easier to [define a new device](dev/device-box.md) and keep it _[unprovisioned](group-special-names)_ than going for a [full-blown implementation](dev/devices.md).
