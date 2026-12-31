@@ -1,0 +1,24 @@
+{# Advanced Routing uses logical routers (single VRF, named default) instead of virtual routers #}
+{% set ospf_path = 'logical-router default vrf default ospf' if panos.advanced_routing|default(false) else 'virtual-router default protocol ospf' %}
+{% set link_type = { 'point-to-point': 'p2p', 'broadcast': 'broadcast' } %}
+{% macro config(ospf_data,intf_data) %}
+{% set ospf_intf = intf_data|selectattr('ospf','defined')|selectattr('ipv4','defined')|list %}
+set network {{ ospf_path }} router-id {{ ospf_data.router_id }}
+set network {{ ospf_path }} enable yes
+{% for area in ospf_intf|map(attribute='ospf.area')|unique %}
+set network {{ ospf_path }} area {{ area }} type normal
+{% endfor %}
+{% for l in ospf_intf %}
+{%   set intf_path = ospf_path ~ ' area ' ~ l.ospf.area ~ ' interface ' ~ l.ifname %}
+set network {{ intf_path }} enable yes
+{%   if l.ospf.passive|default(False) or l.type == 'loopback' %}
+set network {{ intf_path }} passive yes
+{%   endif %}
+{%   if l.ospf.network_type|default('') in link_type %}
+set network {{ intf_path }} link-type {{ link_type[l.ospf.network_type] }}
+{%   endif %}
+{%   if l.ospf.cost is defined %}
+set network {{ intf_path }} metric {{ l.ospf.cost }}
+{%   endif %}
+{% endfor %}
+{% endmacro %}
