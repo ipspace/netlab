@@ -680,10 +680,12 @@ def must_be_time(value: typing.Any) -> dict:
       raise ValueError(f"Invalid duration format: '{duration}'")
     
     value, unit = match.groups()
-    return int(value) if unit == 'ms' else int(1000 * float(value))
+    return int(float(value)) if unit == 'ms' else int(1000 * float(value))
 
   if isinstance(value,(int,float)) and not isinstance(value,bool):
-    return { '_valid': True }
+    if math.isfinite(value) and value >= 0:
+      return { '_valid': True }
+    return { '_value': 'a non-negative time interval' }
 
   if isinstance(value,str):                             # Try to convert STR to delta time
     try:
