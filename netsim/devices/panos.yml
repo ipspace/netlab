@@ -1,0 +1,57 @@
+---
+description: Palo Alto firewall - PAN-OS
+docname: Palo Alto PAN-OS
+device_caveats: true
+support:
+  level: minimal
+  caveats:
+  - We don't test Palo Alto configurations
+attributes:
+  node:
+    panos.advanced_routing: bool
+mgmt_if: management
+interface_name: ethernet1/{ifindex}
+loopback_interface_name: "loopback.{ifindex + 1}"
+loopback: true
+# lag_interface_name: agg{lag.ifindex}
+ifindex_offset: 1
+mtu: 1500
+
+clab:
+  node:
+    kind: paloalto_panos
+    env:
+      CLAB_MGMT_PASSTHROUGH: "false" # waiting for PR https://github.com/srl-labs/vrnetlab/pull/588
+  interface.name: "eth{ifindex}"
+  image: vrnetlab/paloalto_pa-vm:11.2.5
+  docs_caveats: caveats-panos
+  build: https://containerlab.dev/manual/kinds/vr-pan/
+  features:
+    initial:
+      config_mode: [ startup, netmiko ]
+      healthcheck: true
+
+group_vars:
+  ansible_user: admin
+  ansible_ssh_pass: Admin@123
+  ansible_network_os: panos
+  ansible_connection: network_cli
+  netlab_ready: [ ssh ]
+  netlab_config_mode: startup # startup instead of netmiko to avoid commiting after each module
+  netlab_check_command: show system info
+  netlab_check_retries: 90
+  netlab_check_delay: 10
+
+features:
+  firewall.zonebased: True      # firewall.zonebased plugin
+  initial:
+    config_mode: [ netmiko ]
+    min_mtu: 576
+    max_mtu: 1500     # Higher values need jumbo frames (system setting + reboot)
+  ospf:
+    ipv6: false
+    unnumbered: false
+  netmiko:
+    device_type: paloalto_panos
+    error_regexp:
+    - (?i:invalid syntax|unknown command|server error).*

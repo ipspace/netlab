@@ -1,0 +1,14 @@
+{% set rule_action_map = { 'permit':'allow', 'deny':'deny' } %}
+
+{# assign interfaces to zones (also creates the zones) #}
+
+{% for intf in interfaces|default([]) if intf.firewall.zone is defined %}
+set zone {{ intf.firewall.zone }} network layer3 {{ intf.ifname }}
+{% endfor %}
+
+{# default zone-to-zone rules; anything else between zones is dropped by the built-in interzone-default rule #}
+
+{% for def_rule in firewall.zonebased.default_rules|default([]) %}
+{%   set rule_name = 'default_' ~ def_rule.from_zone ~ '_' ~ def_rule.to_zone %}
+set rulebase security rules {{ rule_name }} from {{ def_rule.from_zone }} to {{ def_rule.to_zone }} source any destination any application any service any action {{ rule_action_map[def_rule.action] }}
+{% endfor %}
