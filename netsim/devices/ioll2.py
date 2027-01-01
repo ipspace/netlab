@@ -7,7 +7,7 @@ from ..utils import log
 from ..utils import routing as _routing
 from . import report_quirk
 from .iol import IOSXE as _IOSXE
-from .iosvl2 import check_reserved_vlans, lag_remove_virtual, vlan_1_tagged
+from .iosvl2 import check_reserved_vlans, vlan_1_tagged
 
 
 def check_ospfv3_bfd(node: Box) -> None:
@@ -31,5 +31,3 @@ class IOSL2(_IOSXE):
       check_reserved_vlans(node,topology)
     if 'ospf' in mods and 'bfd' in mods:
       check_ospfv3_bfd(node)
-    if 'lag' in mods:
-      lag_remove_virtual(node,topology)
