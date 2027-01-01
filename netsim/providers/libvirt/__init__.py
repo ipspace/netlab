@@ -62,8 +62,7 @@ class Libvirt(_Provider):
       * The link or any of the interfaces has the 'tc' parameter
 
       However, we should never set the link type for virtual links. Currently,
-      that would be tunnel and loopback links; cross-provider LAG member links
-      don't work (and are thus blocked) and VLAN/SVI links are created later.
+      that would be tunnel and loopback links; VLAN/SVI links are created later.
       """
       if l.get('type','') in ['tunnel','loopback']:
         continue
@@ -245,8 +244,16 @@ class Libvirt(_Provider):
       l.bridge = linux_bridge
       log.print_verbose(f"... network {brname} maps into {linux_bridge}")
       if not linuxbridge.configure_bridge_forwarding(linux_bridge):
-        log.error(f"Cannot set forwarding mask on Linux bridge {linux_bridge}")
+        log.error(
+          f"Cannot set forwarding mask on Linux bridge {linux_bridge}",
+          module='libvirt',
+          doc_url='labs/libvirt/#libvirt-network')
         continue
+      if not linuxbridge.configure_port_forwarding(linux_bridge):
+        log.error(
+          f"Cannot set forwarding mask on the ports of Linux bridge {linux_bridge}",
+          module='libvirt',
+          doc_url='labs/libvirt/#libvirt-network')
       if not external_commands.run_command(
           ['sudo','ip','link','set','dev',linux_bridge,'type','bridge','stp_state','0']):
         log.error(f"Cannot disable STP on Linux bridge {linux_bridge}")
